@@ -107,6 +107,7 @@ export default function Navbar() {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
+            aria-label="Alternar Tema"
             className="rounded-full w-9 h-9"
           >
             {theme === "dark" ? (
@@ -117,6 +118,8 @@ export default function Navbar() {
           </Button>
           <button
             onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={isOpen}
             className="text-foreground p-2"
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}

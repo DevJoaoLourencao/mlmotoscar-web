@@ -402,7 +402,7 @@ export default function VehicleDetails() {
             >
               <CardContent className="p-5 md:p-6">
                 {/* Tab Switcher */}
-                <div className="flex gap-1 mb-5 md:mb-6 border-b border-border overflow-x-auto">
+                <div className="grid grid-cols-3 md:flex md:gap-1 mb-5 md:mb-6 border-b border-border">
                   {tabs.map((tab) => {
                     const TabIcon = tab.icon;
                     const isActive = activeTab === tab.id;
@@ -411,13 +411,13 @@ export default function VehicleDetails() {
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-1.5 px-3 md:px-4 py-2.5 text-sm md:text-base font-medium whitespace-nowrap border-b-2 transition-colors ${
+                        className={`flex items-center justify-center md:justify-start gap-1.5 px-1 md:px-4 py-3 md:py-2.5 text-xs md:text-base font-medium whitespace-nowrap border-b-2 transition-colors ${
                           isActive
                             ? "border-primary text-primary"
                             : "border-transparent text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <TabIcon className="h-4 w-4" />
+                        <TabIcon className="hidden sm:block h-4 w-4 shrink-0" />
                         {tab.label}
                       </button>
                     );

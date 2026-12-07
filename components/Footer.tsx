@@ -71,11 +71,11 @@ export default function Footer() {
             <h3 className="text-foreground font-bold text-lg mb-6">
               Acesso Rápido
             </h3>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               <li>
                 <Link
                   to="/"
-                  className="text-muted-foreground hover:text-primary transition-colors flex items-center"
+                  className="text-muted-foreground hover:text-primary transition-colors flex items-center py-2"
                 >
                   Início
                 </Link>
@@ -83,7 +83,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/estoque"
-                  className="text-muted-foreground hover:text-primary transition-colors flex items-center"
+                  className="text-muted-foreground hover:text-primary transition-colors flex items-center py-2"
                 >
                   Estoque Completo
                 </Link>
@@ -91,7 +91,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/sobre"
-                  className="text-muted-foreground hover:text-primary transition-colors flex items-center"
+                  className="text-muted-foreground hover:text-primary transition-colors flex items-center py-2"
                 >
                   Nossa História
                 </Link>
@@ -99,7 +99,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/financiamento"
-                  className="text-muted-foreground hover:text-primary transition-colors flex items-center"
+                  className="text-muted-foreground hover:text-primary transition-colors flex items-center py-2"
                 >
                   Financiamento
                 </Link>
@@ -107,7 +107,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/contato"
-                  className="text-muted-foreground hover:text-primary transition-colors flex items-center"
+                  className="text-muted-foreground hover:text-primary transition-colors flex items-center py-2"
                 >
                   Fale Conosco
                 </Link>
@@ -115,7 +115,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/admin"
-                  className="text-muted-foreground hover:text-primary transition-colors flex items-center"
+                  className="text-muted-foreground hover:text-primary transition-colors flex items-center py-2"
                 >
                   Área do Cliente
                 </Link>
