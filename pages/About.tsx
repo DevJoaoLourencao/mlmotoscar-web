@@ -1,19 +1,18 @@
 import { Award, Shield, Target, Users } from "lucide-react";
-import { usePageTitle } from "../hooks/usePageTitle";
-import { SEO } from "../hooks/useSEO";
 import { VehicleGallery } from "../components/VehicleGallery";
 import { Card, CardContent } from "../components/ui/core";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { SEO } from "../hooks/useSEO";
 
 // Imagens da loja - imagens reais da ML MOTOSCAR
 const STORE_IMAGES = [
-  "/store-images/imagem-1.jpeg",
+  "/store-images/imagem-1.jpg",
   "/store-images/imagem-2.webp",
   "/store-images/imagem-3.webp",
   "/store-images/imagem-4.webp",
   "/store-images/imagem-5.webp",
   "/store-images/imagem-6.webp",
   "/store-images/imagem-7.webp",
-  "/store-images/imagem-8.jpeg",
   "/store-images/imagem-9.jpeg",
   "/store-images/imagem-10.jpeg",
   "/store-images/imagem-11.jpeg",
@@ -64,19 +63,33 @@ export default function About() {
               Paixão por Motores
             </h2>
             <p className="text-sm md:text-lg text-muted-foreground leading-relaxed mb-3 md:mb-4">
-              Com mais de <span className="text-primary font-semibold">25 anos de experiência</span> no mercado de motocicletas, a{" "}
-              <span className="text-primary font-semibold">ML MOTOSCAR</span> foi fundada em 2020, nascendo da paixão por duas
-              rodas. Iniciamos nossa jornada com um pequeno estoque de motos de
-              baixa cilindrada e, ao longo dos anos, passamos por várias
-              mudanças de nomes e lugares até chegarmos onde estamos hoje.
+              Com mais de{" "}
+              <span className="text-primary font-semibold">
+                25 anos de experiência
+              </span>{" "}
+              no mercado de motocicletas, a{" "}
+              <span className="text-primary font-semibold">ML MOTOSCAR</span>{" "}
+              foi fundada em 2020, nascendo da paixão por duas rodas. Iniciamos
+              nossa jornada com um pequeno estoque de motos de baixa cilindrada
+              e, ao longo dos anos, passamos por várias mudanças de nomes e
+              lugares até chegarmos onde estamos hoje.
             </p>
             <p className="text-sm md:text-lg text-muted-foreground leading-relaxed">
-              Atualmente, oferecemos uma <span className="text-primary font-semibold">grande variedade de veículos</span> com
-              diversos modelos e cilindradas, tanto de motos quanto de carros
-              para venda. Nosso compromisso não é apenas vender um veículo, mas
-              proporcionar uma <span className="text-primary font-semibold">experiência única de compra</span>, garantindo qualidade
-              e um <span className="text-primary font-semibold">atendimento personalizado</span> que entende exatamente o que você
-              procura.
+              Atualmente, oferecemos uma{" "}
+              <span className="text-primary font-semibold">
+                grande variedade de veículos
+              </span>{" "}
+              com diversos modelos e cilindradas, tanto de motos quanto de
+              carros para venda. Nosso compromisso não é apenas vender um
+              veículo, mas proporcionar uma{" "}
+              <span className="text-primary font-semibold">
+                experiência única de compra
+              </span>
+              , garantindo qualidade e um{" "}
+              <span className="text-primary font-semibold">
+                atendimento personalizado
+              </span>{" "}
+              que entende exatamente o que você procura.
             </p>
           </div>
 

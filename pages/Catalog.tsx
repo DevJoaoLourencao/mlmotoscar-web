@@ -1,25 +1,16 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Search,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import VehicleCard from "../components/VehicleCard";
-import {
-  Badge,
-  Button,
-  Input,
-  Skeleton,
-} from "../components/ui/core";
-import { getVehiclesPaginated } from "../services/vehicleService";
+import { Badge, Button, Input, Skeleton } from "../components/ui/core";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
+import { getVehiclesPaginated } from "../services/vehicleService";
 import { Vehicle } from "../types";
 
 const ITEMS_PER_PAGE = 12;
 
 export default function Catalog() {
-  usePageTitle("Catálogo de Veículos");
+  usePageTitle("Estoque de Veículos");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -29,7 +20,9 @@ export default function Catalog() {
   // Filters
   const [filterType, setFilterType] = useState<"all" | "carro" | "moto">("all");
   const [search, setSearch] = useState("");
-  const [priceFilter, setPriceFilter] = useState<"all" | "8k" | "10k" | "15k">("all");
+  const [priceFilter, setPriceFilter] = useState<"all" | "10k" | "15k" | "25k">(
+    "all",
+  );
 
   const [minPrice, setMinPrice] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<string>("");
@@ -39,15 +32,15 @@ export default function Catalog() {
     if (priceFilter === "all") {
       setMinPrice("");
       setMaxPrice("");
-    } else if (priceFilter === "8k") {
-      setMinPrice("");
-      setMaxPrice("8000");
     } else if (priceFilter === "10k") {
       setMinPrice("");
       setMaxPrice("10000");
     } else if (priceFilter === "15k") {
       setMinPrice("");
       setMaxPrice("15000");
+    } else if (priceFilter === "25k") {
+      setMinPrice("");
+      setMaxPrice("25000");
     }
   }, [priceFilter]);
 
@@ -72,7 +65,7 @@ export default function Catalog() {
         setTotal(result.total);
         setTotalPages(result.totalPages);
         setLoading(false);
-      }
+      },
     );
   }, [currentPage, filterType, search, minPrice, maxPrice]);
 
@@ -88,9 +81,9 @@ export default function Catalog() {
   return (
     <div className="container mx-auto px-4 py-10 animate-fade-in-up">
       <SEO
-        title="Catálogo de Veículos"
-        description="Confira nosso catálogo completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e encontre o veículo ideal."
-        url="/catalogo"
+        title="Estoque de Veículos"
+        description="Confira nosso estoque completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e encontre o veículo ideal."
+        url="/estoque"
       />
       <div className="mb-8 md:mb-10">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">
@@ -129,13 +122,6 @@ export default function Catalog() {
             Todos
           </Badge>
           <Badge
-            variant={priceFilter === "8k" ? "default" : "outline"}
-            className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
-            onClick={() => setPriceFilter("8k")}
-          >
-            Até 8 mil
-          </Badge>
-          <Badge
             variant={priceFilter === "10k" ? "default" : "outline"}
             className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
             onClick={() => setPriceFilter("10k")}
@@ -148,6 +134,13 @@ export default function Catalog() {
             onClick={() => setPriceFilter("15k")}
           >
             Até 15 mil
+          </Badge>
+          <Badge
+            variant={priceFilter === "25k" ? "default" : "outline"}
+            className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+            onClick={() => setPriceFilter("25k")}
+          >
+            Até 25 mil
           </Badge>
         </div>
 

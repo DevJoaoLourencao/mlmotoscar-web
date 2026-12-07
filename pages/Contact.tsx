@@ -1,4 +1,11 @@
-import { Clock, ExternalLink, MessageCircle, Phone } from "lucide-react";
+import {
+  Clock,
+  ExternalLink,
+  Facebook,
+  Instagram,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import React, { useState } from "react";
 import { useSettings } from "../components/SettingsProvider";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -44,7 +51,7 @@ export default function Contact() {
       </div>
 
       {/* Top Row: Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
         <Card className="bg-card border-border hover:border-primary/50 transition-all hover:-translate-y-1">
           <CardContent className="p-5 md:p-6 flex flex-col items-center text-center h-full justify-center">
             <div className="p-2 md:p-3 bg-primary/10 rounded-full mb-3 md:mb-4">
@@ -121,24 +128,68 @@ export default function Contact() {
             </p>
           </CardContent>
         </Card>
+
+        <Card className="bg-card border-border hover:border-primary/50 transition-all hover:-translate-y-1">
+          <CardContent className="p-5 md:p-6 flex flex-col items-center text-center h-full justify-center">
+            <div className="p-2 md:p-3 bg-primary/10 rounded-full mb-3 md:mb-4">
+              <Instagram className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+            </div>
+            <h3 className="font-bold mb-2 md:mb-3 text-foreground text-base md:text-lg">
+              Redes Sociais
+            </h3>
+            <div className="flex items-center gap-4">
+              {settings.socialInstagram && (
+                <a
+                  href={settings.socialInstagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <Instagram className="h-6 w-6" />
+                </a>
+              )}
+              {settings.socialFacebook && (
+                <a
+                  href={settings.socialFacebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <Facebook className="h-6 w-6" />
+                </a>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
         {/* Left: Map */}
         <Card className="bg-card border-border overflow-hidden h-full min-h-[300px] md:min-h-[400px]">
           <div className="w-full h-full relative">
-            <iframe
-              src={settings.googleMapsUrl}
-              width="100%"
-              height="100%"
-              style={{ border: 0, minHeight: "300px" }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="absolute inset-0"
-              title="Localização da ML MOTOSCAR no Google Maps"
-              aria-label="Mapa com localização da loja ML MOTOSCAR"
-            />
+            {settings.googleMapsUrl ? (
+              <iframe
+                src={settings.googleMapsUrl}
+                width="100%"
+                height="100%"
+                style={{ border: 0, minHeight: "300px" }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="absolute inset-0"
+                title="Localização da ML MOTOSCAR no Google Maps"
+                aria-label="Mapa com localização da loja ML MOTOSCAR"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-muted text-center px-6">
+                <p className="text-muted-foreground text-sm md:text-base">
+                  Mapa indisponível no momento. Use o botão abaixo para ver a
+                  localização no Google Maps.
+                </p>
+              </div>
+            )}
             <div className="absolute bottom-3 right-3 md:bottom-4 md:right-4 z-10">
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`}

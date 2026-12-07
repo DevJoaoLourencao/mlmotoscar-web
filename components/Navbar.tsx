@@ -12,7 +12,8 @@ export default function Navbar() {
   const { settings } = useSettings();
 
   const isActivePath = (path: string) =>
-    location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
+    location.pathname === path ||
+    (path !== "/" && location.pathname.startsWith(path));
 
   const isActive = (path: string) =>
     isActivePath(path)
@@ -26,7 +27,7 @@ export default function Navbar() {
   const navStyle = settings.navbarColor
     ? { backgroundColor: "var(--navbar-bg)" }
     : {};
-  const navClass = settings.navbarColor 
+  const navClass = settings.navbarColor
     ? "sticky top-0 z-50 w-full border-b border-border transition-colors duration-500 shadow-sm"
     : "sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-colors duration-500";
 
@@ -47,19 +48,42 @@ export default function Navbar() {
 
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center space-x-6">
-          <Link to="/" aria-current={ariaCurrent("/")} className={`text-sm transition-colors ${isActive("/")}`}>
+          <Link
+            to="/"
+            aria-current={ariaCurrent("/")}
+            className={`text-sm transition-colors ${isActive("/")}`}
+          >
             Início
           </Link>
-          <Link to="/catalogo" aria-current={ariaCurrent("/catalogo")} className={`text-sm transition-colors ${isActive("/catalogo")}`}>
-            Catálogo
+          <Link
+            to="/estoque"
+            aria-current={ariaCurrent("/estoque")}
+            className={`text-sm transition-colors ${isActive("/estoque")}`}
+          >
+            Estoque
           </Link>
-          <Link to="/sobre" aria-current={ariaCurrent("/sobre")} className={`text-sm transition-colors ${isActive("/sobre")}`}>
+          <Link
+            to="/sobre"
+            aria-current={ariaCurrent("/sobre")}
+            className={`text-sm transition-colors ${isActive("/sobre")}`}
+          >
             Sobre
           </Link>
-          <Link to="/contato" aria-current={ariaCurrent("/contato")} className={`text-sm transition-colors ${isActive("/contato")}`}>
+          <Link
+            to="/financiamento"
+            aria-current={ariaCurrent("/financiamento")}
+            className={`text-sm transition-colors ${isActive("/financiamento")}`}
+          >
+            Financiamento
+          </Link>
+          <Link
+            to="/contato"
+            aria-current={ariaCurrent("/contato")}
+            className={`text-sm transition-colors ${isActive("/contato")}`}
+          >
             Contato
           </Link>
-          
+
           <div className="flex items-center gap-2 pl-4 border-l border-border">
             <Button
               variant="ghost"
@@ -79,24 +103,24 @@ export default function Navbar() {
 
         {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center gap-4">
-           <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={toggleTheme} 
-              className="rounded-full w-9 h-9"
-            >
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="rounded-full w-9 h-9"
+          >
             {theme === "dark" ? (
               <Sun className="h-4 w-4 text-yellow-500" />
             ) : (
               <Moon className="h-4 w-4 text-slate-700" />
             )}
-           </Button>
+          </Button>
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="text-foreground p-2"
           >
-             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-           </button>
+            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
       </div>
 
@@ -104,16 +128,44 @@ export default function Navbar() {
       {isOpen && (
         <div className="md:hidden border-t border-border bg-background transition-all animate-in slide-in-from-top-5 duration-200 shadow-xl">
           <div className="container mx-auto px-4 py-4 flex flex-col space-y-4">
-            <Link to="/" onClick={() => setIsOpen(false)} aria-current={ariaCurrent("/")} className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/")}`}>
+            <Link
+              to="/"
+              onClick={() => setIsOpen(false)}
+              aria-current={ariaCurrent("/")}
+              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/")}`}
+            >
               Início
             </Link>
-            <Link to="/catalogo" onClick={() => setIsOpen(false)} aria-current={ariaCurrent("/catalogo")} className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/catalogo")}`}>
-              Catálogo
+            <Link
+              to="/estoque"
+              onClick={() => setIsOpen(false)}
+              aria-current={ariaCurrent("/estoque")}
+              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/estoque")}`}
+            >
+              Estoque
             </Link>
-            <Link to="/sobre" onClick={() => setIsOpen(false)} aria-current={ariaCurrent("/sobre")} className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/sobre")}`}>
+            <Link
+              to="/sobre"
+              onClick={() => setIsOpen(false)}
+              aria-current={ariaCurrent("/sobre")}
+              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/sobre")}`}
+            >
               Sobre
             </Link>
-            <Link to="/contato" onClick={() => setIsOpen(false)} aria-current={ariaCurrent("/contato")} className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/contato")}`}>
+            <Link
+              to="/financiamento"
+              onClick={() => setIsOpen(false)}
+              aria-current={ariaCurrent("/financiamento")}
+              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/financiamento")}`}
+            >
+              Financiamento
+            </Link>
+            <Link
+              to="/contato"
+              onClick={() => setIsOpen(false)}
+              aria-current={ariaCurrent("/contato")}
+              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/contato")}`}
+            >
               Contato
             </Link>
           </div>

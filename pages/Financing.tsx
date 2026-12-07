@@ -1,0 +1,67 @@
+import { Calculator, Landmark, MessageCircle } from "lucide-react";
+import { FinancingSimulator } from "../components/FinancingSimulator";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { SEO } from "../hooks/useSEO";
+
+export default function Financing() {
+  usePageTitle("Simule seu Financiamento");
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <SEO
+        title="Simule seu Financiamento"
+        description="Simule o financiamento do seu veículo em segundos. Escolha o veículo, ajuste a entrada e o prazo, e envie para análise."
+        url="/financiamento"
+      />
+
+      {/* Hero */}
+      <section className="py-10 md:py-16 border-b border-border bg-muted/20">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-3xl md:text-5xl font-bold mb-3 text-foreground">
+            Simule a parcela em segundos
+          </h1>
+          <p className="text-muted-foreground text-sm md:text-lg max-w-xl mx-auto">
+            Escolha o veículo, ajuste a entrada e o prazo.
+          </p>
+        </div>
+      </section>
+
+      <div className="container mx-auto px-4 py-10 md:py-16 max-w-5xl">
+        <FinancingSimulator layout="split" />
+
+        {/* Process Steps */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 md:mt-16">
+          <div className="flex flex-col items-center text-center p-4">
+            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <Calculator className="h-6 w-6 text-primary" />
+            </div>
+            <h3 className="font-bold mb-2 text-foreground">1. Simule</h3>
+            <p className="text-sm text-muted-foreground">
+              Monte sua simulação e envie seus dados para análise.
+            </p>
+          </div>
+          <div className="flex flex-col items-center text-center p-4">
+            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <Landmark className="h-6 w-6 text-primary" />
+            </div>
+            <h3 className="font-bold mb-2 text-foreground">
+              2. Consulta ao banco
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Nossa equipe consulta as melhores condições para o seu perfil.
+            </p>
+          </div>
+          <div className="flex flex-col items-center text-center p-4">
+            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <MessageCircle className="h-6 w-6 text-primary" />
+            </div>
+            <h3 className="font-bold mb-2 text-foreground">3. Finalização</h3>
+            <p className="text-sm text-muted-foreground">
+              Fechamos tudo com você diretamente pelo WhatsApp.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

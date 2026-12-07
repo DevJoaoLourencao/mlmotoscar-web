@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Vehicle } from "../types";
+import { getVehicleSlug } from "../utils/vehicleSlug";
 import { Button, Card, CardContent } from "./ui/core";
 
 interface VehicleCardProps {
@@ -11,13 +12,16 @@ interface VehicleCardProps {
 export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
   return (
     <Link
-      to={`/catalogo/${vehicle.id}`}
+      to={`/estoque/${getVehicleSlug(vehicle)}`}
       className="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-xl"
       style={index ? { animationDelay: `${index * 100}ms` } : undefined}
-      aria-label={`Ver detalhes de ${vehicle.title} - ${vehicle.year} por ${new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-      }).format(vehicle.price)}`}
+      aria-label={`Ver detalhes de ${vehicle.title} - ${vehicle.year} por ${new Intl.NumberFormat(
+        "pt-BR",
+        {
+          style: "currency",
+          currency: "BRL",
+        },
+      ).format(vehicle.price)}`}
     >
       <Card className="h-full overflow-hidden border-border bg-card hover:border-primary/50 hover:shadow-lg flex flex-col transition-all duration-300">
         <div className="relative aspect-[16/10] overflow-hidden">
@@ -36,7 +40,7 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
               {vehicle.title}
             </p>
           </div>
-          
+
           <div className="mt-auto">
             <div className="text-xl md:text-2xl font-bold text-foreground mb-3 md:mb-4">
               {new Intl.NumberFormat("pt-BR", {
@@ -46,12 +50,12 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
                 maximumFractionDigits: 0,
               }).format(vehicle.price)}
             </div>
-            
+
             <div className="flex items-center justify-between text-sm md:text-base text-muted-foreground mb-6">
               <span>{vehicle.year}</span>
               <span>{vehicle.mileage.toLocaleString()} km</span>
             </div>
-            
+
             <div className="pt-6 border-t border-border">
               <Button
                 className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg h-10 md:h-11 text-sm md:text-base font-semibold shadow-sm group-hover:shadow-md transition-all"

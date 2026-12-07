@@ -19,7 +19,7 @@ No test framework configured. There is a Supabase connection test: `npm run test
 ## Tech Stack
 
 - **React 19** + **TypeScript** + **Vite**
-- **React Router v7** with `HashRouter` (all routes use `#` prefix)
+- **React Router v7** with `BrowserRouter` (clean URLs, no `#` prefix). Requires the SPA rewrite rule in `vercel.json` (`"/(.*)" → "/index.html"`) to work for deep links.
 - **Supabase** for database + auth + storage
 - **Tailwind CSS** via CDN (`index.html`). `tailwind.config.js` exists only for IDE IntelliSense — it mirrors the inline config in `index.html`. Keep both in sync when extending the theme.
 - shadcn/ui component patterns (components built manually in `components/ui/`)

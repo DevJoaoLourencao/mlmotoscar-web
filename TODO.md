@@ -1,1 +1,3 @@
-- refatorar pdf de contrato de venda
+- Ajustar o card de veiculo na home e estoque, pois esta repetindo dados e layout nao esta bom
+- Analisar imagem do veiculo ao compartilhar no whatsapp
+- criar telas de Termos de uso e Privacidade

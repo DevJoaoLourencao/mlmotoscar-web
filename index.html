@@ -273,6 +273,37 @@
     .dark * {
       scrollbar-color: hsl(var(--muted-foreground) / 0.2) transparent;
     }
+
+    /* Range Slider Thumb - Primary Color */
+    input[type="range"].accent-primary {
+      accent-color: hsl(var(--primary));
+    }
+
+    input[type="range"].accent-primary::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: hsl(var(--primary));
+      cursor: pointer;
+      border: 2px solid hsl(var(--primary-foreground));
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    input[type="range"].accent-primary::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: hsl(var(--primary));
+      cursor: pointer;
+      border: 2px solid hsl(var(--primary-foreground));
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    input[type="range"].accent-primary::-moz-range-progress {
+      background: hsl(var(--primary));
+    }
   </style>
 </head>
 

@@ -3,7 +3,7 @@ import {
   Instagram,
   MapPin,
   MessageCircle,
-  Phone
+  Phone,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useSettings } from "./SettingsProvider";
@@ -14,7 +14,7 @@ export default function Footer() {
   const { settings } = useSettings();
   const { theme } = useTheme();
   const formatPhoneForWhatsApp = (phone: string) => {
-    return phone.replace(/\D/g, '');
+    return phone.replace(/\D/g, "");
   };
   return (
     <footer className="px-4 bg-card border-t border-border pt-16 pb-8 text-sm transition-colors duration-300">
@@ -34,29 +34,36 @@ export default function Footer() {
               />
             </Link>
             <p className="text-muted-foreground leading-relaxed max-w-xs">
-              Sua concessionária de confiança com foco em qualidade, segurança e preço justo. 
-              Amplo estoque de veículos novos e seminovos para você encontrar o carro ou moto ideal.
+              Sua concessionária de confiança com foco em qualidade, segurança e
+              preço justo. Amplo estoque de veículos novos e seminovos para você
+              encontrar o carro ou moto ideal.
             </p>
-            <div className="flex space-x-4 pt-2">
-              <a
-                href={settings.socialInstagram || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Siga a ML MOTOSCAR no Instagram (abre em nova aba)"
-                className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-white transition-all"
-              >
-                <Instagram className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a
-                href={settings.socialFacebook || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Siga a ML MOTOSCAR no Facebook (abre em nova aba)"
-                className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-white transition-all"
-              >
-                <Facebook className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
+            {(settings.socialInstagram || settings.socialFacebook) && (
+              <div className="flex space-x-4 pt-2">
+                {settings.socialInstagram && (
+                  <a
+                    href={settings.socialInstagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Siga a ML MOTOSCAR no Instagram (abre em nova aba)"
+                    className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-white transition-all"
+                  >
+                    <Instagram className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
+                {settings.socialFacebook && (
+                  <a
+                    href={settings.socialFacebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Siga a ML MOTOSCAR no Facebook (abre em nova aba)"
+                    className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-white transition-all"
+                  >
+                    <Facebook className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Quick Links */}
@@ -75,7 +82,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/catalogo"
+                  to="/estoque"
                   className="text-muted-foreground hover:text-primary transition-colors flex items-center"
                 >
                   Estoque Completo
@@ -87,6 +94,14 @@ export default function Footer() {
                   className="text-muted-foreground hover:text-primary transition-colors flex items-center"
                 >
                   Nossa História
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/financiamento"
+                  className="text-muted-foreground hover:text-primary transition-colors flex items-center"
+                >
+                  Financiamento
                 </Link>
               </li>
               <li>
@@ -116,7 +131,9 @@ export default function Footer() {
                 <Phone className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-1">
                   {settings.phonePrimaryName && (
-                    <span className="text-sm font-semibold text-foreground">{settings.phonePrimaryName}</span>
+                    <span className="text-sm font-semibold text-foreground">
+                      {settings.phonePrimaryName}
+                    </span>
                   )}
                   <a
                     href={`tel:+55${formatPhoneForWhatsApp(settings.phonePrimary)}`}
@@ -131,7 +148,9 @@ export default function Footer() {
                   <Phone className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <div className="flex flex-col gap-1">
                     {settings.phoneSecondaryName && (
-                      <span className="text-sm font-semibold text-foreground">{settings.phoneSecondaryName}</span>
+                      <span className="text-sm font-semibold text-foreground">
+                        {settings.phoneSecondaryName}
+                      </span>
                     )}
                     <a
                       href={`tel:+55${formatPhoneForWhatsApp(settings.phoneSecondary)}`}
@@ -183,10 +202,24 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-border pt-8 flex justify-center items-center">
+        <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-center items-center gap-2 md:gap-4">
           <p className="text-muted-foreground text-center">
             © {currentYear} {settings.storeName}. Todos os direitos reservados.
           </p>
+          <span className="hidden md:inline text-muted-foreground">·</span>
+          <Link
+            to="/termos"
+            className="text-muted-foreground hover:text-primary transition-colors"
+          >
+            Termos de uso
+          </Link>
+          <span className="hidden md:inline text-muted-foreground">·</span>
+          <Link
+            to="/privacidade"
+            className="text-muted-foreground hover:text-primary transition-colors"
+          >
+            Privacidade
+          </Link>
         </div>
       </div>
     </footer>

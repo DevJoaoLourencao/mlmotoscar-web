@@ -31,3 +31,6 @@ dist-ssr
 # MCP Configuration (contém credenciais sensíveis)
 .cursor/mcp.json
 mcp.json
+
+# Claude Code (artefatos locais de sessao)
+.claude/

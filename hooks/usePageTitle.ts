@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const BASE_TITLE = "ML MOTOSCAR";
+const BASE_TITLE = "ML MOTOSCAR | Veículos em Marília";
 
 export function usePageTitle(title?: string) {
   useEffect(() => {

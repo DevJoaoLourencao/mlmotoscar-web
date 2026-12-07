@@ -63,9 +63,9 @@ export default function Inventory() {
   const [search, setSearch] = useState("");
 
   // Filters
-  const [priceFilter, setPriceFilter] = useState<"all" | "8k" | "10k" | "15k">(
-    "all",
-  );
+  const [priceFilter, setPriceFilter] = useState<
+    "all" | "10k" | "15k" | "25k"
+  >("all");
   const [typeFilter, setTypeFilter] = useState<"all" | "carro" | "moto">("all");
 
   // Delete Modal State
@@ -263,9 +263,9 @@ export default function Inventory() {
     const matchesSearch = v.title.toLowerCase().includes(search.toLowerCase());
 
     let matchesPrice = true;
-    if (priceFilter === "8k") matchesPrice = v.price <= 8000;
-    else if (priceFilter === "10k") matchesPrice = v.price <= 10000;
+    if (priceFilter === "10k") matchesPrice = v.price <= 10000;
     else if (priceFilter === "15k") matchesPrice = v.price <= 15000;
+    else if (priceFilter === "25k") matchesPrice = v.price <= 25000;
 
     let matchesType = true;
     if (typeFilter !== "all") matchesType = v.type === typeFilter;
@@ -432,13 +432,6 @@ export default function Inventory() {
                   Todos
                 </Badge>
                 <Badge
-                  variant={priceFilter === "8k" ? "default" : "outline"}
-                  className="cursor-pointer hover:scale-105 transition-transform"
-                  onClick={() => setPriceFilter("8k")}
-                >
-                  Até R$ 8k
-                </Badge>
-                <Badge
                   variant={priceFilter === "10k" ? "default" : "outline"}
                   className="cursor-pointer hover:scale-105 transition-transform"
                   onClick={() => setPriceFilter("10k")}
@@ -451,6 +444,13 @@ export default function Inventory() {
                   onClick={() => setPriceFilter("15k")}
                 >
                   Até R$ 15k
+                </Badge>
+                <Badge
+                  variant={priceFilter === "25k" ? "default" : "outline"}
+                  className="cursor-pointer hover:scale-105 transition-transform"
+                  onClick={() => setPriceFilter("25k")}
+                >
+                  Até R$ 25k
                 </Badge>
               </div>
             </div>

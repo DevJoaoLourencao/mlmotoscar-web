@@ -51,8 +51,10 @@ export default function Home() {
 
   useEffect(() => {
     getVehicles().then((data) => {
-      const availableVehicles = data.filter((v) => v.status === "available");
-      setFeatured(availableVehicles.slice(0, 3));
+      const availableMotos = data.filter(
+        (v) => v.status === "available" && v.type === "moto",
+      );
+      setFeatured(availableMotos.slice(0, 9));
       setLoading(false);
     });
     getReviews(true).then(setReviews);
@@ -80,56 +82,98 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent z-0" />
 
         <div className="container mx-auto px-4 relative z-10 text-center md:text-left animate-fade-in-up">
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-8 leading-tight">
-            <span className="text-white">Sua Liberdade</span>
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-8 leading-tight">
+            <span className="text-white">Seu próximo veículo</span>
             <br />
-            <span className="text-primary drop-shadow-lg">Começa Aqui.</span>
+            <span className="text-primary drop-shadow-lg">
+              com confiança e preço justo.
+            </span>
           </h1>
           <p className="text-base md:text-xl lg:text-2xl text-white/80 mb-5 max-w-2xl font-light leading-relaxed px-4 md:px-0">
-            Praticidade, segurança e preço justo.
+            Encontre carros e motos com atendimento transparente e condições que
+            cabem no seu bolso.
           </p>
           <div className="flex flex-wrap justify-center md:justify-start gap-3 mb-10 px-4 md:px-0">
             <Badge
               variant="secondary"
-              className="text-sm md:text-base px-3 md:px-4 py-2 bg-white/10 text-white border-white/20 hover:bg-white/20"
+              className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
             >
               COMPRA
             </Badge>
             <Badge
               variant="secondary"
-              className="text-sm md:text-base px-3 md:px-4 py-2 bg-white/10 text-white border-white/20 hover:bg-white/20"
+              className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
             >
               VENDA
             </Badge>
             <Badge
               variant="secondary"
-              className="text-sm md:text-base px-3 md:px-4 py-2 bg-white/10 text-white border-white/20 hover:bg-white/20"
+              className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
             >
               TROCA
             </Badge>
             <Badge
               variant="secondary"
-              className="text-sm md:text-base px-3 md:px-4 py-2 bg-white/10 text-white border-white/20 hover:bg-white/20"
+              className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
             >
               FINANCIAMENTO
             </Badge>
           </div>
-          <div className="px-4 md:px-0 flex flex-col md:flex-row gap-6 justify-center md:justify-start">
+          <div className="px-4 md:px-0 flex flex-col md:flex-row gap-3 justify-center md:justify-start">
             <Link
               to="/contato"
-              className="inline-flex items-center justify-center w-full md:w-auto text-base md:text-lg px-8 md:px-10 py-6 rounded-full bg-transparent border border-white/50 text-white hover:bg-white hover:text-black transition-all duration-300 min-h-[48px] font-medium"
+              className="inline-flex items-center justify-center w-full md:w-auto text-sm md:text-base px-6 md:px-8 py-3 rounded-full bg-transparent border border-white/50 text-white hover:bg-white hover:text-black transition-all duration-300 min-h-[44px] font-medium"
             >
               Fale Conosco
             </Link>
             <Link
-              to="/catalogo"
-              className="inline-flex items-center justify-center w-full md:w-auto text-base md:text-lg px-8 md:px-10 py-6 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all duration-300 min-h-[48px] font-medium"
+              to="/estoque"
+              className="inline-flex items-center justify-center w-full md:w-auto text-sm md:text-base px-6 md:px-8 py-3 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all duration-300 min-h-[44px] font-medium"
             >
               Ver Estoque <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </div>
         </div>
       </section>
+
+      {/* Featured Section */}
+      {!loading && featured.length > 0 && (
+        <section className="pt-12 md:pt-24 container mx-auto px-4 border-b border-border">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-16 gap-4">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
+                Recém Chegados
+              </h2>
+              <p className="text-muted-foreground text-base md:text-lg">
+                As novidades mais quentes do nosso estoque.
+              </p>
+            </div>
+            <Link
+              to="/estoque"
+              className="hidden md:flex text-red-700 dark:text-red-500 hover:text-red-800 dark:hover:text-red-400 transition-colors items-center font-medium text-sm md:text-base"
+            >
+              Ver estoque completo <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10 mb-8 md:mb-12">
+            {featured.map((vehicle, index) => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} index={index} />
+            ))}
+          </div>
+
+          <div className="flex justify-center mb-12 md:mb-24">
+            <Link to="/estoque">
+              <Button
+                size="lg"
+                className="!rounded-full px-10 bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
+              >
+                Ver Tudo <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Benefits */}
       <section className="py-12 md:py-24 bg-background border-b border-border">
@@ -170,45 +214,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* Featured Section */}
-      {!loading && featured.length > 0 && (
-        <section className="pt-12 md:pt-24 container mx-auto px-4 border-b border-border">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-16 gap-4">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
-                Recém Chegados
-              </h2>
-              <p className="text-muted-foreground text-base md:text-lg">
-                As novidades mais quentes do nosso showroom.
-              </p>
-            </div>
-            <Link
-              to="/catalogo"
-              className="hidden md:flex text-red-700 dark:text-red-500 hover:text-red-800 dark:hover:text-red-400 transition-colors items-center font-medium text-sm md:text-base"
-            >
-              Ver estoque completo <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10 mb-6 md:mb-24">
-            {featured.map((vehicle, index) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} index={index} />
-            ))}
-          </div>
-
-          <div className="md:hidden flex justify-center mb-12">
-            <Link to="/catalogo" className="w-full max-w-md">
-              <Button
-                size="lg"
-                className="w-full text-base px-8 py-6 rounded-full shadow-lg"
-              >
-                Ver Estoque Completo <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-          </div>
-        </section>
-      )}
 
       {/* Reviews Carousel */}
       {reviews.length > 0 && (
@@ -301,7 +306,7 @@ export default function Home() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 items-stretch">
               <a
-                href={`https://wa.me/55${settings.phoneSecondary?.replace(/\D/g, '') || '14991569560'}`}
+                href={`https://wa.me/55${settings.phonePrimary?.replace(/\D/g, "") || "14991569560"}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block group h-full"

@@ -40,9 +40,9 @@ export default function NotFound() {
             Ir para o início
           </Button>
         </Link>
-        <Link to="/catalogo">
+        <Link to="/estoque">
           <Button variant="outline" className="gap-2">
-            Ver catálogo
+            Ver estoque
           </Button>
         </Link>
       </div>

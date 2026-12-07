@@ -27,3 +27,27 @@ export const parseCurrencyInput = (value: string): number => {
   if (!numbers) return 0;
   return Number(numbers) / 100;
 };
+
+/** Máscara de telefone/WhatsApp — (00) 00000-0000 ou (00) 0000-0000 */
+export const formatPhone = (value: string): string => {
+  const numbers = value.replace(/\D/g, "");
+  if (numbers.length <= 10) {
+    return numbers
+      .replace(/(\d{2})(\d)/, "($1) $2")
+      .replace(/(\d{4})(\d)/, "$1-$2");
+  }
+  return numbers
+    .replace(/(\d{2})(\d)/, "($1) $2")
+    .replace(/(\d{5})(\d)/, "$1-$2")
+    .replace(/(-\d{4})\d+?$/, "$1");
+};
+
+/** Máscara de CPF — 000.000.000-00 */
+export const formatCPF = (value: string): string => {
+  const numbers = value.replace(/\D/g, "");
+  return numbers
+    .replace(/(\d{3})(\d)/, "$1.$2")
+    .replace(/(\d{3})(\d)/, "$1.$2")
+    .replace(/(\d{3})(\d{1,2})$/, "$1-$2")
+    .slice(0, 14);
+};

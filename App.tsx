@@ -6,27 +6,31 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { HashRouter, Link, Outlet, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router-dom";
 import FloatingChat from "./components/FloatingChat";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import { useSettings } from "./components/SettingsProvider";
 import { useTheme } from "./components/ThemeProvider";
+import TopInfoBar from "./components/TopInfoBar";
 import { Button, Skeleton } from "./components/ui/core";
 import { useFavicon } from "./hooks/useFavicon";
 import About from "./pages/About";
 import Catalog from "./pages/Catalog";
 import Contact from "./pages/Contact";
+import Financing from "./pages/Financing";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import VehicleDetails from "./pages/VehicleDetails";
 import AddVehicle from "./pages/admin/AddVehicle";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdsGenerator from "./pages/admin/AdsGenerator";
 import Contracts from "./pages/admin/Contracts";
 import Customers from "./pages/admin/Customers";
-import Financing from "./pages/admin/Financing";
+import AdminFinancing from "./pages/admin/Financing";
 import Inventory from "./pages/admin/Inventory";
 import Login from "./pages/admin/Login";
 import Sales from "./pages/admin/Sales";
@@ -38,6 +42,7 @@ import { formatCurrencyBRL } from "./utils/formatters";
 // Layout for public pages
 const PublicLayout = () => (
   <div className="flex flex-col min-h-screen">
+    <TopInfoBar />
     <Navbar />
     <main className="flex-1">
       <Outlet />
@@ -273,10 +278,13 @@ function AppRoutes() {
       {/* Public Routes */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/catalogo" element={<Catalog />} />
-        <Route path="/catalogo/:id" element={<VehicleDetails />} />
+        <Route path="/estoque" element={<Catalog />} />
+        <Route path="/estoque/:id" element={<VehicleDetails />} />
         <Route path="/sobre" element={<About />} />
         <Route path="/contato" element={<Contact />} />
+        <Route path="/financiamento" element={<Financing />} />
+        <Route path="/termos" element={<Terms />} />
+        <Route path="/privacidade" element={<Privacy />} />
         {/* 404 - exibe com Navbar e Footer */}
         <Route path="*" element={<NotFound />} />
       </Route>
@@ -291,7 +299,7 @@ function AppRoutes() {
         <Route path="estoque/editar/:id" element={<AddVehicle />} />
         <Route path="vendas" element={<Sales />} />
         <Route path="clientes" element={<Customers />} />
-        <Route path="financiamento" element={<Financing />} />
+        <Route path="financiamento" element={<AdminFinancing />} />
         <Route path="contratos" element={<Contracts />} />
         <Route path="anuncios" element={<AdsGenerator />} />
         <Route path="configuracoes" element={<SettingsPage />} />
@@ -307,9 +315,9 @@ export default function App() {
   useFavicon(settings.favicon);
 
   return (
-    <HashRouter>
+    <BrowserRouter>
       <ScrollToTop />
       <AppRoutes />
-    </HashRouter>
+    </BrowserRouter>
   );
 }
