@@ -173,10 +173,10 @@ export default function Catalog() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 lg:gap-10">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          {Array.from({ length: ITEMS_PER_PAGE }, (_, i) => i).map((i) => (
             <div key={i} className="flex flex-col gap-3 md:gap-4">
-              <Skeleton className="aspect-[16/10] w-full rounded-xl" />
+              <Skeleton className="aspect-[4/3] w-full rounded-xl" />
               <div className="space-y-2">
                 <Skeleton className="h-5 md:h-6 w-3/4" />
                 <Skeleton className="h-4 w-1/2" />
@@ -190,7 +190,7 @@ export default function Catalog() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 lg:gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
             {vehicles.length > 0 ? (
               vehicles.map((vehicle) => (
                 <VehicleCard key={vehicle.id} vehicle={vehicle} />
