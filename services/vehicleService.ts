@@ -1,12 +1,23 @@
 import { Vehicle } from "../types";
+import { getIdPrefixFromParam, isFullUuid } from "../utils/vehicleSlug";
 import { deleteMultipleImages } from "./imageService";
 import { supabase } from "./supabase";
+
+/**
+ * Colunas de veículo seguras para leitura pública.
+ *
+ * A tabela `vehicles` é publicamente legível pela RLS, então `select("*")` em
+ * páginas públicas entrega `purchase_price` (custo de aquisição, uso interno)
+ * para qualquer visitante. Toda leitura consumida pela UI usa esta lista.
+ */
+const VEHICLE_PUBLIC_COLUMNS =
+  "id, created_at, title, type, brand_id, model_id, brand, model, price, year, mileage, fuel, transmission, color, description, images, plate_end, status" as const;
 
 export const getVehicles = async (): Promise<Vehicle[]> => {
   try {
     const { data, error } = await supabase
       .from("vehicles")
-      .select("*")
+      .select(VEHICLE_PUBLIC_COLUMNS)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -44,7 +55,7 @@ export const getVehiclesPaginated = async (
   try {
     let query = supabase
       .from("vehicles")
-      .select("*", { count: "exact" })
+      .select(VEHICLE_PUBLIC_COLUMNS, { count: "exact" })
       .eq("status", "available")
       .order("created_at", { ascending: false });
 
@@ -110,7 +121,7 @@ export const getVehicleById = async (
   try {
     const { data, error } = await supabase
       .from("vehicles")
-      .select("*")
+      .select(VEHICLE_PUBLIC_COLUMNS)
       .eq("id", id)
       .single();
 
@@ -120,6 +131,36 @@ export const getVehicleById = async (
     }
 
     return data || undefined;
+  } catch (error) {
+    console.error("Erro ao buscar veículo:", error);
+    return undefined;
+  }
+};
+
+/**
+ * Busca um veículo a partir do parâmetro da URL, que pode ser o UUID completo
+ * (links antigos) ou um slug amigável (ex: "31a1-yamaha-mt-03-2020").
+ */
+export const getVehicleByParam = async (
+  param: string
+): Promise<Vehicle | undefined> => {
+  if (isFullUuid(param)) {
+    return getVehicleById(param);
+  }
+
+  const prefix = getIdPrefixFromParam(param);
+
+  try {
+    const { data, error } = await supabase
+      .from("vehicles")
+      .select(VEHICLE_PUBLIC_COLUMNS);
+
+    if (error) {
+      console.error("Erro ao buscar veículo:", error);
+      return undefined;
+    }
+
+    return (data || []).find((v) => v.id.startsWith(prefix));
   } catch (error) {
     console.error("Erro ao buscar veículo:", error);
     return undefined;

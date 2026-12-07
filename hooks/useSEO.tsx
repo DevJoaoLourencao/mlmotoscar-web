@@ -17,6 +17,16 @@ const DEFAULT_DESCRIPTION =
   "ML MOTOSCAR — concessionaria de motos e carros em Marilia, SP. Amplo estoque de seminovos com qualidade, seguranca e preco justo. Financiamento disponivel.";
 const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
 
+// O react-helmet-async injeta o conteudo de <script> via dangerouslySetInnerHTML,
+// e JSON.stringify nao escapa "<". Escapamos os caracteres que poderiam fechar a
+// tag e executar script arbitrario a partir de um valor vindo do banco.
+function serializeJsonLd(data: Record<string, unknown>) {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+}
+
 export function SEO({
   title,
   description = DEFAULT_DESCRIPTION,
@@ -50,7 +60,7 @@ export function SEO({
       <meta name="twitter:image" content={image} />
 
       {jsonLd && (
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+        <script type="application/ld+json">{serializeJsonLd(jsonLd)}</script>
       )}
     </Helmet>
   );
