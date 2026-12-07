@@ -54,7 +54,7 @@ export default function Home() {
       const availableMotos = data.filter(
         (v) => v.status === "available" && v.type === "moto",
       );
-      setFeatured(availableMotos.slice(0, 9));
+      setFeatured(availableMotos.slice(0, 8));
       setLoading(false);
     });
     getReviews(true).then(setReviews);
@@ -156,7 +156,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10 mb-8 md:mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 mb-8 md:mb-12">
             {featured.map((vehicle, index) => (
               <VehicleCard key={vehicle.id} vehicle={vehicle} index={index} />
             ))}
