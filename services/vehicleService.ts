@@ -11,7 +11,7 @@ import { supabase } from "./supabase";
  * para qualquer visitante. Toda leitura consumida pela UI usa esta lista.
  */
 const VEHICLE_PUBLIC_COLUMNS =
-  "id, created_at, title, type, brand_id, model_id, brand, model, price, year, mileage, fuel, transmission, color, description, images, plate_end, status" as const;
+  "id, created_at, title, type, brand_id, model_id, brand, model, price, year, mileage, color, description, images, plate_end, status" as const;
 
 export const getVehicles = async (): Promise<Vehicle[]> => {
   try {

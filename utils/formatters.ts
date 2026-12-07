@@ -1,4 +1,10 @@
 const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const BRL_NO_FRAC = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
 const BRL_FRAC = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -7,6 +13,14 @@ const BRL_FRAC = new Intl.NumberFormat("pt-BR", {
 
 /** Formata número para R$ (ex: 1500 → "R$ 1.500,00") */
 export const formatCurrencyBRL = (value: number): string => BRL.format(value);
+
+/** Formata preço sem centavos, para cards e listagens (ex: 52900 → "R$ 52.900") */
+export const formatPriceShort = (value: number): string =>
+  BRL_NO_FRAC.format(value);
+
+/** Formata quilometragem (ex: 8500 → "8.500 km") */
+export const formatMileage = (value: number): string =>
+  `${new Intl.NumberFormat("pt-BR").format(value)} km`;
 
 /** Formata número para exibição em campo de preço; retorna "" quando valor é 0 ou undefined */
 export const formatCurrencyDisplay = (value: number | undefined): string => {
