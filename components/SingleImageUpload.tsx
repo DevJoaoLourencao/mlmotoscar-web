@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { Upload, X, Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
-import { uploadImage, deleteImage } from "../services/imageService";
+import {
+  MAX_VEHICLE_IMAGE_SIZE_MB,
+  uploadImage,
+  deleteImage,
+} from "../services/imageService";
 
 interface SingleImageUploadProps {
   image: string | undefined;
@@ -28,9 +32,10 @@ export default function SingleImageUpload({
       return;
     }
 
-    // Validar tamanho (5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      alert("A imagem deve ter no máximo 5MB.");
+    if (file.size > MAX_VEHICLE_IMAGE_SIZE_MB * 1024 * 1024) {
+      alert(
+        `A imagem deve ter no máximo ${MAX_VEHICLE_IMAGE_SIZE_MB}MB.`,
+      );
       return;
     }
 
@@ -90,7 +95,9 @@ export default function SingleImageUpload({
                 <p className="text-xs text-muted-foreground text-center px-4">
                   Clique para fazer upload
                   <br />
-                  <span className="text-xs">(PNG, JPG até 5MB)</span>
+                  <span className="text-xs">
+                    (PNG, JPG até {MAX_VEHICLE_IMAGE_SIZE_MB}MB)
+                  </span>
                 </p>
               </>
             )}
