@@ -138,6 +138,27 @@ export const getVehicleById = async (
 };
 
 /**
+ * Busca um veículo com todas as colunas, inclusive `purchase_price`.
+ * Só funciona com admin logado — o banco nega essa coluna a visitantes.
+ */
+export const getVehicleForAdmin = async (
+  id: string
+): Promise<Vehicle | undefined> => {
+  const { data, error } = await supabase
+    .from("vehicles")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    console.error("Erro ao buscar veículo:", error);
+    return undefined;
+  }
+
+  return data || undefined;
+};
+
+/**
  * Busca um veículo a partir do parâmetro da URL, que pode ser o UUID completo
  * (links antigos) ou um slug amigável (ex: "31a1-yamaha-mt-03-2020").
  */

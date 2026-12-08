@@ -24,7 +24,7 @@ import { Textarea } from "../../components/ui/textarea";
 import { getBrands, getModels } from "../../services/brandService";
 import {
   createVehicle,
-  getVehicles,
+  getVehicleForAdmin,
   updateVehicle,
 } from "../../services/vehicleService";
 import { Brand, Model, Vehicle } from "../../types";
@@ -81,8 +81,7 @@ export default function AddVehicle() {
   const loadVehicleData = async (vehicleId: string) => {
     setLoading(true);
     try {
-      const vehicles = await getVehicles();
-      const vehicle = vehicles.find((v) => v.id === vehicleId);
+      const vehicle = await getVehicleForAdmin(vehicleId);
       if (vehicle) {
         setFormData({
           type: vehicle.type,
@@ -91,6 +90,7 @@ export default function AddVehicle() {
           brand: vehicle.brand || "",
           model: vehicle.model || "",
           price: vehicle.price,
+          purchase_price: vehicle.purchase_price ?? 0,
           year: vehicle.year,
           mileage: vehicle.mileage,
           color: vehicle.color || "",

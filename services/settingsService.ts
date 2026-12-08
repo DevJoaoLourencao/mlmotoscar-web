@@ -69,11 +69,27 @@ const mapAppToDb = (appData: AppSettings): any => {
   return mapped;
 };
 
+/**
+ * Colunas de `settings` liberadas para visitantes (role `anon`).
+ *
+ * Os dados do vendedor (`seller_*`: CPF, RG, endereço) só podem ser lidos por
+ * usuários autenticados — o banco nega `select("*")` para visitantes. Esta
+ * lista precisa bater com o GRANT de colunas em `supabase-schema.sql`.
+ */
+const SETTINGS_PUBLIC_COLUMNS =
+  "id, store_name, logo_light, logo_dark, favicon, primary_color, secondary_color, whatsapp_color, navbar_color, sidebar_color, phone_primary, phone_primary_name, phone_secondary, phone_secondary_name, email_contact, address, city, state, opening_hours_weekdays, opening_hours_weekend, google_maps_url, google_reviews_url, google_write_review_url, social_instagram, social_facebook, default_theme, updated_at";
+
 export const getSettings = async (): Promise<AppSettings> => {
   try {
+    // Admin logado lê tudo (inclusive dados do vendedor); visitante só o público.
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const columns = session ? "*" : SETTINGS_PUBLIC_COLUMNS;
+
     const { data, error } = await supabase
       .from("settings")
-      .select("*")
+      .select(columns)
       .eq("id", "main")
       .single();
 
