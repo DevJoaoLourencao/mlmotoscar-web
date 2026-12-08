@@ -3,9 +3,9 @@
 -- Para Supabase PostgreSQL
 -- ============================================
 
--- Limite de upload por imagem no bucket usado para fotos: 20 MB.
+-- Limite de upload por imagem no bucket usado para fotos: 50 MB.
 UPDATE storage.buckets
-SET file_size_limit = 20 * 1024 * 1024
+SET file_size_limit = 50 * 1024 * 1024
 WHERE id = 'vehicle-images';
 
 -- Tabela de Marcas (Brands)
