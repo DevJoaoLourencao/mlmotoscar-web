@@ -30,6 +30,11 @@ import {
 import { Brand, Model, Vehicle } from "../../types";
 import { validateVehicle } from "../../validations/vehicleSchema";
 
+const COMMON_ENGINE_DISPLACEMENTS = Array.from(
+  { length: 26 },
+  (_, index) => (index + 1) * 50,
+);
+
 export default function AddVehicle() {
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
@@ -53,6 +58,8 @@ export default function AddVehicle() {
     plate_end: "",
     status: "available",
   });
+  const [engineDisplacementSelection, setEngineDisplacementSelection] =
+    useState("");
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string>
   >({});
@@ -84,6 +91,15 @@ export default function AddVehicle() {
     try {
       const vehicle = await getVehicleForAdmin(vehicleId);
       if (vehicle) {
+        const engineDisplacement = vehicle.engine_displacement;
+        const matchingDisplacement = COMMON_ENGINE_DISPLACEMENTS.find(
+          (value) => value === engineDisplacement,
+        );
+        setEngineDisplacementSelection(
+          engineDisplacement == null
+            ? ""
+            : matchingDisplacement?.toString() ?? "custom",
+        );
         setFormData({
           type: vehicle.type,
           brand_id: vehicle.brand_id || "",
@@ -261,6 +277,10 @@ export default function AddVehicle() {
         setValidationErrors(newErrors);
       }
 
+      if (value === "carro") {
+        setEngineDisplacementSelection("");
+      }
+
       setFormData((prev) => ({
         ...prev,
         [name]: value,
@@ -291,6 +311,20 @@ export default function AddVehicle() {
 
       return updatedData;
     });
+  };
+
+  const handleEngineDisplacementChange = (value: string) => {
+    setEngineDisplacementSelection(value);
+    setFormData((prev) => ({
+      ...prev,
+      engine_displacement: value === "custom" ? undefined : Number(value),
+    }));
+
+    if (validationErrors.engine_displacement) {
+      const newErrors = { ...validationErrors };
+      delete newErrors.engine_displacement;
+      setValidationErrors(newErrors);
+    }
   };
 
   // Handler específico para preço com máscara
@@ -606,26 +640,54 @@ export default function AddVehicle() {
             {formData.type === "moto" && (
               <div className="space-y-2 md:w-1/2">
                 <Label className="text-foreground">Cilindrada (cc) *</Label>
-                <Input
-                  type="number"
-                  name="engine_displacement"
-                  value={
-                    formData.engine_displacement == null
-                      ? ""
-                      : formData.engine_displacement
-                  }
-                  onChange={handleInputChange}
+                <Select
+                  value={engineDisplacementSelection}
+                  onValueChange={handleEngineDisplacementChange}
                   required
-                  min="1"
-                  max="10000"
-                  step="1"
-                  placeholder="Ex: 160"
-                  className={
-                    validationErrors.engine_displacement
-                      ? "bg-background border-red-500 dark:border-red-400 text-foreground"
-                      : "bg-background border-input text-foreground"
-                  }
-                />
+                >
+                  <SelectTrigger
+                    className={
+                      validationErrors.engine_displacement
+                        ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                        : "bg-background border-input text-foreground"
+                    }
+                  >
+                    <SelectValue placeholder="Selecione a cilindrada" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    {COMMON_ENGINE_DISPLACEMENTS.map((displacement) => (
+                      <SelectItem
+                        key={displacement}
+                        value={String(displacement)}
+                      >
+                        {new Intl.NumberFormat("pt-BR").format(displacement)} cc
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="custom">Outra cilindrada</SelectItem>
+                  </SelectContent>
+                </Select>
+                {engineDisplacementSelection === "custom" && (
+                  <Input
+                    type="number"
+                    name="engine_displacement"
+                    value={
+                      formData.engine_displacement == null
+                        ? ""
+                        : formData.engine_displacement
+                    }
+                    onChange={handleInputChange}
+                    required
+                    min="1"
+                    max="10000"
+                    step="1"
+                    placeholder="Informe a cilindrada em cc"
+                    className={
+                      validationErrors.engine_displacement
+                        ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                        : "bg-background border-input text-foreground"
+                    }
+                  />
+                )}
                 {validationErrors.engine_displacement && (
                   <p className="text-sm text-red-600 dark:text-red-400">
                     {validationErrors.engine_displacement}

@@ -30,6 +30,47 @@ CREATE TABLE IF NOT EXISTS models (
   UNIQUE(brand_id, name)
 );
 
+-- Modelos KTM recorrentes no mercado brasileiro.
+INSERT INTO brands (name, type, active)
+SELECT 'KTM', 'moto', true
+WHERE NOT EXISTS (
+  SELECT 1 FROM brands WHERE LOWER(TRIM(name)) = 'ktm' AND type = 'moto'
+)
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO models (brand_id, name, type, active)
+SELECT brand.id, seed.name, 'moto', true
+FROM brands AS brand
+CROSS JOIN (
+  VALUES
+    ('200 Duke'),
+    ('250 Duke'),
+    ('390 Duke'),
+    ('990 Duke'),
+    ('RC 200'),
+    ('RC 390'),
+    ('390 Adventure'),
+    ('790 Duke'),
+    ('790 Adventure'),
+    ('890 Adventure'),
+    ('1290 Super Adventure'),
+    ('1290 Super Duke R'),
+    ('690 Enduro R'),
+    ('250 EXC-F'),
+    ('300 EXC'),
+    ('350 EXC-F'),
+    ('450 EXC-F'),
+    ('500 EXC-F')
+) AS seed(name)
+WHERE LOWER(TRIM(brand.name)) = 'ktm'
+  AND brand.type = 'moto'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM models AS existing
+    WHERE existing.brand_id = brand.id
+      AND LOWER(existing.name) = LOWER(seed.name)
+  );
+
 -- Tabela de Veículos
 CREATE TABLE IF NOT EXISTS vehicles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
