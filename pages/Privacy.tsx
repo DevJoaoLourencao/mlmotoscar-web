@@ -26,36 +26,40 @@ export default function Privacy() {
   const sections = [
     {
       icon: Database,
-      title: "Dados que recebemos",
+      title: "O que o site coleta (e o que não coleta)",
       content: (
         <>
           <p>
-            Os formulários do site não criam cadastro: eles montam uma mensagem
-            e abrem o WhatsApp para você enviar à loja. Os dados chegam até nós
-            pela conversa e são usados apenas para o seu atendimento.
+            Este site{" "}
+            <span className="font-semibold text-foreground">
+              não tem cadastro, não tem login de cliente e não grava os seus
+              dados
+            </span>
+            . Nenhum formulário aqui envia informação para um banco de dados
+            nosso.
+          </p>
+          <p>
+            O que os formulários fazem é montar uma mensagem com o que você
+            preencheu e abrir o WhatsApp. Os dados chegam até nós pela conversa,
+            depois que você confere o texto e aperta enviar — e ficam no
+            histórico do WhatsApp, como qualquer outra mensagem.
           </p>
           <ul className="space-y-2 list-none">
             <li>
               <span className="font-semibold text-foreground">
-                Contato e propostas:
+                Fale conosco e proposta no anúncio:
               </span>{" "}
-              nome, telefone e a mensagem que você escreve, para responder sobre
-              o veículo de interesse.
+              nome e a mensagem que você escreve.
             </li>
             <li>
               <span className="font-semibold text-foreground">
                 Simulação de financiamento:
               </span>{" "}
-              veículo, entrada e prazo e, se você informar, nome, telefone, data
-              de nascimento, CPF e observações, para buscar a condição de
-              crédito. Nenhuma consulta é feita sem falar com você antes.
-            </li>
-            <li>
-              <span className="font-semibold text-foreground">
-                Avaliação ou troca do seu veículo:
-              </span>{" "}
-              marca, modelo, ano, quilometragem e estado de conservação, para a
-              pré-avaliação.
+              veículo, entrada, prazo, nome e WhatsApp. Data de nascimento, CPF,
+              se tem CNH e observações são{" "}
+              <span className="font-semibold text-foreground">opcionais</span> e
+              só servem para adiantar o atendimento — o site não consulta CPF em
+              lugar nenhum.
             </li>
           </ul>
         </>
@@ -63,52 +67,85 @@ export default function Privacy() {
     },
     {
       icon: Lock,
-      title: "Como usamos e por quanto tempo",
+      title: "Para que usamos e por quanto tempo",
       content: (
         <>
           <p>
-            Usamos os seus dados só para responder, montar a proposta, agendar a
-            visita ou o test drive e, quando for o caso, encaminhar a análise de
-            crédito. Não enviamos mensagens de propaganda sem o seu pedido.
+            Usamos o que você nos manda apenas para responder, montar a
+            proposta, combinar a visita e, quando você pedir, buscar condições
+            de financiamento. Não enviamos propaganda sem o seu pedido e não
+            vendemos nem cedemos dados para terceiros.
           </p>
           <p>
-            Dados ligados a uma compra ficam guardados pelo prazo exigido na
-            legislação fiscal e de consumo. Os demais são mantidos apenas
-            enquanto o atendimento estiver em andamento.
+            Como o registro fica na conversa do WhatsApp e, no caso de uma
+            compra, no contrato e nos documentos da loja, os dados ligados a uma
+            venda são guardados pelo prazo exigido pela legislação fiscal e de
+            consumo. O resto permanece apenas no histórico do atendimento.
           </p>
         </>
       ),
     },
     {
       icon: Cookie,
-      title: "Cookies e dados do navegador",
+      title: "Cookies e dados no seu navegador",
       content: (
         <>
           <p>
-            Não usamos cookies de publicidade de terceiros. O site guarda no seu
-            próprio navegador apenas preferências de uso, como o tema claro ou
-            escuro escolhido por você.
+            <span className="font-semibold text-foreground">
+              Este site não usa cookies
+            </span>{" "}
+            — nem próprios, nem de publicidade, nem de análise de audiência. Não
+            há rastreamento entre sites e, por isso, não existe banner de
+            consentimento.
           </p>
           <p>
-            Essas informações ficam só no aparelho em que foram feitas e podem
-            ser apagadas a qualquer momento nas configurações do navegador.
+            A única coisa guardada no seu aparelho é a sua preferência de tema
+            (claro ou escuro), salva no armazenamento local do navegador. Ela
+            nunca é enviada para nós e some ao limpar os dados do site.
           </p>
         </>
       ),
     },
     {
       icon: Share2,
-      title: "Com quem compartilhamos",
+      title: "Serviços de terceiros",
       content: (
-        <p>
-          Com a instituição financeira, apenas quando você pede o financiamento
-          e autoriza a análise; e com os serviços de hospedagem do site, de
-          armazenamento das informações e de mensagens (WhatsApp), que são
-          necessários para o funcionamento do atendimento.{" "}
-          <span className="font-semibold text-foreground">
-            Não vendemos dados.
-          </span>
-        </p>
+        <>
+          <p>
+            Para o site funcionar, alguns serviços participam do caminho e podem
+            registrar dados técnicos, como o endereço IP, conforme as políticas
+            deles:
+          </p>
+          <ul className="space-y-2 list-none">
+            <li>
+              <span className="font-semibold text-foreground">
+                WhatsApp (Meta):
+              </span>{" "}
+              é por onde a conversa acontece.
+            </li>
+            <li>
+              <span className="font-semibold text-foreground">
+                Vercel e Supabase:
+              </span>{" "}
+              hospedagem do site, do catálogo e das fotos dos veículos; mantêm
+              registros técnicos de acesso.
+            </li>
+            <li>
+              <span className="font-semibold text-foreground">
+                Google Maps:
+              </span>{" "}
+              o mapa da página de contato é carregado do Google, que pode
+              registrar o acesso.
+            </li>
+            <li>
+              <span className="font-semibold text-foreground">
+                Instituição financeira:
+              </span>{" "}
+              recebe seus dados somente quando você pede o financiamento e
+              autoriza a análise.
+            </li>
+          </ul>
+        </>
       ),
     },
     {
@@ -116,26 +153,30 @@ export default function Privacy() {
       title: "Segurança",
       content: (
         <p>
-          O acesso aos dados é restrito à equipe da loja, com login e senha. O
-          site trafega em conexão segura (HTTPS). Ainda assim, nenhum sistema é
-          totalmente imune: se notar algo estranho, avise a loja.
+          O site é servido em conexão segura (HTTPS). O painel administrativo,
+          onde ficam o estoque e os registros de venda, exige login e senha e é
+          restrito à equipe da loja. Ainda assim, nenhum sistema é totalmente
+          imune — se notar algo estranho em nome da {settings.storeName}, avise
+          a gente.
         </p>
       ),
     },
     {
       icon: UserCheck,
-      title: "Seus direitos",
+      title: "Seus direitos (LGPD)",
       content: (
         <p>
           Você pode pedir acesso, correção, portabilidade ou exclusão dos seus
-          dados, além de revogar a autorização dada, pelo e-mail{" "}
+          dados, e também revogar uma autorização dada, pelo e-mail{" "}
           <a
             href={`mailto:${settings.emailContact}`}
             className="text-primary font-semibold hover:underline"
           >
             {settings.emailContact}
           </a>
-          . Respondemos no menor prazo possível.
+          . Como não há cadastro no site, na prática isso significa apagar o seu
+          histórico de atendimento — o que fazemos no menor prazo possível,
+          respeitando o que a lei obriga a guardar.
         </p>
       ),
     },
@@ -170,7 +211,7 @@ export default function Privacy() {
     <div className="flex flex-col min-h-screen">
       <SEO
         title="Política de Privacidade"
-        description="Política de privacidade da ML MOTOSCAR: quais dados recebemos pelo site, para que usamos, com quem compartilhamos e como pedir correção ou exclusão (LGPD)."
+        description="Política de privacidade da ML MOTOSCAR: o site não usa cookies e não guarda cadastro. Veja quais dados chegam até nós pelo WhatsApp e como pedir a exclusão (LGPD)."
         url="/privacidade"
       />
 
@@ -184,9 +225,9 @@ export default function Privacy() {
             Política de Privacidade
           </h1>
           <p className="text-muted-foreground text-sm md:text-lg max-w-xl mx-auto">
-            Quais dados a {settings.storeName} recebe pelo site, para que usa e
-            como você pode pedir a correção ou a exclusão (Lei Geral de Proteção
-            de Dados, Lei 13.709/2018).
+            Quais dados chegam até a {settings.storeName} pelo site, para que
+            usamos e como você pede a correção ou a exclusão (Lei Geral de
+            Proteção de Dados, Lei 13.709/2018).
           </p>
           <p className="text-xs text-muted-foreground mt-4">
             Última atualização: {LAST_UPDATE}

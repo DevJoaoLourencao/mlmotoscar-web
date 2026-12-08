@@ -3,7 +3,6 @@ import {
   Calculator,
   Car,
   FileText,
-  Handshake,
   Mail,
   MessageCircle,
   MonitorSmartphone,
@@ -27,18 +26,19 @@ export default function Terms() {
   const sections = [
     {
       icon: Store,
-      title: "Sobre a loja",
+      title: "Sobre a loja e o site",
       content: (
         <>
           <p>
             A {settings.storeName} ({settings.address}) vende carros e motos
-            seminovos. O site mostra o estoque, simula o financiamento e recebe
-            propostas, pedidos de test drive e de avaliação. A venda é concluída
-            na loja, com contrato e documentação.
+            seminovos. Este site mostra o estoque disponível, simula parcelas de
+            financiamento e encaminha o seu contato para a nossa equipe pelo
+            WhatsApp.
           </p>
           <p>
-            Ao navegar e utilizar este site, você concorda com estes termos de
-            uso e com a{" "}
+            A negociação e a venda são sempre concluídas presencialmente, na
+            loja, com contrato e documentação. Ao navegar e utilizar este site,
+            você concorda com estes termos de uso e com a{" "}
             <Link
               to="/privacidade"
               className="text-primary font-semibold hover:underline"
@@ -56,15 +56,18 @@ export default function Terms() {
       content: (
         <>
           <p>
-            As fotos são do próprio veículo anunciado. Quilometragem, opcionais
-            e demais dados são conferidos pela loja, mas podem ter pequenas
-            diferenças de digitação: confirme tudo na visita e no contrato.
+            As fotos são do próprio veículo anunciado. Ano, quilometragem, cor e
+            demais dados são conferidos pela loja, mas podem conter divergências
+            de digitação: confirme tudo na visita e, principalmente, no
+            contrato, que é o documento que vale.
           </p>
           <p>
             O preço anunciado vale enquanto o veículo estiver disponível e pode
             mudar sem aviso prévio. Veículo marcado como{" "}
             <span className="font-semibold text-foreground">“reservado”</span>{" "}
-            já tem negociação em andamento.
+            já tem negociação em andamento, e{" "}
+            <span className="font-semibold text-foreground">“vendido”</span> sai
+            da lista de disponíveis.
           </p>
         </>
       ),
@@ -75,30 +78,49 @@ export default function Terms() {
       content: (
         <>
           <p>
-            A simulação é uma estimativa feita com a taxa informada na página
-            (tabela Price). A taxa final, a entrada mínima e a aprovação do
-            crédito dependem da instituição financeira.
+            O simulador do site serve apenas para dar uma noção aproximada da
+            parcela. O resultado{" "}
+            <span className="font-semibold text-foreground">
+              é uma estimativa, não é proposta de crédito nem contratação
+            </span>
+            : a taxa, o número de parcelas, a entrada mínima e a aprovação
+            dependem da instituição financeira e da análise do seu perfil.
           </p>
           <p>
-            Enviar uma simulação não é contratação nem consulta ao seu CPF: um
-            vendedor fala com você antes de qualquer análise.
+            Enviar uma simulação pelo site{" "}
+            <span className="font-semibold text-foreground">
+              não gera consulta ao seu CPF
+            </span>{" "}
+            nem análise automática. Um vendedor conversa com você antes de
+            qualquer consulta. Os campos de CPF e data de nascimento são
+            opcionais e servem só para adiantar o atendimento.
           </p>
         </>
       ),
     },
     {
-      icon: Handshake,
-      title: "Propostas, test drive e avaliação do seu veículo",
+      icon: MessageCircle,
+      title: "Contato e propostas pelo WhatsApp",
       content: (
         <>
           <p>
-            Proposta, pedido de test drive e pedido de avaliação não obrigam
-            nenhuma das partes. O test drive é confirmado pela loja e exige CNH
-            válida, apresentada no dia.
+            Os formulários do site não criam cadastro nem enviam nada sozinhos:
+            eles montam uma mensagem com o que você preencheu e abrem o
+            WhatsApp. O envio só acontece quando{" "}
+            <span className="font-semibold text-foreground">
+              você confere o texto e aperta enviar
+            </span>
+            .
           </p>
           <p>
-            A avaliação enviada pelo site é uma pré-avaliação: o valor final
-            depende da vistoria do veículo na loja.
+            Mensagens, propostas e pedidos de informação não obrigam nenhuma das
+            partes: não reservam o veículo e não fecham negócio. O atendimento
+            segue o horário de funcionamento da loja (
+            {settings.openingHoursWeekdays}
+            {settings.openingHoursWeekend
+              ? `, ${settings.openingHoursWeekend}`
+              : ""}
+            ).
           </p>
         </>
       ),
@@ -109,24 +131,28 @@ export default function Terms() {
       content: (
         <p>
           A garantia de cada veículo é a informada no anúncio e no contrato,
-          além da garantia legal prevista no Código de Defesa do Consumidor.
-          Compras fechadas na loja seguem o contrato assinado.
+          somada à garantia legal prevista no Código de Defesa do Consumidor.
+          Como a compra é fechada presencialmente, e não pela internet, vale o
+          contrato assinado na loja — o direito de arrependimento de 7 dias do
+          artigo 49 do CDC aplica-se às compras feitas fora do estabelecimento.
         </p>
       ),
     },
     {
       icon: MonitorSmartphone,
-      title: "Uso do site e dados enviados",
+      title: "Uso do site e conteúdo",
       content: (
         <>
           <p>
-            Os dados que você envia nos formulários (nome, telefone, e-mail e
-            informações do veículo) são usados apenas para o atendimento da sua
-            solicitação e ficam com a loja.
+            O site pode ficar indisponível para manutenção, e os anúncios podem
+            ser alterados ou removidos a qualquer momento, sem aviso.
           </p>
           <p>
-            O site pode ficar indisponível para manutenção e o conteúdo dos
-            anúncios pode ser alterado ou removido a qualquer momento.
+            As fotos, textos, a marca e o logotipo da {settings.storeName} são
+            de uso da loja. Você pode compartilhar o link de um veículo à
+            vontade, mas a cópia do conteúdo para republicação em outro
+            classificado ou a coleta automatizada dos anúncios não são
+            permitidas.
           </p>
         </>
       ),
@@ -162,7 +188,7 @@ export default function Terms() {
     <div className="flex flex-col min-h-screen">
       <SEO
         title="Termos de Uso"
-        description="Termos de uso do site da ML MOTOSCAR: anúncios e preços, simulação de financiamento, propostas, test drive, avaliação do seu veículo e garantia."
+        description="Termos de uso do site da ML MOTOSCAR: anúncios e preços, simulação de financiamento, contato pelo WhatsApp e garantia dos veículos."
         url="/termos"
       />
 
@@ -241,10 +267,10 @@ export default function Terms() {
               Falar no WhatsApp
             </a>
             <Link
-              to="/contato"
+              to="/privacidade"
               className="inline-flex items-center justify-center gap-2 rounded-md border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-primary transition-colors"
             >
-              Contato e endereço
+              Política de privacidade
             </Link>
           </div>
         </div>
