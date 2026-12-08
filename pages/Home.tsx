@@ -225,7 +225,7 @@ export default function Home() {
           </div>
 
           <div className="overflow-hidden" ref={emblaRef}>
-            <div className="flex gap-4 md:gap-6 px-4 md:px-8">
+            <div className="flex gap-4 md:gap-6 px-10 sm:px-6 md:px-8">
               {reviews.map((review) => (
                 <div
                   key={review.id}
@@ -249,14 +249,15 @@ export default function Home() {
           </div>
 
           {(settings.googleReviewsUrl || settings.googleWriteReviewUrl) && (
-            <div className="flex flex-wrap justify-center gap-3 mt-8 md:mt-10">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3 mt-8 md:mt-10 px-10 sm:px-6">
               {settings.googleWriteReviewUrl && (
                 <a
                   href={settings.googleWriteReviewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="w-full max-w-[320px] sm:w-[300px] sm:max-w-none"
                 >
-                  <Button className="gap-2 rounded-full px-6">
+                  <Button className="w-full gap-2 rounded-full px-6">
                     <Star className="h-4 w-4" />
                     Avaliar no Google
                   </Button>
@@ -267,8 +268,12 @@ export default function Home() {
                   href={settings.googleReviewsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="w-full max-w-[320px] sm:w-[300px] sm:max-w-none"
                 >
-                  <Button variant="outline" className="gap-2 rounded-full px-6">
+                  <Button
+                    variant="outline"
+                    className="w-full gap-2 rounded-full px-6"
+                  >
                     <ExternalLink className="h-4 w-4" />
                     Ver todas as avaliações no Google
                   </Button>
