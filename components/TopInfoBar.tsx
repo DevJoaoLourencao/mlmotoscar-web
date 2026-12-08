@@ -8,17 +8,20 @@ export default function TopInfoBar() {
 
   return (
     <div className="relative z-50 w-full shrink-0 bg-black text-white text-xs md:text-sm">
-      <div className="container mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center leading-relaxed">
+      <div className="container mx-auto px-4 py-1 md:py-2.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center leading-relaxed">
         <a
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
             settings.address,
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden sm:flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+          aria-label="Abrir endereço no Google Maps"
+          className="flex min-h-11 w-full max-w-full items-center justify-center gap-1.5 text-center hover:opacity-80 transition-opacity sm:w-auto"
         >
           <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
-          <span>{settings.address}</span>
+          <span className="min-w-0 break-words leading-snug">
+            {settings.address}
+          </span>
         </a>
 
         <span className="hidden md:flex items-center gap-1.5">
@@ -32,7 +35,7 @@ export default function TopInfoBar() {
           href={`https://wa.me/55${formatPhoneForWhatsApp(settings.phonePrimary)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 hover:opacity-80 transition-opacity font-medium"
+          className="hidden min-h-11 items-center gap-1.5 px-2 hover:opacity-80 transition-opacity font-medium sm:flex"
         >
           <MessageCircle className="h-3.5 w-3.5 shrink-0 text-primary" />
           <span>Fale no WhatsApp</span>

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import VehicleCard from "../components/VehicleCard";
-import { Badge, Button, Input, Skeleton } from "../components/ui/core";
+import { Button, Input, Skeleton } from "../components/ui/core";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
 import { getVehiclesPaginated } from "../services/vehicleService";
@@ -67,7 +67,14 @@ export default function Catalog() {
         setLoading(false);
       },
     );
-  }, [currentPage, filterType, search, minPrice, maxPrice]);
+  }, [
+    currentPage,
+    filterType,
+    search,
+    minPrice,
+    maxPrice,
+    engineDisplacementFilter,
+  ]);
 
   const clearFilters = () => {
     setFilterType("all");
@@ -77,6 +84,13 @@ export default function Catalog() {
     setMaxPrice("");
     setCurrentPage(1);
   };
+
+  const filterButtonClass = (isSelected: boolean) =>
+    `min-h-11 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+      isSelected
+        ? "border-primary bg-primary text-primary-foreground"
+        : "border-border bg-background text-foreground hover:bg-muted"
+    }`;
 
   return (
     <div className="container mx-auto px-4 py-10 animate-fade-in-up">
@@ -108,6 +122,7 @@ export default function Catalog() {
         </div>
       </div>
 
+<<<<<<< Updated upstream
       {/* Price Filters and Type Filters */}
       <div className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2 lg:gap-3">
@@ -142,12 +157,121 @@ export default function Catalog() {
           >
             Até 25 mil
           </Badge>
+=======
+      {/* Filtros de preço, cilindrada e tipo */}
+      <div className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex flex-col gap-3">
+          <div
+            role="group"
+            aria-label="Filtrar por faixa de preço"
+            className="flex flex-wrap items-center gap-2 lg:gap-3"
+          >
+            <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
+              Faixa de Preço:
+            </span>
+            <button
+              type="button"
+              aria-pressed={priceFilter === "all"}
+              className={filterButtonClass(priceFilter === "all")}
+              onClick={() => setPriceFilter("all")}
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              aria-pressed={priceFilter === "10k"}
+              className={filterButtonClass(priceFilter === "10k")}
+              onClick={() => setPriceFilter("10k")}
+            >
+              Até 10 mil
+            </button>
+            <button
+              type="button"
+              aria-pressed={priceFilter === "15k"}
+              className={filterButtonClass(priceFilter === "15k")}
+              onClick={() => setPriceFilter("15k")}
+            >
+              Até 15 mil
+            </button>
+            <button
+              type="button"
+              aria-pressed={priceFilter === "25k"}
+              className={filterButtonClass(priceFilter === "25k")}
+              onClick={() => setPriceFilter("25k")}
+            >
+              Até 25 mil
+            </button>
+          </div>
+
+          {filterType !== "carro" && (
+            <div
+              role="group"
+              aria-label="Filtrar por cilindrada"
+              className="flex flex-wrap items-center gap-2 lg:gap-3"
+            >
+              <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
+                Cilindrada:
+              </span>
+              <button
+                type="button"
+                aria-pressed={engineDisplacementFilter === "all"}
+                className={filterButtonClass(
+                  engineDisplacementFilter === "all",
+                )}
+                onClick={() => setEngineDisplacementFilter("all")}
+              >
+                Todas
+              </button>
+              <button
+                type="button"
+                aria-pressed={engineDisplacementFilter === "up-to-160"}
+                className={filterButtonClass(
+                  engineDisplacementFilter === "up-to-160",
+                )}
+                onClick={() => setEngineDisplacementFilter("up-to-160")}
+              >
+                Até 160 cc
+              </button>
+              <button
+                type="button"
+                aria-pressed={engineDisplacementFilter === "up-to-300"}
+                className={filterButtonClass(
+                  engineDisplacementFilter === "up-to-300",
+                )}
+                onClick={() => setEngineDisplacementFilter("up-to-300")}
+              >
+                Até 300 cc
+              </button>
+              <button
+                type="button"
+                aria-pressed={engineDisplacementFilter === "up-to-500"}
+                className={filterButtonClass(
+                  engineDisplacementFilter === "up-to-500",
+                )}
+                onClick={() => setEngineDisplacementFilter("up-to-500")}
+              >
+                Até 500 cc
+              </button>
+              <button
+                type="button"
+                aria-pressed={engineDisplacementFilter === "over-500"}
+                className={filterButtonClass(
+                  engineDisplacementFilter === "over-500",
+                )}
+                onClick={() => setEngineDisplacementFilter("over-500")}
+              >
+                Acima de 500 cc
+              </button>
+            </div>
+          )}
+>>>>>>> Stashed changes
         </div>
 
         <div className="flex bg-muted rounded-lg p-1 border border-border w-full lg:w-auto h-11">
           <Button
             variant={filterType === "all" ? "default" : "ghost"}
             size="sm"
+            aria-pressed={filterType === "all"}
             onClick={() => setFilterType("all")}
             className="flex-1 lg:flex-initial rounded-md px-6"
           >
@@ -156,7 +280,15 @@ export default function Catalog() {
           <Button
             variant={filterType === "carro" ? "default" : "ghost"}
             size="sm"
+<<<<<<< Updated upstream
             onClick={() => setFilterType("carro")}
+=======
+            aria-pressed={filterType === "carro"}
+            onClick={() => {
+              setFilterType("carro");
+              setEngineDisplacementFilter("all");
+            }}
+>>>>>>> Stashed changes
             className="flex-1 lg:flex-initial rounded-md px-6"
           >
             Carros
@@ -164,6 +296,7 @@ export default function Catalog() {
           <Button
             variant={filterType === "moto" ? "default" : "ghost"}
             size="sm"
+            aria-pressed={filterType === "moto"}
             onClick={() => setFilterType("moto")}
             className="flex-1 lg:flex-initial rounded-md px-6"
           >

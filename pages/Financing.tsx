@@ -16,7 +16,7 @@ export default function Financing() {
 
       {/* Hero */}
       <section className="py-10 md:py-16 border-b border-border bg-muted/20">
-        <div className="container mx-auto px-4 text-center">
+        <div className="container mx-auto px-10 sm:px-6 md:px-4 text-center">
           <h1 className="text-3xl md:text-5xl font-bold mb-3 text-foreground">
             Simule a parcela em segundos
           </h1>
@@ -26,7 +26,7 @@ export default function Financing() {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-10 md:py-16 max-w-5xl">
+      <div className="container mx-auto px-10 sm:px-6 md:px-4 py-10 md:py-16 max-w-5xl">
         <FinancingSimulator layout="split" />
 
         {/* Process Steps */}

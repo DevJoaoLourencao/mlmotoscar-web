@@ -1,5 +1,5 @@
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSettings } from "./SettingsProvider";
 import { useTheme } from "./ThemeProvider";
@@ -10,6 +10,10 @@ export default function Navbar() {
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
   const { settings } = useSettings();
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
 
   const isActivePath = (path: string) =>
     location.pathname === path ||
@@ -32,7 +36,11 @@ export default function Navbar() {
     : "sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-colors duration-500";
 
   return (
-    <nav className={navClass} style={navStyle}>
+    <nav
+      className={navClass}
+      style={navStyle}
+      aria-label="Navegação principal"
+    >
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center">
           <img
@@ -108,7 +116,7 @@ export default function Navbar() {
             size="icon"
             onClick={toggleTheme}
             aria-label="Alternar Tema"
-            className="rounded-full w-9 h-9"
+            className="rounded-full w-11 h-11"
           >
             {theme === "dark" ? (
               <Sun className="h-4 w-4 text-yellow-500" />
@@ -120,7 +128,8 @@ export default function Navbar() {
             onClick={() => setIsOpen(!isOpen)}
             aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={isOpen}
-            className="text-foreground p-2"
+            aria-controls="mobile-navigation"
+            className="text-foreground min-h-11 min-w-11 p-2 flex items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -129,13 +138,16 @@ export default function Navbar() {
 
       {/* Mobile Menu Overlay */}
       {isOpen && (
-        <div className="md:hidden border-t border-border bg-background transition-all animate-in slide-in-from-top-5 duration-200 shadow-xl">
+        <div
+          id="mobile-navigation"
+          className="md:hidden border-t border-border bg-background transition-all animate-in slide-in-from-top-5 duration-200 shadow-xl"
+        >
           <div className="container mx-auto px-4 py-4 flex flex-col space-y-4">
             <Link
               to="/"
               onClick={() => setIsOpen(false)}
               aria-current={ariaCurrent("/")}
-              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/")}`}
+              className={`flex min-h-11 items-center text-base px-3 rounded-md hover:bg-muted ${isActive("/")}`}
             >
               Início
             </Link>
@@ -143,7 +155,7 @@ export default function Navbar() {
               to="/estoque"
               onClick={() => setIsOpen(false)}
               aria-current={ariaCurrent("/estoque")}
-              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/estoque")}`}
+              className={`flex min-h-11 items-center text-base px-3 rounded-md hover:bg-muted ${isActive("/estoque")}`}
             >
               Estoque
             </Link>
@@ -151,7 +163,7 @@ export default function Navbar() {
               to="/sobre"
               onClick={() => setIsOpen(false)}
               aria-current={ariaCurrent("/sobre")}
-              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/sobre")}`}
+              className={`flex min-h-11 items-center text-base px-3 rounded-md hover:bg-muted ${isActive("/sobre")}`}
             >
               Sobre
             </Link>
@@ -159,7 +171,7 @@ export default function Navbar() {
               to="/financiamento"
               onClick={() => setIsOpen(false)}
               aria-current={ariaCurrent("/financiamento")}
-              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/financiamento")}`}
+              className={`flex min-h-11 items-center text-base px-3 rounded-md hover:bg-muted ${isActive("/financiamento")}`}
             >
               Financiamento
             </Link>
@@ -167,7 +179,7 @@ export default function Navbar() {
               to="/contato"
               onClick={() => setIsOpen(false)}
               aria-current={ariaCurrent("/contato")}
-              className={`text-sm py-2 px-2 rounded-md hover:bg-muted ${isActive("/contato")}`}
+              className={`flex min-h-11 items-center text-base px-3 rounded-md hover:bg-muted ${isActive("/contato")}`}
             >
               Contato
             </Link>

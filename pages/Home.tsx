@@ -64,7 +64,7 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <SEO url="/" />
       {/* Hero Section */}
-      <section className="relative mt-[-80px] h-[900px] flex items-center overflow-hidden bg-neutral-900">
+      <section className="relative mt-[-80px] h-[calc(100svh-80px)] min-h-[640px] md:h-[900px] flex items-center overflow-hidden bg-neutral-900">
         <video
           autoPlay
           loop
@@ -82,19 +82,19 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent z-0" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent z-0" />
 
-        <div className="container mx-auto px-4 relative z-10 text-center md:text-left animate-fade-in-up">
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-8 leading-tight">
+        <div className="container mx-auto px-10 sm:px-6 md:px-4 py-12 md:py-0 relative z-10 text-center md:text-left animate-fade-in-up">
+          <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight mb-6 md:mb-8 leading-tight">
             <span className="text-white">Seu próximo veículo</span>
             <br />
             <span className="text-primary drop-shadow-lg">
               com confiança e preço justo.
             </span>
           </h1>
-          <p className="text-base md:text-xl lg:text-2xl text-white/80 mb-5 max-w-2xl font-light leading-relaxed px-4 md:px-0">
+          <p className="text-base md:text-xl lg:text-2xl text-white/80 mb-5 max-w-2xl font-light leading-relaxed">
             Encontre carros e motos com atendimento transparente e condições que
             cabem no seu bolso.
           </p>
-          <div className="flex flex-wrap justify-center md:justify-start gap-3 mb-10 px-4 md:px-0">
+          <div className="flex flex-wrap justify-center md:justify-start gap-3 mb-10">
             <Badge
               variant="secondary"
               className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
@@ -120,7 +120,7 @@ export default function Home() {
               FINANCIAMENTO
             </Badge>
           </div>
-          <div className="px-4 md:px-0 flex flex-col md:flex-row gap-3 justify-center md:justify-start">
+          <div className="flex flex-col md:flex-row gap-3 justify-center md:justify-start">
             <Link
               to="/contato"
               className="inline-flex items-center justify-center w-full md:w-auto text-sm md:text-base px-6 md:px-8 py-3 rounded-full bg-transparent border border-white/50 text-white hover:bg-white hover:text-black transition-all duration-300 min-h-[44px] font-medium"
@@ -139,7 +139,7 @@ export default function Home() {
 
       {/* Featured Section */}
       {!loading && featured.length > 0 && (
-        <section className="pt-12 md:pt-24 container mx-auto px-4 border-b border-border">
+        <section className="pt-12 md:pt-24 container mx-auto px-10 sm:px-6 md:px-4 border-b border-border">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-16 gap-4">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
@@ -178,7 +178,7 @@ export default function Home() {
 
       {/* Benefits */}
       <section className="py-12 md:py-24 bg-background border-b border-border">
-        <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12">
+        <div className="container mx-auto px-10 sm:px-6 md:px-4 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12">
           <div className="flex flex-col items-center text-center p-4 md:p-8 transition-transform hover:-translate-y-2 duration-300 border-b md:border-b-0 border-border pb-8 md:pb-8">
             <div className="h-12 w-12 md:h-16 md:w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 md:mb-6">
               <ShieldCheck className="h-6 w-6 md:h-8 md:w-8 text-primary" />
@@ -219,7 +219,7 @@ export default function Home() {
       {/* Reviews Carousel */}
       {reviews.length > 0 && (
         <section className="py-12 md:py-24 bg-muted/30 border-b border-border overflow-hidden">
-          <div className="container mx-auto px-4 text-center mb-8 md:mb-12">
+          <div className="container mx-auto px-10 sm:px-6 md:px-4 text-center mb-8 md:mb-12">
             <div className="flex items-center justify-center gap-2 mb-3">
               {[1, 2, 3, 4, 5].map((s) => (
                 <Star
@@ -292,7 +292,7 @@ export default function Home() {
       )}
 
       {/* Contact Quick Access */}
-      <section className="py-12 md:py-24 container mx-auto px-4">
+      <section className="py-12 md:py-24 container mx-auto px-10 sm:px-6 md:px-4">
         <div className="relative rounded-2xl md:rounded-3xl overflow-hidden p-6 md:p-16 text-center border border-border bg-card shadow-xl">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
 
