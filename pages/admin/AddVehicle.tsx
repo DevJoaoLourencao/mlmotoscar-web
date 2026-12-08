@@ -24,7 +24,7 @@ import { Textarea } from "../../components/ui/textarea";
 import { getBrands, getModels } from "../../services/brandService";
 import {
   createVehicle,
-  getVehicles,
+  getVehicleForAdmin,
   updateVehicle,
 } from "../../services/vehicleService";
 import { Brand, Model, Vehicle } from "../../types";
@@ -46,6 +46,7 @@ export default function AddVehicle() {
     purchase_price: 0,
     year: new Date().getFullYear(),
     mileage: 0,
+    engine_displacement: null,
     color: "",
     description: "",
     images: [],
@@ -81,8 +82,7 @@ export default function AddVehicle() {
   const loadVehicleData = async (vehicleId: string) => {
     setLoading(true);
     try {
-      const vehicles = await getVehicles();
-      const vehicle = vehicles.find((v) => v.id === vehicleId);
+      const vehicle = await getVehicleForAdmin(vehicleId);
       if (vehicle) {
         setFormData({
           type: vehicle.type,
@@ -91,8 +91,10 @@ export default function AddVehicle() {
           brand: vehicle.brand || "",
           model: vehicle.model || "",
           price: vehicle.price,
+          purchase_price: vehicle.purchase_price ?? 0,
           year: vehicle.year,
           mileage: vehicle.mileage,
+          engine_displacement: vehicle.engine_displacement ?? null,
           color: vehicle.color || "",
           description: vehicle.description,
           images: vehicle.images || [],
@@ -253,9 +255,16 @@ export default function AddVehicle() {
 
     // Se o tipo mudar, recarregar marcas
     if (name === "type") {
+      if (value === "carro" && validationErrors.engine_displacement) {
+        const newErrors = { ...validationErrors };
+        delete newErrors.engine_displacement;
+        setValidationErrors(newErrors);
+      }
+
       setFormData((prev) => ({
         ...prev,
         [name]: value,
+        engine_displacement: value === "carro" ? null : prev.engine_displacement,
         brand_id: "",
         model_id: "",
         brand: "",
@@ -270,7 +279,10 @@ export default function AddVehicle() {
       const updatedData = {
         ...prev,
         [name]:
-          name === "price" || name === "year" || name === "mileage"
+          name === "price" ||
+          name === "year" ||
+          name === "mileage" ||
+          name === "engine_displacement"
             ? value === ""
               ? undefined
               : Number(value)
@@ -590,6 +602,37 @@ export default function AddVehicle() {
                 )}
               </div>
             </div>
+
+            {formData.type === "moto" && (
+              <div className="space-y-2 md:w-1/2">
+                <Label className="text-foreground">Cilindrada (cc) *</Label>
+                <Input
+                  type="number"
+                  name="engine_displacement"
+                  value={
+                    formData.engine_displacement == null
+                      ? ""
+                      : formData.engine_displacement
+                  }
+                  onChange={handleInputChange}
+                  required
+                  min="1"
+                  max="10000"
+                  step="1"
+                  placeholder="Ex: 160"
+                  className={
+                    validationErrors.engine_displacement
+                      ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                      : "bg-background border-input text-foreground"
+                  }
+                />
+                {validationErrors.engine_displacement && (
+                  <p className="text-sm text-red-600 dark:text-red-400">
+                    {validationErrors.engine_displacement}
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Cor e Placa */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

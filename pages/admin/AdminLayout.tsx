@@ -10,6 +10,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  MessageCircle,
   Moon,
   Settings,
   Sun,
@@ -129,6 +130,22 @@ export default function AdminLayout() {
           <DollarSign className="h-4 w-4 flex-shrink-0" />
           {!isSidebarCollapsed && (
             <span className="text-sm md:text-base">Vendas</span>
+          )}
+        </div>
+      </Link>
+      <Link
+        to="/admin/leads"
+        className={isSidebarCollapsed ? "block mb-3" : "block"}
+      >
+        <div
+          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
+            "/admin/leads",
+          )}`}
+          title={isSidebarCollapsed ? "Leads" : ""}
+        >
+          <MessageCircle className="h-4 w-4 flex-shrink-0" />
+          {!isSidebarCollapsed && (
+            <span className="text-sm md:text-base">Leads</span>
           )}
         </div>
       </Link>

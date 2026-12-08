@@ -104,6 +104,21 @@ export const vehicleSchema: yup.Schema<Partial<Vehicle>> = yup.object({
     .integer("Quilometragem deve ser um número inteiro")
     .typeError("Quilometragem deve ser um número válido"),
 
+  engine_displacement: yup
+    .number()
+    .nullable()
+    .when("type", {
+      is: "moto",
+      then: (schema) =>
+        schema
+          .required("Cilindrada é obrigatória para motos")
+          .integer("Cilindrada deve ser um número inteiro")
+          .min(1, "Cilindrada deve ser maior que zero")
+          .max(10000, "Cilindrada máxima é 10.000 cc")
+          .typeError("Cilindrada deve ser um número válido"),
+      otherwise: (schema) => schema.optional(),
+    }),
+
   color: yup
     .string()
     .max(30, "Cor deve ter no máximo 30 caracteres")
