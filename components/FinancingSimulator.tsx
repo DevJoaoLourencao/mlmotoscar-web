@@ -8,7 +8,6 @@ import { Vehicle } from "../types";
 import {
   formatCPF,
   formatCurrencyInput,
-  formatPhone,
   parseCurrencyInput,
 } from "../utils/formatters";
 
@@ -41,7 +40,6 @@ export function FinancingSimulator({
 
   const [leadForm, setLeadForm] = useState({
     name: "",
-    phone: "",
     birthDate: "",
     cpf: "",
     hasCNH: true,
@@ -99,21 +97,23 @@ export function FinancingSimulator({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
-    if (name === "phone") {
-      setLeadForm((prev) => ({ ...prev, phone: formatPhone(value) }));
-    } else if (name === "cpf") {
+    if (name === "cpf") {
       setLeadForm((prev) => ({ ...prev, cpf: formatCPF(value) }));
     } else {
       setLeadForm((prev) => ({ ...prev, [name]: value }));
     }
   };
 
-  const isLeadFormValid =
-    hasValidSimulation &&
-    leadForm.name.trim().length >= 3 &&
-    leadForm.phone.replace(/\D/g, "").length >= 10 &&
-    leadForm.birthDate !== "" &&
-    leadForm.cpf.replace(/\D/g, "").length === 11;
+  // Lista do que ainda falta, para o botao desabilitado poder se explicar
+  const pendencias = [
+    !vehiclePrice && "escolher o veículo ou informar um valor",
+    vehiclePrice > 0 && !isEntryValid && "uma entrada de pelo menos 20%",
+    leadForm.name.trim().length < 3 && "seu nome completo",
+    leadForm.birthDate === "" && "sua data de nascimento",
+    leadForm.cpf.replace(/\D/g, "").length !== 11 && "um CPF com 11 dígitos",
+  ].filter((p): p is string => Boolean(p));
+
+  const isLeadFormValid = pendencias.length === 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,7 +142,6 @@ export function FinancingSimulator({
       }).format(monthly)}\n\n` +
       `*DADOS DO CLIENTE*\n` +
       `Nome: ${leadForm.name}\n` +
-      `WhatsApp: ${leadForm.phone}\n` +
       (leadForm.birthDate
         ? `Data Nasc.: ${new Date(leadForm.birthDate).toLocaleDateString("pt-BR")}\n`
         : "") +
@@ -326,29 +325,7 @@ export function FinancingSimulator({
                 }).format(financed)}
               </span>
             </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-muted-foreground">
-                Juros estimados (tabela Price)
-              </span>
-              <span className="font-medium text-foreground">
-                {new Intl.NumberFormat("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                }).format(Math.max(total - financed, 0))}
-              </span>
-            </div>
             <div className="flex justify-between items-center text-sm pt-2.5 border-t border-border/50">
-              <span className="text-muted-foreground">
-                Total a pagar (c/ juros)
-              </span>
-              <span className="font-bold text-foreground">
-                {new Intl.NumberFormat("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                }).format(total)}
-              </span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
               <span className="text-muted-foreground">Número de parcelas</span>
               <span className="font-medium text-foreground">
                 {installments}x de{" "}
@@ -361,8 +338,8 @@ export function FinancingSimulator({
           </div>
 
           <p className="text-xs text-muted-foreground text-center">
-            Simulação com taxa aproximada de 1,8% ao mês (tabela Price).
-            Condições finais sujeitas à análise de crédito.
+            Valor aproximado, apenas para referência. Taxa, prazo e aprovação
+            dependem da análise de crédito da instituição financeira.
           </p>
         </CardContent>
       </Card>
@@ -375,6 +352,7 @@ export function FinancingSimulator({
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Nome e nascimento na mesma linha; CPF sozinho na linha de baixo */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Nome*</Label>
@@ -388,20 +366,6 @@ export function FinancingSimulator({
                 />
               </div>
               <div className="space-y-2">
-                <Label>WhatsApp*</Label>
-                <Input
-                  name="phone"
-                  required
-                  value={leadForm.phone}
-                  onChange={handleLeadChange}
-                  placeholder="(00) 00000-0000"
-                  className="bg-background border-input"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
                 <Label>Data de nascimento*</Label>
                 <Input
                   name="birthDate"
@@ -413,7 +377,7 @@ export function FinancingSimulator({
                   max={new Date().toISOString().split("T")[0]}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 md:col-span-2">
                 <Label>CPF*</Label>
                 <Input
                   name="cpf"
@@ -473,12 +437,17 @@ export function FinancingSimulator({
               disabled={!isLeadFormValid}
             >
               <MessageCircle className="h-5 w-5" />
-              {!vehiclePrice
-                ? "Selecione um veículo para simular"
-                : !isEntryValid
-                  ? "Informe uma entrada de pelo menos 20%"
-                  : "Enviar para análise"}
+              Enviar para análise
             </Button>
+
+            {pendencias.length > 0 && (
+              <p
+                aria-live="polite"
+                className="text-xs text-center text-muted-foreground"
+              >
+                Para enviar, falta informar: {pendencias.join(", ")}.
+              </p>
+            )}
           </form>
         </CardContent>
       </Card>

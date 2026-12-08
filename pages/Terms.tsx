@@ -92,8 +92,8 @@ export default function Terms() {
               não gera consulta ao seu CPF
             </span>{" "}
             nem análise automática. Um vendedor conversa com você antes de
-            qualquer consulta. Os campos de CPF e data de nascimento são
-            opcionais e servem só para adiantar o atendimento.
+            qualquer consulta. O CPF e a data de nascimento são pedidos apenas
+            para adiantar o atendimento com a financeira.
           </p>
         </>
       ),

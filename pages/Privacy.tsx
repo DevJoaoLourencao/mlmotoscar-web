@@ -55,11 +55,13 @@ export default function Privacy() {
               <span className="font-semibold text-foreground">
                 Simulação de financiamento:
               </span>{" "}
-              veículo, entrada, prazo, nome e WhatsApp. Data de nascimento, CPF,
-              se tem CNH e observações são{" "}
-              <span className="font-semibold text-foreground">opcionais</span> e
-              só servem para adiantar o atendimento — o site não consulta CPF em
-              lugar nenhum.
+              veículo, entrada, prazo, nome, data de nascimento, CPF e se você
+              tem CNH; a observação é opcional. Esses dados servem só para
+              adiantar o atendimento com a financeira —{" "}
+              <span className="font-semibold text-foreground">
+                o site não consulta CPF em lugar nenhum
+              </span>
+              .
             </li>
           </ul>
         </>
