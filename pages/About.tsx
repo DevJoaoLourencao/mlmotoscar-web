@@ -59,7 +59,7 @@ export default function About() {
       <section className="py-10 md:py-24 mt-0 md:mt-24 container mx-auto px-10 sm:px-6 md:px-4 mb-10 md:mb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-20 items-center mb-24 md:mb-32">
           <div>
-            <h2 className="text-3xl md:text-3xl font-bold mb-4 md:mb-6 text-white">
+            <h2 className="text-3xl md:text-3xl font-bold mb-4 md:mb-6 text-foreground">
               Paixão por Motores
             </h2>
             <p className="text-sm md:text-lg text-muted-foreground leading-relaxed mb-3 md:mb-4">

@@ -284,7 +284,7 @@ export default function VehicleDetails() {
                   <h1 className="text-2xl md:text-4xl font-bold mb-2 text-primary">
                     {vehicle.title}
                   </h1>
-                  <p className="text-2xl md:text-3xl font-bold text-white">
+                  <p className="text-2xl md:text-3xl font-bold text-foreground">
                     {new Intl.NumberFormat("pt-BR", {
                       style: "currency",
                       currency: "BRL",
@@ -323,7 +323,7 @@ export default function VehicleDetails() {
                     <p className="text-xs text-muted-foreground uppercase tracking-wider">
                       Ano
                     </p>
-                    <p className="text-sm md:text-base font-medium text-white">
+                    <p className="text-sm md:text-base font-medium text-foreground">
                       {vehicle.year}
                     </p>
                   </div>
@@ -363,7 +363,7 @@ export default function VehicleDetails() {
                     <p className="text-xs text-muted-foreground uppercase tracking-wider">
                       Modelo
                     </p>
-                    <p className="text-sm md:text-base font-medium text-white">
+                    <p className="text-sm md:text-base font-medium text-foreground">
                       {vehicle.model}
                     </p>
                   </div>
@@ -375,7 +375,7 @@ export default function VehicleDetails() {
                     <h3 className="text-xs text-muted-foreground uppercase tracking-wider mb-2 md:mb-3">
                       Sobre o veículo
                     </h3>
-                    <p className="text-sm md:text-base font-medium text-white leading-relaxed">
+                    <p className="text-sm md:text-base font-medium text-foreground leading-relaxed">
                       {vehicle.description}
                     </p>
                   </div>

@@ -64,7 +64,7 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <SEO url="/" />
       {/* Hero Section */}
-      <section className="relative mt-[-80px] h-[900px] flex items-center overflow-hidden">
+      <section className="relative mt-[-80px] h-[900px] flex items-center overflow-hidden bg-neutral-900">
         <video
           autoPlay
           loop
@@ -79,6 +79,7 @@ export default function Home() {
           Seu navegador não suporta vídeos HTML5.
         </video>
         <div className="absolute inset-0 bg-black/40 z-0" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent z-0" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent z-0" />
 
         <div className="container mx-auto px-4 relative z-10 text-center md:text-left animate-fade-in-up">
@@ -311,7 +312,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="block group h-full"
               >
-                <div className="h-full p-5 md:p-6 rounded-xl md:rounded-2xl bg-secondary/50 border border-border hover:border-primary/50 transition-all hover:bg-secondary flex flex-col items-center justify-center text-center">
+                <div className="h-full p-5 md:p-6 rounded-xl md:rounded-2xl bg-muted/50 border border-border hover:border-primary/50 transition-all hover:bg-muted flex flex-col items-center justify-center text-center">
                   <img
                     src="/zap-logo.png"
                     alt="WhatsApp"
@@ -332,7 +333,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="block group cursor-pointer h-full"
               >
-                <div className="h-full p-5 md:p-6 rounded-xl md:rounded-2xl bg-secondary/50 border border-border hover:border-primary/50 transition-all hover:bg-secondary flex flex-col items-center justify-center text-center">
+                <div className="h-full p-5 md:p-6 rounded-xl md:rounded-2xl bg-muted/50 border border-border hover:border-primary/50 transition-all hover:bg-muted flex flex-col items-center justify-center text-center">
                   <MapPin className="h-8 w-8 md:h-10 md:w-10 text-primary mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform" />
                   <h3 className="font-bold text-base md:text-lg mb-1 text-foreground">
                     Visite a Loja
@@ -344,7 +345,7 @@ export default function Home() {
               </a>
 
               <div className="block group h-full">
-                <div className="h-full p-5 md:p-6 rounded-xl md:rounded-2xl bg-secondary/50 border border-border transition-all flex flex-col items-center justify-center text-center">
+                <div className="h-full p-5 md:p-6 rounded-xl md:rounded-2xl bg-muted/50 border border-border transition-all flex flex-col items-center justify-center text-center">
                   <Clock className="h-8 w-8 md:h-10 md:w-10 text-blue-500 mx-auto mb-3 md:mb-4 transition-transform" />
                   <h3 className="font-bold text-base md:text-lg mb-1 text-foreground">
                     Horários
