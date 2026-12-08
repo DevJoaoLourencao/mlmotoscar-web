@@ -29,6 +29,7 @@ export interface Vehicle {
   price: number;
   year: number;
   mileage: number;
+  engine_displacement?: number | null;
   color?: string; // Cor do veículo
   description: string;
   images: string[]; // Changed from single image_url to array

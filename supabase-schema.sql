@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
   purchase_price NUMERIC(12, 2), -- Custo de aquisição (uso interno)
   year INTEGER NOT NULL,
   mileage INTEGER NOT NULL DEFAULT 0,
+  engine_displacement INTEGER,
   fuel TEXT NOT NULL,
   transmission TEXT NOT NULL,
   color TEXT,
@@ -47,6 +48,9 @@ CREATE TABLE IF NOT EXISTS vehicles (
   plate_end TEXT,
   status TEXT DEFAULT 'available' CHECK (status IN ('available', 'sold', 'reserved'))
 );
+
+ALTER TABLE vehicles
+  ADD COLUMN IF NOT EXISTS engine_displacement INTEGER;
 
 -- Índices para marcas
 CREATE INDEX IF NOT EXISTS idx_brands_type ON brands(type);
@@ -313,7 +317,8 @@ CREATE POLICY "Apenas usuários autenticados podem deletar reviews"
 REVOKE SELECT ON vehicles FROM anon;
 GRANT SELECT (
   id, created_at, title, type, brand_id, model_id, brand, model, price, year,
-  mileage, fuel, transmission, color, description, images, plate_end, status
+  mileage, engine_displacement, fuel, transmission, color, description, images,
+  plate_end, status
 ) ON vehicles TO anon;
 
 REVOKE SELECT ON settings FROM anon;

@@ -23,6 +23,9 @@ export default function Catalog() {
   const [priceFilter, setPriceFilter] = useState<"all" | "10k" | "15k" | "25k">(
     "all",
   );
+  const [engineDisplacementFilter, setEngineDisplacementFilter] = useState<
+    "all" | "up-to-160" | "up-to-300" | "up-to-500" | "over-500"
+  >("all");
 
   const [minPrice, setMinPrice] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<string>("");
@@ -47,15 +50,40 @@ export default function Catalog() {
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [filterType, search, minPrice, maxPrice]);
+  }, [filterType, search, minPrice, maxPrice, engineDisplacementFilter]);
 
   // Load vehicles with pagination and filters
   useEffect(() => {
     setLoading(true);
+    let minEngineDisplacement: number | undefined;
+    let maxEngineDisplacement: number | undefined;
+
+    switch (engineDisplacementFilter) {
+      case "up-to-160":
+        maxEngineDisplacement = 160;
+        break;
+      case "up-to-300":
+        maxEngineDisplacement = 300;
+        break;
+      case "up-to-500":
+        maxEngineDisplacement = 500;
+        break;
+      case "over-500":
+        minEngineDisplacement = 501;
+        break;
+    }
+
     const filters = {
-      type: filterType !== "all" ? filterType : undefined,
+      type:
+        filterType !== "all"
+          ? filterType
+          : engineDisplacementFilter !== "all"
+            ? "moto"
+            : undefined,
       minPrice: minPrice ? Number(minPrice) : undefined,
       maxPrice: maxPrice ? Number(maxPrice) : undefined,
+      minEngineDisplacement,
+      maxEngineDisplacement,
       search: search || undefined,
     };
 
@@ -72,6 +100,7 @@ export default function Catalog() {
   const clearFilters = () => {
     setFilterType("all");
     setPriceFilter("all");
+    setEngineDisplacementFilter("all");
     setSearch("");
     setMinPrice("");
     setMaxPrice("");
@@ -82,7 +111,7 @@ export default function Catalog() {
     <div className="container mx-auto px-4 py-10 animate-fade-in-up">
       <SEO
         title="Estoque de Veículos"
-        description="Confira nosso estoque completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e encontre o veículo ideal."
+        description="Confira nosso estoque completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e cilindrada para encontrar o veículo ideal."
         url="/estoque"
       />
       <div className="mb-8 md:mb-10">
@@ -108,40 +137,101 @@ export default function Catalog() {
         </div>
       </div>
 
-      {/* Price Filters and Type Filters */}
+      {/* Price, displacement and type filters */}
       <div className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2 lg:gap-3">
-          <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
-            Faixa de Preço:
-          </span>
-          <Badge
-            variant={priceFilter === "all" ? "default" : "outline"}
-            className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
-            onClick={() => setPriceFilter("all")}
-          >
-            Todos
-          </Badge>
-          <Badge
-            variant={priceFilter === "10k" ? "default" : "outline"}
-            className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
-            onClick={() => setPriceFilter("10k")}
-          >
-            Até 10 mil
-          </Badge>
-          <Badge
-            variant={priceFilter === "15k" ? "default" : "outline"}
-            className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
-            onClick={() => setPriceFilter("15k")}
-          >
-            Até 15 mil
-          </Badge>
-          <Badge
-            variant={priceFilter === "25k" ? "default" : "outline"}
-            className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
-            onClick={() => setPriceFilter("25k")}
-          >
-            Até 25 mil
-          </Badge>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2 lg:gap-3">
+            <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
+              Faixa de Preço:
+            </span>
+            <Badge
+              variant={priceFilter === "all" ? "default" : "outline"}
+              className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+              onClick={() => setPriceFilter("all")}
+            >
+              Todos
+            </Badge>
+            <Badge
+              variant={priceFilter === "10k" ? "default" : "outline"}
+              className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+              onClick={() => setPriceFilter("10k")}
+            >
+              Até 10 mil
+            </Badge>
+            <Badge
+              variant={priceFilter === "15k" ? "default" : "outline"}
+              className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+              onClick={() => setPriceFilter("15k")}
+            >
+              Até 15 mil
+            </Badge>
+            <Badge
+              variant={priceFilter === "25k" ? "default" : "outline"}
+              className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+              onClick={() => setPriceFilter("25k")}
+            >
+              Até 25 mil
+            </Badge>
+          </div>
+
+          {filterType !== "carro" && (
+            <div className="flex flex-wrap items-center gap-2 lg:gap-3">
+              <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
+                Cilindrada:
+              </span>
+              <Badge
+                variant={
+                  engineDisplacementFilter === "all" ? "default" : "outline"
+                }
+                className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+                onClick={() => setEngineDisplacementFilter("all")}
+              >
+                Todas
+              </Badge>
+              <Badge
+                variant={
+                  engineDisplacementFilter === "up-to-160"
+                    ? "default"
+                    : "outline"
+                }
+                className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+                onClick={() => setEngineDisplacementFilter("up-to-160")}
+              >
+                Até 160 cc
+              </Badge>
+              <Badge
+                variant={
+                  engineDisplacementFilter === "up-to-300"
+                    ? "default"
+                    : "outline"
+                }
+                className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+                onClick={() => setEngineDisplacementFilter("up-to-300")}
+              >
+                Até 300 cc
+              </Badge>
+              <Badge
+                variant={
+                  engineDisplacementFilter === "up-to-500"
+                    ? "default"
+                    : "outline"
+                }
+                className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+                onClick={() => setEngineDisplacementFilter("up-to-500")}
+              >
+                Até 500 cc
+              </Badge>
+              <Badge
+                variant={
+                  engineDisplacementFilter === "over-500" ? "default" : "outline"
+                }
+                className="cursor-pointer px-3 py-1.5 text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+                onClick={() => setEngineDisplacementFilter("over-500")}
+              >
+                Acima de 500 cc
+              </Badge>
+            </div>
+          )}
         </div>
 
         <div className="flex bg-muted rounded-lg p-1 border border-border w-full lg:w-auto h-11">
@@ -156,7 +246,10 @@ export default function Catalog() {
           <Button
             variant={filterType === "carro" ? "default" : "ghost"}
             size="sm"
-            onClick={() => setFilterType("carro")}
+            onClick={() => {
+              setFilterType("carro");
+              setEngineDisplacementFilter("all");
+            }}
             className="flex-1 lg:flex-initial rounded-md px-6"
           >
             Carros
