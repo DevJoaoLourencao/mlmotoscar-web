@@ -58,6 +58,16 @@ All Supabase queries are isolated here. Services return typed data from `types.t
 - `authService.ts` — Supabase auth (sign in/out, session check)
 - `reviewsService.ts` — Google-style reviews for the public home page
 
+### Robô de WhatsApp e leads
+
+Setup completo em `docs/robo-whatsapp.md`.
+
+- `api/whatsapp-webhook.ts` — webhook da Meta (Vercel). Valida a assinatura, grava em `leads`/`lead_messages` com a service role e responde 200. Se o robô estiver offline (`bot_heartbeat` velho), envia a mensagem padrão.
+- `api/whatsapp-send.ts` — envio do vendedor pelo painel; exige o token de sessão do admin e pausa o robô do lead.
+- `bot/worker.ts` — roda no PC da loja (`npm run bot`, Node com TS nativo; só sintaxe TS apagável e imports com extensão). Busca mensagens pendentes, responde com Ollama local usando o estoque `available`. Nunca selecionar `purchase_price` aqui.
+- `pages/admin/Leads.tsx` + `services/leadService.ts` — painel em tempo real (Supabase Realtime).
+- Os arquivos em `api/` são autossuficientes de propósito (sem imports relativos), pra não depender de resolução de módulos ESM na Vercel.
+
 ### Hooks (`hooks/`)
 
 - `usePageTitle(title?)` — sets `document.title` to `"<title> | ML MOTOSCAR"`. Call at the top of every public page.
@@ -70,6 +80,8 @@ Full schema is in `supabase-schema.sql`. This is the single source of truth — 
 Key tables: `vehicles`, `brands`, `models`, `customers`, `sales`, `payment_history`, `settings`, (reviews).
 
 RLS is enabled: `vehicles`, `brands`, `models`, `settings` are publicly readable; all writes and other tables require `auth.role() = 'authenticated'`.
+
+Column grants hide internal columns from `anon`: `vehicles.purchase_price` and `settings.seller_*`. Public reads must list columns explicitly (`VEHICLE_PUBLIC_COLUMNS`, `SETTINGS_PUBLIC_COLUMNS`) — `select("*")` as a visitor fails. Adding a public column means updating the GRANT in `supabase-schema.sql` and those constants.
 
 ### Types (`types.ts`)
 

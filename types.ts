@@ -29,6 +29,7 @@ export interface Vehicle {
   price: number;
   year: number;
   mileage: number;
+  engine_displacement?: number | null;
   color?: string; // Cor do veículo
   description: string;
   images: string[]; // Changed from single image_url to array
@@ -125,6 +126,38 @@ export interface Review {
   text: string;
   active: boolean;
   created_at: string;
+}
+
+export type LeadChannel = "whatsapp" | "instagram" | "messenger" | "lead_ad";
+
+export type LeadStatus = "new" | "in_progress" | "proposal" | "won" | "lost";
+
+export interface Lead {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  channel: LeadChannel;
+  external_id: string;
+  name?: string | null;
+  phone?: string | null;
+  vehicle_id?: string | null;
+  interest?: string | null;
+  status: LeadStatus;
+  bot_active: boolean;
+  notes?: string | null;
+  customer_id?: string | null;
+  last_message_at?: string | null;
+  last_inbound_at?: string | null;
+  unread_count: number;
+}
+
+export interface LeadMessage {
+  id: string;
+  created_at: string;
+  lead_id: string;
+  direction: "in" | "out";
+  sender: "customer" | "bot" | "human" | "system";
+  body: string;
 }
 
 export interface AuthState {

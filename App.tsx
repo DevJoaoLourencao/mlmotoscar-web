@@ -32,6 +32,7 @@ import Contracts from "./pages/admin/Contracts";
 import Customers from "./pages/admin/Customers";
 import AdminFinancing from "./pages/admin/Financing";
 import Inventory from "./pages/admin/Inventory";
+import Leads from "./pages/admin/Leads";
 import Login from "./pages/admin/Login";
 import Sales from "./pages/admin/Sales";
 import SettingsPage from "./pages/admin/Settings";
@@ -298,6 +299,7 @@ function AppRoutes() {
         <Route path="estoque/novo" element={<AddVehicle />} />
         <Route path="estoque/editar/:id" element={<AddVehicle />} />
         <Route path="vendas" element={<Sales />} />
+        <Route path="leads" element={<Leads />} />
         <Route path="clientes" element={<Customers />} />
         <Route path="financiamento" element={<AdminFinancing />} />
         <Route path="contratos" element={<Contracts />} />

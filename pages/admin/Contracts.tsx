@@ -18,6 +18,7 @@ import {
   Label,
 } from "../../components/ui/core";
 import { getCustomers } from "../../services/customerService";
+import { getSettings } from "../../services/settingsService";
 import { getVehicles } from "../../services/vehicleService";
 import { Customer, Vehicle } from "../../types";
 
@@ -170,18 +171,25 @@ export default function Contracts() {
     contractDate: new Date().toLocaleDateString("pt-BR"),
   });
 
-  // Pre-fill seller from settings
+  // Pre-fill seller from settings. Os dados do vendedor não vêm no contexto
+  // quando o site carregou antes do login (visitante não pode lê-los), então
+  // busca direto do banco já autenticado.
   useEffect(() => {
-    setSellerData({
-      name: settings.sellerName || "",
-      rg: settings.sellerRg || "",
-      cpf: settings.sellerCpf || "",
-      address: settings.sellerAddress || "",
-      city: settings.sellerCity || "",
-      state: settings.sellerState || "",
-      cep: settings.sellerCep || "",
-      phone: settings.sellerPhone || "",
+    getSettings().then((full) => {
+      setSellerData({
+        name: full.sellerName || "",
+        rg: full.sellerRg || "",
+        cpf: full.sellerCpf || "",
+        address: full.sellerAddress || "",
+        city: full.sellerCity || "",
+        state: full.sellerState || "",
+        cep: full.sellerCep || "",
+        phone: full.sellerPhone || "",
+      });
     });
+  }, []);
+
+  useEffect(() => {
     setContractData((prev) => ({
       ...prev,
       city: settings.city || "",

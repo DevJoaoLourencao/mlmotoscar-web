@@ -235,19 +235,6 @@ export default function Privacy() {
       </section>
 
       <div className="container mx-auto px-4 py-10 md:py-16 max-w-3xl">
-        {/* Breadcrumb */}
-        <nav aria-label="Você está em" className="mb-8 text-sm">
-          <ol className="flex items-center gap-2 text-muted-foreground">
-            <li>
-              <Link to="/" className="hover:text-primary transition-colors">
-                Início
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li className="text-foreground font-medium">Privacidade</li>
-          </ol>
-        </nav>
-
         <div className="space-y-8 md:space-y-10">
           {sections.map((section, index) => {
             const Icon = section.icon;

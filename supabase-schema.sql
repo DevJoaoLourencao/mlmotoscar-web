@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
   purchase_price NUMERIC(12, 2), -- Custo de aquisição (uso interno)
   year INTEGER NOT NULL,
   mileage INTEGER NOT NULL DEFAULT 0,
+  engine_displacement INTEGER,
   fuel TEXT NOT NULL,
   transmission TEXT NOT NULL,
   color TEXT,
@@ -47,6 +48,9 @@ CREATE TABLE IF NOT EXISTS vehicles (
   plate_end TEXT,
   status TEXT DEFAULT 'available' CHECK (status IN ('available', 'sold', 'reserved'))
 );
+
+ALTER TABLE vehicles
+  ADD COLUMN IF NOT EXISTS engine_displacement INTEGER;
 
 -- Índices para marcas
 CREATE INDEX IF NOT EXISTS idx_brands_type ON brands(type);
@@ -299,4 +303,121 @@ CREATE POLICY "Apenas usuários autenticados podem atualizar reviews"
 CREATE POLICY "Apenas usuários autenticados podem deletar reviews"
   ON reviews FOR DELETE
   USING (auth.role() = 'authenticated');
+
+-- ============================================
+-- Colunas internas escondidas de visitantes
+-- ============================================
+-- A RLS libera vehicles e settings para leitura pública, mas a chave anon
+-- fica exposta no site. Sem estes GRANTs, qualquer pessoa leria o custo de
+-- compra (purchase_price) e o CPF/RG/endereço do vendedor (seller_*).
+-- Visitantes (anon) leem só as colunas abaixo; admin logado lê tudo.
+-- As listas precisam bater com VEHICLE_PUBLIC_COLUMNS (vehicleService.ts) e
+-- SETTINGS_PUBLIC_COLUMNS (settingsService.ts).
+
+REVOKE SELECT ON vehicles FROM anon;
+GRANT SELECT (
+  id, created_at, title, type, brand_id, model_id, brand, model, price, year,
+  mileage, engine_displacement, fuel, transmission, color, description, images,
+  plate_end, status
+) ON vehicles TO anon;
+
+REVOKE SELECT ON settings FROM anon;
+GRANT SELECT (
+  id, store_name, logo_light, logo_dark, favicon, primary_color,
+  secondary_color, whatsapp_color, navbar_color, sidebar_color, phone_primary,
+  phone_primary_name, phone_secondary, phone_secondary_name, email_contact,
+  address, city, state, opening_hours_weekdays, opening_hours_weekend,
+  google_maps_url, google_reviews_url, google_write_review_url,
+  social_instagram, social_facebook, default_theme, updated_at
+) ON settings TO anon;
+
+-- ============================================
+-- Leads e atendimento (robô de WhatsApp)
+-- ============================================
+-- Gravados pelo webhook (api/whatsapp-webhook.ts) e pelo robô (bot/worker.ts)
+-- com a service_role key, que ignora a RLS. No painel, só admin logado.
+
+CREATE TABLE IF NOT EXISTS leads (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  channel TEXT NOT NULL CHECK (channel IN ('whatsapp', 'instagram', 'messenger', 'lead_ad')),
+  external_id TEXT NOT NULL, -- WhatsApp: número do cliente (wa_id)
+  name TEXT,
+  phone TEXT,
+  vehicle_id UUID REFERENCES vehicles(id) ON DELETE SET NULL, -- veículo de interesse
+  interest TEXT, -- resumo do que o cliente procura (preenchido pelo robô)
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'in_progress', 'proposal', 'won', 'lost')),
+  bot_active BOOLEAN NOT NULL DEFAULT true, -- false = vendedor assumiu a conversa
+  notes TEXT,
+  customer_id UUID REFERENCES customers(id) ON DELETE SET NULL,
+  last_message_at TIMESTAMPTZ,
+  last_inbound_at TIMESTAMPTZ, -- abre a janela de 24h do WhatsApp
+  unread_count INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (channel, external_id)
+);
+
+CREATE TABLE IF NOT EXISTS lead_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  lead_id UUID NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+  direction TEXT NOT NULL CHECK (direction IN ('in', 'out')),
+  sender TEXT NOT NULL CHECK (sender IN ('customer', 'bot', 'human', 'system')),
+  body TEXT NOT NULL,
+  external_message_id TEXT UNIQUE, -- id da Meta; evita duplicar em reenvios
+  bot_processed_at TIMESTAMPTZ -- mensagens do cliente ainda não tratadas pelo robô ficam NULL
+);
+
+-- Sinal de vida do robô no PC da loja. Se ficar velho, o webhook manda a
+-- mensagem padrão no lugar do robô.
+CREATE TABLE IF NOT EXISTS bot_heartbeat (
+  id TEXT PRIMARY KEY DEFAULT 'main',
+  last_seen TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_leads_last_message_at ON leads(last_message_at DESC);
+CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);
+CREATE INDEX IF NOT EXISTS idx_lead_messages_lead_id ON lead_messages(lead_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_lead_messages_pending ON lead_messages(created_at)
+  WHERE direction = 'in' AND bot_processed_at IS NULL;
+
+-- Atualiza datas e contador de não lidas do lead a cada mensagem
+CREATE OR REPLACE FUNCTION touch_lead_on_message()
+RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE leads SET
+    last_message_at = NEW.created_at,
+    last_inbound_at = CASE WHEN NEW.direction = 'in' THEN NEW.created_at ELSE last_inbound_at END,
+    unread_count = CASE WHEN NEW.direction = 'in' THEN unread_count + 1 ELSE unread_count END,
+    updated_at = NOW()
+  WHERE id = NEW.lead_id;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS lead_messages_touch_lead ON lead_messages;
+CREATE TRIGGER lead_messages_touch_lead
+  AFTER INSERT ON lead_messages
+  FOR EACH ROW
+  EXECUTE FUNCTION touch_lead_on_message();
+
+ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lead_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bot_heartbeat ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Apenas usuários autenticados podem ver leads"
+  ON leads FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY "Apenas usuários autenticados podem atualizar leads"
+  ON leads FOR UPDATE USING (auth.role() = 'authenticated');
+CREATE POLICY "Apenas usuários autenticados podem deletar leads"
+  ON leads FOR DELETE USING (auth.role() = 'authenticated');
+
+CREATE POLICY "Apenas usuários autenticados podem ver mensagens"
+  ON lead_messages FOR SELECT USING (auth.role() = 'authenticated');
+
+CREATE POLICY "Apenas usuários autenticados podem ver o status do robô"
+  ON bot_heartbeat FOR SELECT USING (auth.role() = 'authenticated');
+
+-- Painel de leads atualiza sozinho quando chega mensagem
+ALTER PUBLICATION supabase_realtime ADD TABLE leads, lead_messages;
 

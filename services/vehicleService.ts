@@ -11,7 +11,7 @@ import { supabase } from "./supabase";
  * para qualquer visitante. Toda leitura consumida pela UI usa esta lista.
  */
 const VEHICLE_PUBLIC_COLUMNS =
-  "id, created_at, title, type, brand_id, model_id, brand, model, price, year, mileage, color, description, images, plate_end, status" as const;
+  "id, created_at, title, type, brand_id, model_id, brand, model, price, year, mileage, engine_displacement, color, description, images, plate_end, status" as const;
 
 export const getVehicles = async (): Promise<Vehicle[]> => {
   try {
@@ -49,6 +49,8 @@ export const getVehiclesPaginated = async (
     maxPrice?: number;
     minYear?: number;
     maxYear?: number;
+    minEngineDisplacement?: number;
+    maxEngineDisplacement?: number;
     search?: string;
   }
 ): Promise<PaginatedVehiclesResult> => {
@@ -74,6 +76,18 @@ export const getVehiclesPaginated = async (
     }
     if (filters?.maxYear) {
       query = query.lte("year", filters.maxYear);
+    }
+    if (filters?.minEngineDisplacement !== undefined) {
+      query = query.gte(
+        "engine_displacement",
+        filters.minEngineDisplacement,
+      );
+    }
+    if (filters?.maxEngineDisplacement !== undefined) {
+      query = query.lte(
+        "engine_displacement",
+        filters.maxEngineDisplacement,
+      );
     }
     if (filters?.search) {
       const searchLower = `%${filters.search.toLowerCase()}%`;
@@ -135,6 +149,27 @@ export const getVehicleById = async (
     console.error("Erro ao buscar veículo:", error);
     return undefined;
   }
+};
+
+/**
+ * Busca um veículo com todas as colunas, inclusive `purchase_price`.
+ * Só funciona com admin logado — o banco nega essa coluna a visitantes.
+ */
+export const getVehicleForAdmin = async (
+  id: string
+): Promise<Vehicle | undefined> => {
+  const { data, error } = await supabase
+    .from("vehicles")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    console.error("Erro ao buscar veículo:", error);
+    return undefined;
+  }
+
+  return data || undefined;
 };
 
 /**

@@ -27,8 +27,9 @@ export default function AdsGenerator() {
   const { settings } = useSettings();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
-  const [adText, setAdText] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [fbText, setFbText] = useState("");
+  const [igText, setIgText] = useState("");
+  const [copied, setCopied] = useState<"facebook" | "instagram" | null>(null);
 
   useEffect(() => {
     getVehicles().then((data) => {
@@ -48,50 +49,67 @@ export default function AdsGenerator() {
     }
   };
 
+  // Remove acentos e simbolos para montar a hashtag (ex: "MT-07" -> "mt07")
+  const toHashtag = (value: string) =>
+    value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]/g, "");
+
   const generateCopy = (v: Vehicle) => {
     const priceFormatted = new Intl.NumberFormat("pt-BR", {
       style: "currency",
       currency: "BRL",
     }).format(v.price);
 
-    const template = `🔥 ${v.title.toUpperCase()} 🔥
-📅 Ano: ${v.year}
-🏁 Quilometragem: ${v.mileage.toLocaleString()} km
-📍 Cor: ${v.color}
+    const veiculo = v.type === "moto" ? "sua moto" : "seu carro";
 
-💰 VALOR: ${priceFormatted}
+    const corpo = [
+      v.title.toUpperCase(),
+      `📅 Ano: ${v.year}`,
+      `🏁 Quilometragem: ${v.mileage.toLocaleString("pt-BR")} km`,
+      v.color ? `📍 Cor: ${v.color}` : null,
+      "",
+      `💰 VALOR: ${priceFormatted}`,
+      "",
+      "✅ Financiamos em até 48x",
+      "✅ Parcelamos em até 21x no cartão",
+      `✅ Pegamos ${veiculo} na troca`,
+      "✅ Parcelamos entrada no cartão",
+      "✅ Aceitamos consórcio",
+      "",
+      `📍 ${settings.address}`,
+      `📲 WhatsApp: ${settings.phonePrimary}`,
+    ]
+      .filter((linha) => linha !== null)
+      .join("\n");
 
-${v.description ? `✅ ${v.description}` : ""}
-✅ Garantia de procedência
-✅ Aceitamos seu usado na troca
-✅ Financiamento com as melhores taxas
+    // So o Instagram leva hashtags; no Facebook elas poluem o texto
+    const hashtags = [
+      "#fy",
+      settings.city ? `#${toHashtag(settings.city)}` : null,
+      `#${toHashtag(v.brand)}`,
+      `#${toHashtag(v.model)}`,
+      v.type === "moto" ? "#grau" : "#carros",
+    ]
+      .filter((tag): tag is string => Boolean(tag))
+      .join(" ");
 
-🔥 ${settings.storeName.toUpperCase()}
-📍 Venha nos visitar: ${settings.address}
-📲 WhatsApp: ${settings.phoneSecondary} (${settings.phoneSecondaryName})
-📲 WhatsApp: ${settings.phonePrimary} (${settings.phonePrimaryName})
-
-
-Financiamos em até 48x com entrada mínima de 10% do valor do veículo. Parcelamentos no cartão de crédito em até 21x. Aceitamos seu usado na troca (sob análise).
-
-
-
-
-#${settings.storeName.replace(/\s/g, "").toLowerCase()} #vendas #${settings.city.replace(/\s/g, "").toLowerCase()} #${v.brand.replace(/\s/g, "").toLowerCase()} #${v.model.replace(/\s/g, "").toLowerCase()} #oportunidade`;
-
-    setAdText(template);
+    setFbText(corpo);
+    setIgText(`${corpo}\n\n\n\n${hashtags}`);
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(adText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = (rede: "facebook" | "instagram") => {
+    navigator.clipboard.writeText(rede === "facebook" ? fbText : igText);
+    setCopied(rede);
+    setTimeout(() => setCopied(null), 2000);
   };
 
   const handleWhatsAppShare = () => {
-    if (!adText) return;
+    if (!fbText) return;
     const phone = settings.phonePrimary?.replace(/\D/g, "");
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(adText)}`;
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(fbText)}`;
     window.open(url, "_blank");
   };
 
@@ -250,31 +268,59 @@ Financiamos em até 48x com entrada mínima de 10% do valor do veículo. Parcela
         <Card className="bg-card border-border shadow-sm">
           <CardHeader>
             <CardTitle className="text-foreground">3. Revisar Copy</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Dois textos: o do Facebook sai sem hashtags, o do Instagram vai
+              com elas no final. Você pode editar antes de copiar.
+            </p>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <textarea
-              className="flex min-h-[300px] w-full rounded-md border border-input bg-background px-4 py-4 text-sm font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-foreground shadow-sm resize-y"
-              value={adText}
-              readOnly
-              onChange={(e) => setAdText(e.target.value)}
-              placeholder="Selecione um veículo acima para gerar o texto automático..."
-            />
-
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={handleCopy}
-                className="flex-1 gap-2 border-input text-foreground hover:bg-muted"
-                disabled={!adText}
-              >
-                {copied ? (
-                  <CheckCircle className="h-4 w-4 text-green-500" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-                {copied ? "Copiado!" : "Copiar Texto"}
-              </Button>
-            </div>
+          <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {(
+              [
+                {
+                  rede: "facebook" as const,
+                  titulo: "Facebook",
+                  nota: "Sem hashtags",
+                  valor: fbText,
+                  setValor: setFbText,
+                },
+                {
+                  rede: "instagram" as const,
+                  titulo: "Instagram",
+                  nota: "Com hashtags",
+                  valor: igText,
+                  setValor: setIgText,
+                },
+              ]
+            ).map(({ rede, titulo, nota, valor, setValor }) => (
+              <div key={rede} className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="text-foreground font-semibold">
+                    {titulo}
+                  </Label>
+                  <span className="text-xs text-muted-foreground">{nota}</span>
+                </div>
+                <textarea
+                  className="flex min-h-[380px] w-full rounded-md border border-input bg-background px-4 py-4 text-sm font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-foreground shadow-sm resize-y"
+                  value={valor}
+                  onChange={(e) => setValor(e.target.value)}
+                  placeholder="Selecione um veículo acima para gerar o texto automático..."
+                  aria-label={`Texto do anúncio para ${titulo}`}
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => handleCopy(rede)}
+                  className="w-full gap-2 border-input text-foreground hover:bg-muted"
+                  disabled={!valor}
+                >
+                  {copied === rede ? (
+                    <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-500" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                  {copied === rede ? "Copiado!" : `Copiar para ${titulo}`}
+                </Button>
+              </div>
+            ))}
           </CardContent>
         </Card>
 
@@ -286,14 +332,14 @@ Financiamos em até 48x com entrada mínima de 10% do valor do veículo. Parcela
           <CardContent className="space-y-4">
             <Button
               onClick={handleWhatsAppShare}
-              disabled={!adText}
+              disabled={!fbText}
               className="h-14 w-full bg-[#25D366] hover:bg-[#20bd5a] text-black font-bold gap-3 text-base shadow-md"
             >
               <MessageCircle className="h-5 w-5" /> Enviar via WhatsApp
             </Button>
             <p className="text-xs text-muted-foreground text-center">
-              Copie o texto acima e cole manualmente no Instagram, Facebook ou
-              OLX.
+              O envio por WhatsApp usa a versão sem hashtags. Para Instagram e
+              Facebook, copie o texto correspondente acima e cole na rede.
             </p>
           </CardContent>
         </Card>
