@@ -14,7 +14,7 @@ npm run build     # Build for production
 npm run preview   # Preview production build
 ```
 
-No test framework configured. There is a Supabase connection test: `npm run test:supabase`.
+No test framework configured.
 
 ## Tech Stack
 

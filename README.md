@@ -51,23 +51,7 @@ VITE_SUPABASE_ANON_KEY=sua-chave-anon-key-aqui
 2. Clique em **Add User** e crie um usuário administrador
 3. Use esse email e senha para fazer login no painel administrativo
 
-### 5. Testar a Conexão com Supabase
-
-Antes de executar o projeto, teste se a conexão está funcionando:
-
-```bash
-yarn test:supabase
-# ou
-npm run test:supabase
-```
-
-Este comando irá verificar:
-- ✅ Se as variáveis de ambiente estão configuradas
-- ✅ Se a conexão com o Supabase está funcionando
-- ✅ Se todas as tabelas existem e estão acessíveis
-- ✅ Se as políticas RLS estão configuradas corretamente
-
-### 6. Executar o Projeto
+### 5. Executar o Projeto
 
 ```bash
 yarn dev
