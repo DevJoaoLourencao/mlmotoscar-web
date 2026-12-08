@@ -64,7 +64,7 @@ export default function VehicleDetails() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-8 md:pb-12 animate-pulse">
+      <div className="container mx-auto px-4 md:px-6 pt-6 pb-16 animate-pulse">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-start">
           {/* Left: Gallery + Procedência skeleton */}
           <div className="space-y-4 md:space-y-6">
@@ -240,7 +240,7 @@ export default function VehicleDetails() {
         jsonLd={vehicleJsonLd}
       />
       {/* Gallery + Details Layout */}
-      <div className="container mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-8 md:pb-12">
+      <div className="container mx-auto px-4 md:px-6 pt-6 pb-16">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-start">
           {/* Left: Vehicle Gallery */}
           {images.length > 0 && (

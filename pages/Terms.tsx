@@ -185,7 +185,7 @@ export default function Terms() {
       />
 
       {/* Hero */}
-      <section className="py-10 md:py-16 border-b border-border bg-muted/20">
+      <section className="py-16 border-b border-border bg-muted/20">
         <div className="container mx-auto px-4 text-center">
           <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
             <FileText className="h-6 w-6 text-primary" aria-hidden="true" />
@@ -202,8 +202,8 @@ export default function Terms() {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-10 md:py-16 max-w-3xl">
-        <div className="space-y-8 md:space-y-10">
+      <div className="container mx-auto px-4 py-16 max-w-3xl">
+        <div className="space-y-10">
           {sections.map((section, index) => {
             const Icon = section.icon;
             return (
@@ -228,7 +228,7 @@ export default function Terms() {
         </div>
 
         {/* CTA */}
-        <div className="mt-12 rounded-xl border border-border bg-card p-6 text-center">
+        <div className="mt-16 rounded-xl border border-border bg-card p-6 text-center">
           <h2 className="font-bold text-foreground mb-2">
             Ficou com alguma dúvida?
           </h2>

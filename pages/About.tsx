@@ -56,8 +56,8 @@ export default function About() {
       </section>
 
       {/* Content */}
-      <section className="py-10 md:py-24 mt-0 md:mt-24 container mx-auto px-10 sm:px-6 md:px-4 mb-10 md:mb-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-20 items-center mb-24 md:mb-32">
+      <section className="py-16 md:py-24 mt-0 md:mt-24 container mx-auto px-10 sm:px-6 md:px-4 mb-16 md:mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-20 items-center mb-16 md:mb-32">
           <div>
             <h2 className="text-3xl md:text-3xl font-bold mb-4 md:mb-6 text-foreground">
               Paixão por Motores
@@ -113,7 +113,7 @@ export default function About() {
         </div>
 
         {/* Values */}
-        <h2 className="text-2xl md:text-3xl font-bold text-center mb-6 md:mb-10 text-foreground">
+        <h2 className="text-2xl md:text-3xl font-bold text-center mb-10 text-foreground">
           Nossos Pilares
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6">
@@ -172,7 +172,7 @@ export default function About() {
         </div>
       </section>
       {/* Video Background Section */}
-      <section className="mb-12 md:mb-24 relative w-full h-[400px] md:h-[800px] lg:h-[900px] flex items-center justify-center overflow-hidden">
+      <section className="mb-16 md:mb-24 relative w-full h-[400px] md:h-[800px] lg:h-[900px] flex items-center justify-center overflow-hidden">
         <video
           autoPlay
           loop

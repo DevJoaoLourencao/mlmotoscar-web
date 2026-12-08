@@ -122,13 +122,13 @@ export default function Catalog() {
     }`;
 
   return (
-    <div className="container mx-auto px-4 py-10 animate-fade-in-up">
+    <div className="container mx-auto px-4 py-16 animate-fade-in-up">
       <SEO
         title="Estoque de Veículos"
         description="Confira nosso estoque completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e cilindrada para encontrar o veículo ideal."
         url="/estoque"
       />
-      <div className="mb-8 md:mb-10">
+      <div className="mb-10">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
@@ -152,7 +152,7 @@ export default function Catalog() {
       </div>
 
       {/* Price, displacement and type filters */}
-      <div className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="mb-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex flex-col gap-3">
           <div
             role="group"

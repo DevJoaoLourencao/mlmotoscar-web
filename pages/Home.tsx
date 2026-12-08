@@ -10,17 +10,18 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSettings } from "../components/SettingsProvider";
 import VehicleCard from "../components/VehicleCard";
-import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/core";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
 import { getReviews } from "../services/reviewsService";
 import { getVehicles } from "../services/vehicleService";
 import { Review, Vehicle } from "../types";
+
+const HERO_SERVICES = ["Compra", "Venda", "Troca", "Financiamento"];
 
 function StarDisplay({ rating }: { rating: number }) {
   return (
@@ -94,31 +95,18 @@ export default function Home() {
             Encontre carros e motos com atendimento transparente e condições que
             cabem no seu bolso.
           </p>
-          <div className="flex flex-wrap justify-center md:justify-start gap-3 mb-10">
-            <Badge
-              variant="secondary"
-              className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
-            >
-              COMPRA
-            </Badge>
-            <Badge
-              variant="secondary"
-              className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
-            >
-              VENDA
-            </Badge>
-            <Badge
-              variant="secondary"
-              className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
-            >
-              TROCA
-            </Badge>
-            <Badge
-              variant="secondary"
-              className="text-xs md:text-sm px-2.5 md:px-3 py-1 md:py-1.5 bg-white/10 text-white border-white/20 hover:bg-white/20"
-            >
-              FINANCIAMENTO
-            </Badge>
+          {/* Serviços — texto puro, para não competir com os botões abaixo */}
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1.5 mb-10 text-[11px] md:text-xs font-semibold uppercase tracking-widest text-white/70">
+            {HERO_SERVICES.map((service, index) => (
+              <Fragment key={service}>
+                {index > 0 && (
+                  <span aria-hidden="true" className="text-primary">
+                    &middot;
+                  </span>
+                )}
+                <span>{service}</span>
+              </Fragment>
+            ))}
           </div>
           <div className="flex flex-col md:flex-row gap-3 justify-center md:justify-start">
             <Link
@@ -139,8 +127,8 @@ export default function Home() {
 
       {/* Featured Section */}
       {!loading && featured.length > 0 && (
-        <section className="pt-12 md:pt-24 container mx-auto px-10 sm:px-6 md:px-4 border-b border-border">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-16 gap-4">
+        <section className="pt-16 md:pt-24 container mx-auto px-10 sm:px-6 md:px-4 border-b border-border">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-16 gap-4">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
                 Recém Chegados
@@ -163,7 +151,7 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="flex justify-center mb-12 md:mb-24">
+          <div className="flex justify-center mb-16 md:mb-24">
             <Link to="/estoque">
               <Button
                 size="lg"
@@ -177,7 +165,7 @@ export default function Home() {
       )}
 
       {/* Benefits */}
-      <section className="py-12 md:py-24 bg-background border-b border-border">
+      <section className="py-16 md:py-24 bg-background border-b border-border">
         <div className="container mx-auto px-10 sm:px-6 md:px-4 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12">
           <div className="flex flex-col items-center text-center p-4 md:p-8 transition-transform hover:-translate-y-2 duration-300 border-b md:border-b-0 border-border pb-8 md:pb-8">
             <div className="h-12 w-12 md:h-16 md:w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 md:mb-6">
@@ -218,8 +206,8 @@ export default function Home() {
 
       {/* Reviews Carousel */}
       {reviews.length > 0 && (
-        <section className="py-12 md:py-24 bg-muted/30 border-b border-border overflow-hidden">
-          <div className="container mx-auto px-10 sm:px-6 md:px-4 text-center mb-8 md:mb-12">
+        <section className="py-16 md:py-24 bg-muted/30 border-b border-border overflow-hidden">
+          <div className="container mx-auto px-10 sm:px-6 md:px-4 text-center mb-10 md:mb-12">
             <div className="flex items-center justify-center gap-2 mb-3">
               {[1, 2, 3, 4, 5].map((s) => (
                 <Star
@@ -292,7 +280,7 @@ export default function Home() {
       )}
 
       {/* Contact Quick Access */}
-      <section className="py-12 md:py-24 container mx-auto px-10 sm:px-6 md:px-4">
+      <section className="py-16 md:py-24 container mx-auto px-10 sm:px-6 md:px-4">
         <div className="relative rounded-2xl md:rounded-3xl overflow-hidden p-6 md:p-16 text-center border border-border bg-card shadow-xl">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
 

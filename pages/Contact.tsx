@@ -35,13 +35,13 @@ export default function Contact() {
   };
 
   return (
-    <div className="container mx-auto px-10 md:px-4 py-10 md:py-24 animate-fade-in-up">
+    <div className="container mx-auto px-10 md:px-4 py-16 md:py-24 animate-fade-in-up">
       <SEO
         title="Fale Conosco"
         description="Entre em contato com a ML MOTOSCAR. Estamos em Marília, SP, prontos para ajudar você a encontrar o veículo ideal. WhatsApp, telefone e endereço."
         url="/contato"
       />
-      <div className="text-center mb-8 md:mb-12">
+      <div className="text-center mb-10 md:mb-12">
         <h1 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
           Fale Conosco
         </h1>
@@ -51,7 +51,7 @@ export default function Contact() {
       </div>
 
       {/* Top Row: Info Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-10 md:mb-12">
         <Card className="bg-card border-border hover:border-primary/50 transition-all hover:-translate-y-1">
           <CardContent className="p-5 md:p-6 flex flex-col items-center text-center h-full justify-center">
             <div className="p-2 md:p-3 bg-primary/10 rounded-full mb-3 md:mb-4">
