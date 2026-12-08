@@ -62,12 +62,10 @@ export default function Terms() {
             contrato, que é o documento que vale.
           </p>
           <p>
-            O preço anunciado vale enquanto o veículo estiver disponível e pode
-            mudar sem aviso prévio. Veículo marcado como{" "}
-            <span className="font-semibold text-foreground">“reservado”</span>{" "}
-            já tem negociação em andamento, e{" "}
-            <span className="font-semibold text-foreground">“vendido”</span> sai
-            da lista de disponíveis.
+            O estoque do site mostra apenas os veículos disponíveis no momento.
+            Preço e disponibilidade podem mudar sem aviso prévio, inclusive
+            enquanto você navega: antes de vir até a loja, confirme com a gente
+            pelo WhatsApp se o veículo ainda está disponível.
           </p>
         </>
       ),
@@ -162,14 +160,7 @@ export default function Terms() {
       title: "Contato",
       content: (
         <p>
-          Dúvidas sobre estes termos:{" "}
-          <a
-            href={`mailto:${settings.emailContact}`}
-            className="text-primary font-semibold hover:underline"
-          >
-            {settings.emailContact}
-          </a>{" "}
-          ou pelo{" "}
+          Dúvidas sobre estes termos? Fale com a gente pelo{" "}
           <a
             href={whatsappUrl}
             target="_blank"
@@ -178,7 +169,8 @@ export default function Terms() {
           >
             WhatsApp {settings.phonePrimary}
           </a>
-          .
+          , nosso único canal de atendimento, ou pessoalmente na loja:{" "}
+          {settings.address}.
         </p>
       ),
     },

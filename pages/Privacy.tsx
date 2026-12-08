@@ -169,12 +169,14 @@ export default function Privacy() {
       content: (
         <p>
           Você pode pedir acesso, correção, portabilidade ou exclusão dos seus
-          dados, e também revogar uma autorização dada, pelo e-mail{" "}
+          dados, e também revogar uma autorização dada, pelo nosso{" "}
           <a
-            href={`mailto:${settings.emailContact}`}
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-primary font-semibold hover:underline"
           >
-            {settings.emailContact}
+            WhatsApp {settings.phonePrimary}
           </a>
           . Como não há cadastro no site, na prática isso significa apagar o seu
           histórico de atendimento — o que fazemos no menor prazo possível,
@@ -187,14 +189,8 @@ export default function Privacy() {
       title: "Contato",
       content: (
         <p>
-          Dúvidas sobre esta política ou sobre o tratamento dos seus dados:{" "}
-          <a
-            href={`mailto:${settings.emailContact}`}
-            className="text-primary font-semibold hover:underline"
-          >
-            {settings.emailContact}
-          </a>{" "}
-          ou pelo{" "}
+          Dúvidas sobre esta política ou sobre o tratamento dos seus dados? Fale
+          com a gente pelo{" "}
           <a
             href={whatsappUrl}
             target="_blank"
@@ -203,7 +199,8 @@ export default function Privacy() {
           >
             WhatsApp {settings.phonePrimary}
           </a>
-          . Endereço da loja: {settings.address}.
+          , nosso único canal de atendimento. Endereço da loja:{" "}
+          {settings.address}.
         </p>
       ),
     },

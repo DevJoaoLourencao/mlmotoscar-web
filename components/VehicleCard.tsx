@@ -10,15 +10,9 @@ interface VehicleCardProps {
   index?: number;
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  reserved: "Reservado",
-  sold: "Vendido",
-};
-
 export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
   const name = `${vehicle.brand} ${vehicle.model}`.trim();
   const image = vehicle.images?.[0];
-  const statusLabel = vehicle.status ? STATUS_LABEL[vehicle.status] : undefined;
 
   // O título do cadastro geralmente já é "marca modelo ano" — só vale mostrar
   // quando traz informação extra (versão, pacote), senão repete o cabeçalho.
@@ -71,12 +65,6 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
           <span className="absolute top-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
             {vehicle.year}
           </span>
-
-          {statusLabel && (
-            <span className="absolute top-3 right-3 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-sm">
-              {statusLabel}
-            </span>
-          )}
         </div>
 
         {/* Conteúdo */}
