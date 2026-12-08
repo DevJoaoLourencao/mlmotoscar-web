@@ -2,6 +2,7 @@ import { Loader2, Upload, X } from "lucide-react";
 import React, { useRef, useState } from "react";
 import {
   deleteImage,
+  MAX_VEHICLE_IMAGE_SIZE_MB,
   uploadMultipleImages,
   validateImageFile,
 } from "../services/imageService";
@@ -64,7 +65,11 @@ export default function ImageUpload({
         fileInputRef.current.value = "";
       }
     } catch (err) {
-      setError("Erro ao fazer upload das imagens. Tente novamente.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Erro ao fazer upload das imagens. Tente novamente.",
+      );
     } finally {
       setUploading(false);
       setUploadProgress({ current: 0, total: 0 });
@@ -162,7 +167,8 @@ export default function ImageUpload({
               Clique para fazer upload ou arraste e solte
             </p>
             <p className="text-xs text-muted-foreground mt-2">
-              PNG, JPG ou WEBP (Max {maxImages} imagens, 5MB cada)
+              PNG, JPG ou WEBP (Max {maxImages} imagens,{" "}
+              {MAX_VEHICLE_IMAGE_SIZE_MB}MB cada)
             </p>
           </>
         )}

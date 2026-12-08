@@ -1,6 +1,8 @@
 import { supabase } from "./supabase";
 
 const BUCKET_NAME = "vehicle-images"; // Nome do bucket que você criou
+export const MAX_VEHICLE_IMAGE_SIZE_MB = 10;
+const MAX_VEHICLE_IMAGE_SIZE_BYTES = MAX_VEHICLE_IMAGE_SIZE_MB * 1024 * 1024;
 
 /**
  * Faz upload de uma imagem para o Supabase Storage
@@ -13,6 +15,12 @@ export async function uploadImage(
   vehicleId?: string
 ): Promise<string> {
   try {
+    if (file.size > MAX_VEHICLE_IMAGE_SIZE_BYTES) {
+      throw new Error(
+        `Imagem muito grande (máximo ${MAX_VEHICLE_IMAGE_SIZE_MB}MB)`,
+      );
+    }
+
     // Gerar nome único para o arquivo
     const timestamp = Date.now();
     const randomString = Math.random().toString(36).substring(2, 15);
@@ -61,21 +69,21 @@ export async function uploadMultipleImages(
 ): Promise<string[]> {
   const urls: string[] = [];
 
-  for (let i = 0; i < files.length; i++) {
-    try {
+  try {
+    for (let i = 0; i < files.length; i++) {
       const url = await uploadImage(files[i], vehicleId);
       urls.push(url);
 
-      // Chamar callback de progresso
       if (onProgress) {
         onProgress(i + 1, files.length);
       }
-    } catch {
-      // Continuar com as próximas imagens mesmo se uma falhar
     }
-  }
 
-  return urls;
+    return urls;
+  } catch (error) {
+    await deleteMultipleImages(urls);
+    throw error;
+  }
 }
 
 /**
@@ -131,12 +139,10 @@ export function validateImageFile(file: File): {
     return { valid: false, error: "Arquivo deve ser uma imagem" };
   }
 
-  // Validar tamanho (máximo 5MB)
-  const maxSize = 5 * 1024 * 1024; // 5MB
-  if (file.size > maxSize) {
+  if (file.size > MAX_VEHICLE_IMAGE_SIZE_BYTES) {
     return {
       valid: false,
-      error: "Imagem muito grande (máximo 5MB)",
+      error: `Imagem muito grande (máximo ${MAX_VEHICLE_IMAGE_SIZE_MB}MB)`,
     };
   }
 
