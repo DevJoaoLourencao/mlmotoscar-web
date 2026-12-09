@@ -17,13 +17,53 @@ import {
   Users,
   X,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useSettings } from "../../components/SettingsProvider";
 import { useTheme } from "../../components/ThemeProvider";
-import { Button } from "../../components/ui/core";
 import { authService } from "../../services/authService";
+
+type NavItem = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  /** Marca o item como ativo também nas rotas filhas (ex.: estoque/novo). */
+  nested?: boolean;
+};
+
+type NavGroup = {
+  title: string;
+  items: NavItem[];
+};
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    title: "Operação",
+    items: [
+      { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/admin/estoque", label: "Estoque", icon: Car, nested: true },
+      { to: "/admin/leads", label: "Leads", icon: MessageCircle },
+      { to: "/admin/vendas", label: "Vendas", icon: DollarSign },
+    ],
+  },
+  {
+    title: "Cadastros",
+    items: [
+      { to: "/admin/clientes", label: "Clientes", icon: Users },
+      { to: "/admin/contratos", label: "Contratos", icon: FileCheck },
+    ],
+  },
+  {
+    title: "Ferramentas",
+    items: [
+      { to: "/admin/anuncios", label: "Anúncios", icon: Megaphone },
+      { to: "/admin/financiamento", label: "Simulador", icon: Calculator },
+      { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
+    ],
+  },
+];
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -55,10 +95,20 @@ export default function AdminLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Close mobile menu on route change
+  // Fecha a gaveta ao trocar de rota
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
+
+  // Esc fecha a gaveta
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileMenuOpen]);
 
   const handleLogout = async () => {
     await authService.logout();
@@ -71,228 +121,139 @@ export default function AdminLayout() {
     localStorage.setItem("sidebarCollapsed", JSON.stringify(newState));
   };
 
-  const isActive = (path: string, includeChildren = false) => {
-    const isMatch = includeChildren
-      ? location.pathname.startsWith(path)
-      : location.pathname === path;
-    return isMatch
-      ? "bg-primary/10 text-primary font-medium"
-      : "text-muted-foreground hover:text-foreground hover:bg-muted";
-  };
+  const isActive = (item: NavItem) =>
+    item.nested
+      ? location.pathname === item.to ||
+        location.pathname.startsWith(`${item.to}/`)
+      : location.pathname === item.to;
 
-  // Sidebar dynamic style
-  const sidebarStyle = settings.sidebarColor
+  // A cor do rail continua configurável pelo painel de configurações.
+  const railStyle = settings.sidebarColor
     ? { backgroundColor: settings.sidebarColor }
     : {};
 
-  const NavLinks = () => (
-    <>
-      <Link to="/admin" className={isSidebarCollapsed ? "block mb-3" : "block"}>
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin",
-          )}`}
-          title={isSidebarCollapsed ? "Dashboard" : ""}
-        >
-          <LayoutDashboard className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Dashboard</span>
+  const Wordmark = ({ compact = false }: { compact?: boolean }) =>
+    compact ? (
+      <span className="text-base font-bold tracking-tight text-primary">
+        ML
+      </span>
+    ) : (
+      <span className="flex flex-col leading-none">
+        <span className="text-[15px] font-bold tracking-tight text-foreground">
+          ML MOTOSCAR
+        </span>
+        <span className="mt-1 text-[11px] font-medium text-muted-foreground">
+          Painel da loja
+        </span>
+      </span>
+    );
+
+  const Nav = ({ collapsed = false }: { collapsed?: boolean }) => (
+    <nav className="space-y-6">
+      {NAV_GROUPS.map((group) => (
+        <div key={group.title}>
+          {collapsed ? (
+            <div
+              aria-hidden="true"
+              className="mx-auto mb-2 h-px w-6 bg-border"
+            />
+          ) : (
+            <h2 className="mb-2 px-3 text-[11px] font-medium text-muted-foreground">
+              {group.title}
+            </h2>
           )}
+          <ul className="space-y-0.5">
+            {group.items.map((item) => {
+              const active = isActive(item);
+              const Icon = item.icon;
+              return (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    aria-current={active ? "page" : undefined}
+                    title={collapsed ? item.label : undefined}
+                    className={`relative flex items-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-rail ${
+                      collapsed ? "justify-center px-0 py-2.5" : "gap-3 px-3 py-2"
+                    } ${
+                      active
+                        ? "bg-primary/10 text-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-primary"
+                      />
+                    )}
+                    <Icon
+                      className={`h-[18px] w-[18px] flex-shrink-0 ${
+                        active ? "text-primary" : ""
+                      }`}
+                    />
+                    {!collapsed && (
+                      <span className="text-sm font-medium">{item.label}</span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      </Link>
-      <Link
-        to="/admin/estoque"
-        className={isSidebarCollapsed ? "block mb-3" : "block"}
-      >
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin/estoque",
-            true,
-          )}`}
-          title={isSidebarCollapsed ? "Estoque" : ""}
-        >
-          <Car className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Estoque</span>
-          )}
-        </div>
-      </Link>
-      <Link
-        to="/admin/vendas"
-        className={isSidebarCollapsed ? "block mb-3" : "block"}
-      >
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin/vendas",
-          )}`}
-          title={isSidebarCollapsed ? "Vendas" : ""}
-        >
-          <DollarSign className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Vendas</span>
-          )}
-        </div>
-      </Link>
-      <Link
-        to="/admin/leads"
-        className={isSidebarCollapsed ? "block mb-3" : "block"}
-      >
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin/leads",
-          )}`}
-          title={isSidebarCollapsed ? "Leads" : ""}
-        >
-          <MessageCircle className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Leads</span>
-          )}
-        </div>
-      </Link>
-      <Link
-        to="/admin/clientes"
-        className={isSidebarCollapsed ? "block mb-3" : "block"}
-      >
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin/clientes",
-          )}`}
-          title={isSidebarCollapsed ? "Clientes" : ""}
-        >
-          <Users className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Clientes</span>
-          )}
-        </div>
-      </Link>
-      <Link
-        to="/admin/anuncios"
-        className={isSidebarCollapsed ? "block mb-3" : "block"}
-      >
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin/anuncios",
-          )}`}
-          title={isSidebarCollapsed ? "Anúncios" : ""}
-        >
-          <Megaphone className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Anúncios</span>
-          )}
-        </div>
-      </Link>
-      <Link
-        to="/admin/financiamento"
-        className={isSidebarCollapsed ? "block mb-3" : "block"}
-      >
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin/financiamento",
-          )}`}
-          title={isSidebarCollapsed ? "Simulador" : ""}
-        >
-          <Calculator className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Simulador</span>
-          )}
-        </div>
-      </Link>
-      <Link
-        to="/admin/contratos"
-        className={isSidebarCollapsed ? "block mb-3" : "block"}
-      >
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin/contratos",
-          )}`}
-          title={isSidebarCollapsed ? "Contratos" : ""}
-        >
-          <FileCheck className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Contratos</span>
-          )}
-        </div>
-      </Link>
-      <Link
-        to="/admin/configuracoes"
-        className={isSidebarCollapsed ? "block mb-3" : "block"}
-      >
-        <div
-          className={`flex items-center ${isSidebarCollapsed ? "justify-center gap-0" : "gap-3"} px-3 py-2 rounded-md transition-colors ${isActive(
-            "/admin/configuracoes",
-          )}`}
-          title={isSidebarCollapsed ? "Configurações" : ""}
-        >
-          <Settings className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Configurações</span>
-          )}
-        </div>
-      </Link>
-    </>
+      ))}
+    </nav>
   );
 
-  const BottomActions = () => (
-    <div className="space-y-1">
-      {/* Theme Toggle */}
-      <Button
-        variant="ghost"
-        className={`w-full ${isSidebarCollapsed ? "justify-center" : "justify-start"} gap-3 text-muted-foreground hover:text-foreground`}
+  const utilityClass = (collapsed: boolean, danger = false) =>
+    `flex w-full items-center rounded-md py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
+      collapsed ? "justify-center px-0" : "gap-3 px-3"
+    } ${
+      danger
+        ? "text-destructive hover:bg-destructive/10"
+        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+    }`;
+
+  const Utilities = ({ collapsed = false }: { collapsed?: boolean }) => (
+    <>
+      <button
+        type="button"
         onClick={toggleTheme}
-        title={
-          isSidebarCollapsed
-            ? theme === "dark"
-              ? "Modo Claro"
-              : "Modo Escuro"
-            : ""
-        }
+        title={collapsed ? "Alternar tema" : undefined}
+        aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}
+        className={utilityClass(collapsed)}
       >
         {theme === "dark" ? (
-          <Sun className="h-4 w-4 flex-shrink-0" />
+          <Sun className="h-[18px] w-[18px] flex-shrink-0" />
         ) : (
-          <Moon className="h-4 w-4 flex-shrink-0" />
+          <Moon className="h-[18px] w-[18px] flex-shrink-0" />
         )}
-        {!isSidebarCollapsed && (
-          <span className="text-sm md:text-base">
-            {theme === "dark" ? "Modo Claro" : "Modo Escuro"}
-          </span>
-        )}
-      </Button>
-
-      {/* Back to Site */}
-      <Link to="/">
-        <Button
-          variant="ghost"
-          className={`w-full ${isSidebarCollapsed ? "justify-center" : "justify-start"} gap-3 text-muted-foreground hover:text-foreground`}
-          title={isSidebarCollapsed ? "Voltar ao Site" : ""}
-        >
-          <ArrowLeft className="h-4 w-4 flex-shrink-0" />
-          {!isSidebarCollapsed && (
-            <span className="text-sm md:text-base">Voltar ao Site</span>
-          )}
-        </Button>
-      </Link>
-
-      {/* Logout */}
-      <Button
-        variant="ghost"
-        className={`w-full ${isSidebarCollapsed ? "justify-center" : "justify-start"} gap-3 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30`}
-        onClick={handleLogout}
-        title={isSidebarCollapsed ? "Sair" : ""}
+        {!collapsed && <span>{theme === "dark" ? "Tema claro" : "Tema escuro"}</span>}
+      </button>
+      <Link
+        to="/"
+        title={collapsed ? "Ver o site" : undefined}
+        className={utilityClass(collapsed)}
       >
-        <LogOut className="h-4 w-4 flex-shrink-0" />
-        {!isSidebarCollapsed && (
-          <span className="text-sm md:text-base">Sair</span>
-        )}
-      </Button>
-    </div>
+        <ArrowLeft className="h-[18px] w-[18px] flex-shrink-0" />
+        {!collapsed && <span>Ver o site</span>}
+      </Link>
+      <button
+        type="button"
+        onClick={handleLogout}
+        title={collapsed ? "Sair" : undefined}
+        className={utilityClass(collapsed, true)}
+      >
+        <LogOut className="h-[18px] w-[18px] flex-shrink-0" />
+        {!collapsed && <span>Sair</span>}
+      </button>
+    </>
   );
 
   if (isAuthChecking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="admin-shell flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3 text-muted-foreground">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-border border-t-primary" />
           <span className="text-sm">Verificando acesso...</span>
         </div>
       </div>
@@ -300,99 +261,130 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground transition-colors duration-300">
+    <div className="admin-shell min-h-screen bg-background text-foreground">
       <Helmet>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      {/* Mobile Header */}
-      <div
-        className="md:hidden fixed top-0 left-0 right-0 z-30 bg-card border-b border-border h-16 flex items-center justify-between px-4 shadow-sm"
-        style={sidebarStyle} // Consistent with sidebar
-      >
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? (
-              <X className="h-6 w-6" />
-            ) : (
-              <Menu className="h-6 w-6" />
-            )}
-          </Button>
-          <span className="font-bold text-sm md:text-lg text-foreground">
-            ML<span className="text-primary">ADMIN</span>
-          </span>
-        </div>
-      </div>
 
-      {/* Mobile Menu Overlay */}
-      {isMobileMenuOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-20 bg-background pt-20 px-4 animate-in slide-in-from-left duration-300"
-          style={sidebarStyle}
-        >
-          <div className="space-y-4">
-            <div className="flex flex-col space-y-2">
-              <NavLinks />
-            </div>
-            <div className="pt-4 border-t border-border">
-              <BottomActions />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Desktop Sidebar */}
+      {/* Rail — desktop */}
       <aside
-        className={`${isSidebarCollapsed ? "w-16" : "w-64"} border-r border-border bg-card hidden md:flex flex-col fixed h-full z-10 shadow-sm transition-all duration-300`}
-        style={sidebarStyle}
+        className={`fixed inset-y-0 left-0 z-20 hidden flex-col border-r border-border bg-rail md:flex ${
+          isSidebarCollapsed ? "w-[68px]" : "w-[248px]"
+        }`}
+        style={railStyle}
       >
         <div
-          className={`h-16 flex items-center ${isSidebarCollapsed ? "justify-center px-2" : "px-6"} border-b border-border relative`}
+          className={`flex h-[60px] items-center border-b border-border ${
+            isSidebarCollapsed ? "justify-center px-2" : "gap-2 pl-5 pr-3"
+          }`}
         >
           {!isSidebarCollapsed && (
-            <span className="font-bold text-sm md:text-lg text-foreground">
-              ML<span className="text-primary">ADMIN</span>
-            </span>
+            <Link
+              to="/admin"
+              className="min-w-0 flex-1 outline-none focus-visible:underline"
+            >
+              <Wordmark />
+            </Link>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className={`${isSidebarCollapsed ? "mx-auto" : "absolute right-2"} h-8 w-8`}
+          <button
+            type="button"
             onClick={toggleSidebar}
-            title={
-              isSidebarCollapsed
-                ? "Expandir barra lateral"
-                : "Minimizar barra lateral"
+            aria-label={
+              isSidebarCollapsed ? "Expandir navegação" : "Recolher navegação"
             }
+            className="rounded-md p-1.5 text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             {isSidebarCollapsed ? (
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-[18px] w-[18px]" />
             ) : (
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-[18px] w-[18px]" />
             )}
-          </Button>
+          </button>
         </div>
 
-        <div className="flex-1 p-4 overflow-y-auto">
-          <NavLinks />
+        <div className="flex-1 overflow-y-auto px-3 py-5">
+          <Nav collapsed={isSidebarCollapsed} />
         </div>
 
-        <div className="p-4 border-t border-border">
-          <BottomActions />
+        <div className="space-y-0.5 border-t border-border p-3">
+          <Utilities collapsed={isSidebarCollapsed} />
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main
-        className={`flex-1 ${isSidebarCollapsed ? "md:ml-16" : "md:ml-64"} bg-background min-h-screen pt-16 md:pt-0 transition-all duration-300`}
+      {/* Gaveta — mobile */}
+      {isMobileMenuOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-30 bg-foreground/40 md:hidden"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <aside
+            className="animate-rail-in fixed inset-y-0 left-0 z-40 flex w-[270px] flex-col border-r border-border bg-rail md:hidden"
+            style={railStyle}
+          >
+            <div className="flex h-[60px] items-center justify-between border-b border-border px-5">
+              <Wordmark />
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Fechar navegação"
+                className="-mr-2 rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-3 py-5">
+              <Nav />
+            </div>
+            <div className="space-y-0.5 border-t border-border p-3">
+              <Utilities />
+            </div>
+          </aside>
+        </>
+      )}
+
+      {/* Conteúdo */}
+      <div
+        className={`flex min-h-screen flex-col ${
+          isSidebarCollapsed ? "md:pl-[68px]" : "md:pl-[248px]"
+        }`}
       >
-        <div className="p-4 md:p-8 max-w-7xl mx-auto">
-          <Outlet />
-        </div>
-      </main>
+        <header className="sticky top-0 z-10 flex h-[60px] items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur md:hidden">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Abrir navegação"
+            className="-ml-2 rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <Link
+            to="/admin"
+            className="text-[15px] font-bold tracking-tight outline-none focus-visible:underline"
+          >
+            ML MOTOSCAR
+          </Link>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}
+            className="ml-auto -mr-2 rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-[18px] w-[18px]" />
+            ) : (
+              <Moon className="h-[18px] w-[18px]" />
+            )}
+          </button>
+        </header>
+
+        <main className="flex-1 px-4 py-6 md:px-8 md:py-10">
+          <div className="mx-auto w-full max-w-[1440px]">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

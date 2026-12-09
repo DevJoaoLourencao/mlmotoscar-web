@@ -56,6 +56,13 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        rail: {
+          DEFAULT: 'hsl(var(--rail))',
+          foreground: 'hsl(var(--rail-foreground))',
+        },
+      },
+      fontFamily: {
+        archivo: ['Archivo', 'Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',

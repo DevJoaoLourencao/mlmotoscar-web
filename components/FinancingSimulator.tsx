@@ -11,7 +11,7 @@ import {
   parseCurrencyInput,
 } from "../utils/formatters";
 
-const INSTALLMENT_OPTIONS = [12, 24, 36, 48, 60];
+const INSTALLMENT_OPTIONS = [36, 48];
 const OTHER_VALUE_OPTION = "outro";
 
 interface FinancingSimulatorProps {
@@ -251,7 +251,7 @@ export function FinancingSimulator({
 
           <div className="space-y-2">
             <Label>Prazo</Label>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {INSTALLMENT_OPTIONS.map((n) => (
                 <button
                   type="button"

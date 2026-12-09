@@ -21,7 +21,7 @@ import {
   parseCurrencyInput,
 } from "../../utils/formatters";
 
-const INSTALLMENT_OPTIONS = [12, 24, 36, 48, 60];
+const INSTALLMENT_OPTIONS = [36, 48];
 
 export default function Financing() {
   const navigate = useNavigate();
@@ -182,7 +182,7 @@ export default function Financing() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {INSTALLMENT_OPTIONS.map((n) => (
                   <div
                     key={n}

@@ -92,6 +92,13 @@
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <link rel="preload" href="https://cdn.tailwindcss.com" as="script" />
 
+  <!-- Archivo: usada apenas no painel administrativo (.admin-shell) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -146,6 +153,13 @@
               DEFAULT: "hsl(var(--card))",
               foreground: "hsl(var(--card-foreground))",
             },
+            rail: {
+              DEFAULT: "hsl(var(--rail))",
+              foreground: "hsl(var(--rail-foreground))",
+            },
+          },
+          fontFamily: {
+            archivo: ['Archivo', 'Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
           },
           borderRadius: {
             lg: "var(--radius)",
@@ -214,10 +228,101 @@
         --input: 0 0% 14.9%;
         --ring: 0 100% 50%;
       }
+
+      /*
+       * Painel administrativo.
+       * Os tokens ficam escopados no .admin-shell: as páginas internas usam as
+       * mesmas classes Tailwind (bg-card, border-border...) e ganham a paleta
+       * do painel sem nenhuma alteração, e o site público segue intacto.
+       */
+      .admin-shell {
+        --background: 220 16% 97%;
+        --foreground: 220 18% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 220 18% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 220 18% 11%;
+        --secondary: 220 14% 94%;
+        --secondary-foreground: 220 18% 14%;
+        --muted: 220 14% 94%;
+        --muted-foreground: 220 9% 44%;
+        --accent: 220 14% 94%;
+        --accent-foreground: 220 18% 14%;
+        --border: 220 13% 88%;
+        --input: 220 13% 86%;
+        --radius: 0.625rem;
+
+        /* Superfícies em camadas: rail recuado < canvas < card */
+        --rail: 220 14% 94%;
+        --rail-foreground: 220 18% 11%;
+      }
+
+      .dark .admin-shell {
+        --background: 220 11% 7%;
+        --foreground: 220 14% 96%;
+        --card: 220 10% 10%;
+        --card-foreground: 220 14% 96%;
+        --popover: 220 10% 11%;
+        --popover-foreground: 220 14% 96%;
+        --secondary: 220 9% 15%;
+        --secondary-foreground: 220 14% 96%;
+        --muted: 220 9% 15%;
+        --muted-foreground: 220 8% 60%;
+        --accent: 220 9% 15%;
+        --accent-foreground: 220 14% 96%;
+        --border: 220 8% 18%;
+        --input: 220 8% 20%;
+
+        --rail: 220 13% 5%;
+        --rail-foreground: 220 14% 96%;
+      }
     }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* O painel usa Archivo; o site público mantém a pilha acima. */
+    .admin-shell {
+      font-family: 'Archivo', 'Inter', "Segoe UI", system-ui, sans-serif;
+    }
+
+    /* Numerais tabulares: colunas de valores alinham na vertical. */
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /*
+     * No painel os cards são superfícies de trabalho, não cartões clicáveis:
+     * o Card compartilhado sobe no hover (certo na vitrine, inquieto aqui).
+     * Neutralizado só dentro do .admin-shell, sem alterar o site público.
+     */
+    .admin-shell [class*="hover:-translate-y-1"]:hover {
+      transform: none;
+    }
+
+    .admin-shell [class*="hover:shadow-lg"]:hover {
+      box-shadow: none;
+    }
+
+    /* Entrada da gaveta de navegação no mobile. */
+    @keyframes railIn {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+
+    .animate-rail-in {
+      animation: railIn 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .admin-shell *,
+      .animate-rail-in {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     /* Smooth Scrolling and Theme Transition */

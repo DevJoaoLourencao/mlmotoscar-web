@@ -55,6 +55,29 @@ import {
 } from "../../services/vehicleService";
 import { PaymentDetails, Sale, Vehicle } from "../../types";
 import { formatCurrencyBRL } from "../../utils/formatters";
+import { getVehicleSlug } from "../../utils/vehicleSlug";
+
+/** Mesmo domínio usado em api/vehicle-meta.ts, bot/worker.ts e hooks/useSEO.tsx. */
+const BASE_URL = "https://mlmotoscarmarilia.com.br";
+
+/** Link público do veículo, para colar em WhatsApp e redes. */
+const vehicleUrl = (vehicle: Vehicle) =>
+  `${BASE_URL}/estoque/${getVehicleSlug(vehicle)}`;
+
+type EngineFilter =
+  | "all"
+  | "up-to-160"
+  | "up-to-300"
+  | "up-to-500"
+  | "over-500";
+
+const ENGINE_FILTERS: { value: EngineFilter; label: string }[] = [
+  { value: "all", label: "Todas" },
+  { value: "up-to-160", label: "Até 160 cc" },
+  { value: "up-to-300", label: "Até 300 cc" },
+  { value: "up-to-500", label: "Até 500 cc" },
+  { value: "over-500", label: "Acima de 500 cc" },
+];
 
 export default function Inventory() {
   const navigate = useNavigate();
@@ -67,6 +90,7 @@ export default function Inventory() {
     "all" | "10k" | "15k" | "25k"
   >("all");
   const [typeFilter, setTypeFilter] = useState<"all" | "carro" | "moto">("all");
+  const [engineFilter, setEngineFilter] = useState<EngineFilter>("all");
 
   // Delete Modal State
   const [vehicleToDelete, setVehicleToDelete] = useState<string | null>(null);
@@ -270,9 +294,33 @@ export default function Inventory() {
     let matchesType = true;
     if (typeFilter !== "all") matchesType = v.type === typeFilter;
 
+    // Carro e moto sem cilindrada cadastrada ficam de fora quando há faixa
+    // selecionada — comparar null direto daria 0 e passaria em "até 160".
+    let matchesEngine = true;
+    if (engineFilter !== "all") {
+      const cc = v.engine_displacement;
+      if (cc == null) {
+        matchesEngine = false;
+      } else if (engineFilter === "up-to-160") {
+        matchesEngine = cc <= 160;
+      } else if (engineFilter === "up-to-300") {
+        matchesEngine = cc <= 300;
+      } else if (engineFilter === "up-to-500") {
+        matchesEngine = cc <= 500;
+      } else {
+        matchesEngine = cc > 500;
+      }
+    }
+
     const matchesStatus = (v.status || "available") === "available";
 
-    return matchesSearch && matchesPrice && matchesType && matchesStatus;
+    return (
+      matchesSearch &&
+      matchesPrice &&
+      matchesType &&
+      matchesEngine &&
+      matchesStatus
+    );
   });
 
   const getDaysInStock = (vehicle: Vehicle): number => {
@@ -305,11 +353,12 @@ export default function Inventory() {
           `🚗 *${v.title}* (${v.year})\n💰 ${new Intl.NumberFormat("pt-BR", {
             style: "currency",
             currency: "BRL",
-          }).format(v.price)}\n`,
+          }).format(v.price)}\n🔗 ${vehicleUrl(v)}\n`,
       )
       .join("\n------------------\n");
 
-    const fullText = header + body + `\n\n📍 Venha conferir!`;
+    const fullText =
+      header + body + `\n\n📍 Toque no link do veículo para ver as fotos.`;
     navigator.clipboard.writeText(fullText);
     alert("Lista copiada!");
   };
@@ -320,7 +369,7 @@ export default function Inventory() {
     }\n🏁 Km: ${vehicle.mileage}\n\n💰 *${new Intl.NumberFormat("pt-BR", {
       style: "currency",
       currency: "BRL",
-    }).format(vehicle.price)}*\n\nMais informações no WhatsApp!`;
+    }).format(vehicle.price)}*\n\n🔗 Fotos e detalhes: ${vehicleUrl(vehicle)}`;
     navigator.clipboard.writeText(text);
     alert(`Anúncio do ${vehicle.title} copiado!`);
   };
@@ -416,7 +465,7 @@ export default function Inventory() {
           </div>
 
           {/* Filtros organizados */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border/50">
+          <div className="grid grid-cols-1 gap-4 pt-4 border-t border-border/50 sm:grid-cols-2 lg:grid-cols-3">
             {/* Filtro de Preço */}
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -452,6 +501,28 @@ export default function Inventory() {
                 >
                   Até R$ 25k
                 </Badge>
+              </div>
+            </div>
+
+            {/* Filtro de Cilindrada — mesmas faixas do catálogo público */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Filter className="h-3.5 w-3.5" />
+                <span>Cilindrada</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {ENGINE_FILTERS.map((option) => (
+                  <Badge
+                    key={option.value}
+                    variant={
+                      engineFilter === option.value ? "default" : "outline"
+                    }
+                    className="cursor-pointer hover:scale-105 transition-transform"
+                    onClick={() => setEngineFilter(option.value)}
+                  >
+                    {option.label}
+                  </Badge>
+                ))}
               </div>
             </div>
 
