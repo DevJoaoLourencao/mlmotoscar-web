@@ -17,7 +17,7 @@ export default function Financing() {
       {/* Hero */}
       <section className="py-16 border-b border-border bg-muted/20">
         <div className="container mx-auto px-10 sm:px-6 md:px-4 text-center">
-          <h1 className="text-3xl md:text-5xl font-bold mb-3 text-foreground">
+          <h1 className="text-3xl md:text-4xl font-bold mb-3 text-foreground">
             Simule a parcela em segundos
           </h1>
           <p className="text-muted-foreground text-sm md:text-lg max-w-xl mx-auto">

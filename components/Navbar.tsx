@@ -1,14 +1,13 @@
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSettings } from "./SettingsProvider";
 import { useTheme } from "./ThemeProvider";
-import { Button } from "./ui/core";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const { settings } = useSettings();
 
   useEffect(() => {
@@ -91,39 +90,10 @@ export default function Navbar() {
           >
             Contato
           </Link>
-
-          <div className="flex items-center gap-2 pl-4 border-l border-border">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              className="rounded-full w-9 h-9"
-              aria-label="Alternar Tema"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4 text-yellow-500 animate-in spin-in-90 duration-300" />
-              ) : (
-                <Moon className="h-4 w-4 text-slate-700 animate-in spin-in-90 duration-300" />
-              )}
-            </Button>
-          </div>
         </div>
 
         {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label="Alternar Tema"
-            className="rounded-full w-11 h-11"
-          >
-            {theme === "dark" ? (
-              <Sun className="h-4 w-4 text-yellow-500" />
-            ) : (
-              <Moon className="h-4 w-4 text-slate-700" />
-            )}
-          </Button>
           <button
             onClick={() => setIsOpen(!isOpen)}
             aria-label={isOpen ? "Fechar menu" : "Abrir menu"}

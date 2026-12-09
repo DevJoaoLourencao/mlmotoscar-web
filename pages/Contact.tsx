@@ -210,7 +210,7 @@ export default function Contact() {
         {/* Right: Form */}
         <Card className="bg-card border-border h-full">
           <CardContent className="p-5 md:p-8">
-            <h2 className="text-xl md:text-2xl font-bold mb-2 text-foreground">
+            <h2 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
               Envie uma mensagem
             </h2>
             <p className="text-muted-foreground mb-5 md:mb-6 text-xs md:text-sm">

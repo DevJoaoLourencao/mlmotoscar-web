@@ -137,7 +137,7 @@ export default function Catalog() {
     activeFilterCount > 0 || filterType !== "all" || search !== "";
 
   const filterButtonClass = (isSelected: boolean) =>
-    `min-h-11 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+    `min-h-9 rounded-full border px-3 text-xs font-medium transition-colors ${
       isSelected
         ? "border-primary bg-primary text-primary-foreground"
         : "border-border bg-background text-foreground hover:bg-muted"

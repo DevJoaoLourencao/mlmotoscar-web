@@ -84,14 +84,14 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent z-0" />
 
         <div className="container mx-auto px-10 sm:px-6 md:px-4 py-12 md:py-0 relative z-10 text-center md:text-left animate-fade-in-up">
-          <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight mb-6 md:mb-8 leading-tight">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 md:mb-4 leading-tight">
             <span className="text-white">Seu próximo veículo</span>
             <br />
             <span className="text-primary drop-shadow-lg">
               com confiança e preço justo.
             </span>
           </h1>
-          <p className="text-base md:text-xl lg:text-2xl text-white/80 mb-5 max-w-2xl font-light leading-relaxed">
+          <p className="text-base md:text-xl lg:text-xl text-white/80 mb-5 max-w-2xl font-light leading-relaxed">
             Encontre carros e motos com atendimento transparente e condições que
             cabem no seu bolso.
           </p>
@@ -290,7 +290,7 @@ export default function Home() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
 
           <div className="relative z-10 max-w-4xl mx-auto">
-            <h2 className="text-2xl md:text-5xl font-bold mb-4 md:mb-6 text-foreground">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6 text-foreground">
               Estamos esperando por você
             </h2>
             <p className="text-muted-foreground text-sm md:text-lg mb-8 md:mb-12 max-w-2xl mx-auto">

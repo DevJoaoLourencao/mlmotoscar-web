@@ -220,7 +220,7 @@ export default function Privacy() {
           <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
             <ShieldCheck className="h-6 w-6 text-primary" aria-hidden="true" />
           </div>
-          <h1 className="text-3xl md:text-5xl font-bold mb-3 text-foreground">
+          <h1 className="text-3xl md:text-4xl font-bold mb-3 text-foreground">
             Política de Privacidade
           </h1>
           <p className="text-muted-foreground text-sm md:text-lg max-w-xl mx-auto">

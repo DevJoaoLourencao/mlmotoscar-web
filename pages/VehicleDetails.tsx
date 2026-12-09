@@ -281,7 +281,7 @@ export default function VehicleDetails() {
             <Card className="bg-card border-border !shadow-sm hover:!shadow-sm hover:!translate-y-0 !transition-none">
               <CardContent className="p-5 md:p-6">
                 <div className="mb-5 md:mb-6 border-b border-border pb-4">
-                  <h1 className="text-2xl md:text-4xl font-bold mb-2 text-primary">
+                  <h1 className="text-3xl md:text-4xl font-bold mb-2 text-primary">
                     {vehicle.title}
                   </h1>
                   <p className="text-2xl md:text-3xl font-bold text-foreground">
