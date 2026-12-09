@@ -1,4 +1,11 @@
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import VehicleCard from "../components/VehicleCard";
 import { Button, Input, Skeleton } from "../components/ui/core";
@@ -19,7 +26,9 @@ export default function Catalog() {
 
   // Filters
   const [filterType, setFilterType] = useState<"all" | "carro" | "moto">("all");
+  const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
   const [priceFilter, setPriceFilter] = useState<"all" | "10k" | "15k" | "25k">(
     "all",
   );
@@ -29,6 +38,12 @@ export default function Catalog() {
 
   const [minPrice, setMinPrice] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<string>("");
+
+  // Evita uma consulta por tecla digitada na busca
+  useEffect(() => {
+    const timeout = setTimeout(() => setSearch(searchInput), 350);
+    return () => clearTimeout(timeout);
+  }, [searchInput]);
 
   // Update Min/Max price when Quick Filter changes
   useEffect(() => {
@@ -108,11 +123,18 @@ export default function Catalog() {
     setFilterType("all");
     setPriceFilter("all");
     setEngineDisplacementFilter("all");
+    setSearchInput("");
     setSearch("");
     setMinPrice("");
     setMaxPrice("");
     setCurrentPage(1);
   };
+
+  const activeFilterCount =
+    (priceFilter !== "all" ? 1 : 0) +
+    (engineDisplacementFilter !== "all" ? 1 : 0);
+  const hasActiveFilters =
+    activeFilterCount > 0 || filterType !== "all" || search !== "";
 
   const filterButtonClass = (isSelected: boolean) =>
     `min-h-11 rounded-full border px-3.5 text-sm font-medium transition-colors ${
@@ -140,126 +162,31 @@ export default function Catalog() {
           </div>
         </div>
 
-        <div className="relative mb-6">
+        <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
           <Input
+            type="search"
             placeholder="Buscar por modelo, marca..."
-            className="pl-10 h-11 bg-background border-input"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10 pr-11 h-11 bg-background border-input"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
           />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => setSearchInput("")}
+              aria-label="Limpar busca"
+              className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Price, displacement and type filters */}
-      <div className="mb-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="flex flex-col gap-3">
-          <div
-            role="group"
-            aria-label="Filtrar por faixa de preço"
-            className="flex flex-wrap items-center gap-2 lg:gap-3"
-          >
-            <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
-              Faixa de Preço:
-            </span>
-            <button
-              type="button"
-              aria-pressed={priceFilter === "all"}
-              className={filterButtonClass(priceFilter === "all")}
-              onClick={() => setPriceFilter("all")}
-            >
-              Todos
-            </button>
-            <button
-              type="button"
-              aria-pressed={priceFilter === "10k"}
-              className={filterButtonClass(priceFilter === "10k")}
-              onClick={() => setPriceFilter("10k")}
-            >
-              Até 10 mil
-            </button>
-            <button
-              type="button"
-              aria-pressed={priceFilter === "15k"}
-              className={filterButtonClass(priceFilter === "15k")}
-              onClick={() => setPriceFilter("15k")}
-            >
-              Até 15 mil
-            </button>
-            <button
-              type="button"
-              aria-pressed={priceFilter === "25k"}
-              className={filterButtonClass(priceFilter === "25k")}
-              onClick={() => setPriceFilter("25k")}
-            >
-              Até 25 mil
-            </button>
-          </div>
-
-          {filterType !== "carro" && (
-            <div
-              role="group"
-              aria-label="Filtrar por cilindrada"
-              className="flex flex-wrap items-center gap-2 lg:gap-3"
-            >
-              <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
-                Cilindrada:
-              </span>
-              <button
-                type="button"
-                aria-pressed={engineDisplacementFilter === "all"}
-                className={filterButtonClass(
-                  engineDisplacementFilter === "all",
-                )}
-                onClick={() => setEngineDisplacementFilter("all")}
-              >
-                Todas
-              </button>
-              <button
-                type="button"
-                aria-pressed={engineDisplacementFilter === "up-to-160"}
-                className={filterButtonClass(
-                  engineDisplacementFilter === "up-to-160",
-                )}
-                onClick={() => setEngineDisplacementFilter("up-to-160")}
-              >
-                Até 160 cc
-              </button>
-              <button
-                type="button"
-                aria-pressed={engineDisplacementFilter === "up-to-300"}
-                className={filterButtonClass(
-                  engineDisplacementFilter === "up-to-300",
-                )}
-                onClick={() => setEngineDisplacementFilter("up-to-300")}
-              >
-                Até 300 cc
-              </button>
-              <button
-                type="button"
-                aria-pressed={engineDisplacementFilter === "up-to-500"}
-                className={filterButtonClass(
-                  engineDisplacementFilter === "up-to-500",
-                )}
-                onClick={() => setEngineDisplacementFilter("up-to-500")}
-              >
-                Até 500 cc
-              </button>
-              <button
-                type="button"
-                aria-pressed={engineDisplacementFilter === "over-500"}
-                className={filterButtonClass(
-                  engineDisplacementFilter === "over-500",
-                )}
-                onClick={() => setEngineDisplacementFilter("over-500")}
-              >
-                Acima de 500 cc
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="flex bg-muted rounded-lg p-1 border border-border w-full lg:w-auto h-11">
+      {/* Tipo de veiculo, faixa de preco e cilindrada */}
+      <div className="mb-6 lg:mb-10 flex flex-col gap-3 lg:flex-row-reverse lg:items-start lg:justify-between lg:gap-4">
+        <div className="flex bg-muted rounded-lg p-1 border border-border w-full lg:w-auto h-11 flex-shrink-0">
           <Button
             variant={filterType === "all" ? "default" : "ghost"}
             size="sm"
@@ -291,7 +218,162 @@ export default function Catalog() {
             Motos
           </Button>
         </div>
+
+        <div className="flex flex-col gap-3 lg:flex-1">
+          {/* No mobile os filtros detalhados ficam recolhidos para nao empurrar
+              os veiculos para fora da primeira tela */}
+          <button
+            type="button"
+            onClick={() => setShowFilters((previous) => !previous)}
+            aria-expanded={showFilters}
+            aria-controls="catalog-filters"
+            className="lg:hidden flex min-h-11 w-full items-center justify-between rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+          >
+            <span className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4" />
+              Preço e cilindrada
+              {activeFilterCount > 0 && (
+                <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                  {activeFilterCount}
+                </span>
+              )}
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${
+                showFilters ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          <div
+            id="catalog-filters"
+            className={`${showFilters ? "flex" : "hidden"} flex-col gap-3 lg:flex`}
+          >
+            <div
+              role="group"
+              aria-label="Filtrar por faixa de preço"
+              className="flex flex-wrap items-center gap-2 lg:gap-3"
+            >
+              <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
+                Faixa de Preço:
+              </span>
+              <button
+                type="button"
+                aria-pressed={priceFilter === "all"}
+                className={filterButtonClass(priceFilter === "all")}
+                onClick={() => setPriceFilter("all")}
+              >
+                Todos
+              </button>
+              <button
+                type="button"
+                aria-pressed={priceFilter === "10k"}
+                className={filterButtonClass(priceFilter === "10k")}
+                onClick={() => setPriceFilter("10k")}
+              >
+                Até 10 mil
+              </button>
+              <button
+                type="button"
+                aria-pressed={priceFilter === "15k"}
+                className={filterButtonClass(priceFilter === "15k")}
+                onClick={() => setPriceFilter("15k")}
+              >
+                Até 15 mil
+              </button>
+              <button
+                type="button"
+                aria-pressed={priceFilter === "25k"}
+                className={filterButtonClass(priceFilter === "25k")}
+                onClick={() => setPriceFilter("25k")}
+              >
+                Até 25 mil
+              </button>
+            </div>
+
+            {filterType !== "carro" && (
+              <div
+                role="group"
+                aria-label="Filtrar por cilindrada"
+                className="flex flex-wrap items-center gap-2 lg:gap-3"
+              >
+                <span className="text-sm font-semibold text-foreground mr-2 w-full md:w-auto mb-1 md:mb-0">
+                  Cilindrada:
+                </span>
+                <button
+                  type="button"
+                  aria-pressed={engineDisplacementFilter === "all"}
+                  className={filterButtonClass(
+                    engineDisplacementFilter === "all",
+                  )}
+                  onClick={() => setEngineDisplacementFilter("all")}
+                >
+                  Todas
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={engineDisplacementFilter === "up-to-160"}
+                  className={filterButtonClass(
+                    engineDisplacementFilter === "up-to-160",
+                  )}
+                  onClick={() => setEngineDisplacementFilter("up-to-160")}
+                >
+                  Até 160 cc
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={engineDisplacementFilter === "up-to-300"}
+                  className={filterButtonClass(
+                    engineDisplacementFilter === "up-to-300",
+                  )}
+                  onClick={() => setEngineDisplacementFilter("up-to-300")}
+                >
+                  Até 300 cc
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={engineDisplacementFilter === "up-to-500"}
+                  className={filterButtonClass(
+                    engineDisplacementFilter === "up-to-500",
+                  )}
+                  onClick={() => setEngineDisplacementFilter("up-to-500")}
+                >
+                  Até 500 cc
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={engineDisplacementFilter === "over-500"}
+                  className={filterButtonClass(
+                    engineDisplacementFilter === "over-500",
+                  )}
+                  onClick={() => setEngineDisplacementFilter("over-500")}
+                >
+                  Acima de 500 cc
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
+
+      {/* Resumo do resultado */}
+      {!loading && (
+        <div className="mb-4 flex items-center justify-between gap-3 lg:mb-6">
+          <p className="text-sm text-muted-foreground">
+            {total}{" "}
+            {total === 1 ? "veículo encontrado" : "veículos encontrados"}
+          </p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
+      )}
 
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
