@@ -779,7 +779,7 @@ export default function Inventory() {
                       <img
                         src={vehicle.images?.[0]}
                         alt={vehicle.title}
-                        className="h-20 w-28 object-cover rounded bg-muted border border-border flex-shrink-0"
+                        className="h-16 w-20 sm:h-20 sm:w-28 object-cover rounded bg-muted border border-border flex-shrink-0"
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2 mb-2">
@@ -880,7 +880,7 @@ export default function Inventory() {
                               : "disponível"}
                           </Badge>
                         </div>
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                           <p className="font-semibold text-foreground text-base">
                             {new Intl.NumberFormat("pt-BR", {
                               style: "currency",

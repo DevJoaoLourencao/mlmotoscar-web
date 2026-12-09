@@ -637,7 +637,7 @@ export default function SettingsPage() {
               <Label>Endereço (Rua, número, bairro)</Label>
               <Input name="sellerAddress" value={formData.sellerAddress || ""} onChange={handleInputChange} placeholder="Rua Felipe Camarão, 113, Lorenzetti" className="bg-background text-foreground" />
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label>CEP</Label>
                 <Input name="sellerCep" value={formData.sellerCep || ""} onChange={handleInputChange} placeholder="00000-000" className="bg-background text-foreground" />
@@ -712,9 +712,9 @@ export default function SettingsPage() {
                 {reviews.map((r) => (
                   <div key={r.id} className={`flex items-start gap-3 p-3 rounded-lg border border-border ${!r.active ? "opacity-50" : ""}`}>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-semibold text-sm text-foreground">{r.name}</span>
-                        <div className="flex gap-0.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                        <span className="min-w-0 font-semibold text-sm text-foreground">{r.name}</span>
+                        <div className="flex flex-shrink-0 gap-0.5">
                           {[1,2,3,4,5].map((s) => <Star key={s} className={`h-3 w-3 ${s <= r.rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />)}
                         </div>
                         {!r.active && <span className="text-xs text-muted-foreground border border-border rounded px-1.5">Oculto</span>}

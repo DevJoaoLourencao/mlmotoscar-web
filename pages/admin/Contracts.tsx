@@ -97,7 +97,7 @@ function PersonForm({
           className="bg-background border-input text-foreground"
         />
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="space-y-2">
           <Label>CEP</Label>
           <Input

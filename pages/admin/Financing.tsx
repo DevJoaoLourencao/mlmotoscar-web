@@ -218,14 +218,14 @@ export default function Financing() {
                 Resumo da Simulação
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-8 flex flex-col justify-between h-[calc(100%-80px)]">
+            <CardContent className="p-5 sm:p-8 flex flex-col justify-between h-[calc(100%-80px)]">
               {result ? (
                 <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
                   <div className="text-center space-y-2">
                     <p className="text-sm text-muted-foreground uppercase tracking-widest">
                       Valor da Parcela
                     </p>
-                    <p className="text-5xl md:text-6xl font-black text-primary">
+                    <p className="text-4xl sm:text-5xl md:text-6xl font-black text-primary">
                       {new Intl.NumberFormat("pt-BR", {
                         style: "currency",
                         currency: "BRL",

@@ -17,7 +17,7 @@ import {
 import type { Stat } from "../../components/AdminPageComponents";
 import { getSales } from "../../services/salesService";
 import { getVehicles } from "../../services/vehicleService";
-import { formatCurrencyBRL } from "../../utils/formatters";
+import { formatPriceShort } from "../../utils/formatters";
 
 type Shortcut = {
   to: string;
@@ -150,7 +150,7 @@ export default function Dashboard() {
       note: `${stats.totalVehicles} cadastrados no total`,
     },
     {
-      value: formatCurrencyBRL(stats.totalValue),
+      value: formatPriceShort(stats.totalValue),
       label: "Valor do pátio",
       note: "Soma dos disponíveis",
     },
@@ -160,7 +160,7 @@ export default function Dashboard() {
       note: `${stats.soldVehicles} desde o início`,
     },
     {
-      value: formatCurrencyBRL(stats.salesValueThisMonth),
+      value: formatPriceShort(stats.salesValueThisMonth),
       label: "Faturado no mês",
       note: "Vendas concluídas",
     },

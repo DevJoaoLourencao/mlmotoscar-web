@@ -73,7 +73,7 @@ export const StatStrip = ({ stats, loading, className }: StatStripProps) => (
       <div
         key={stat.label}
         className={cn(
-          "px-5 py-5 md:px-6",
+          "px-4 py-5 sm:px-5 md:px-6",
           // Fios internos apenas; a borda do painel fecha as extremidades.
           index % 2 === 1 && "border-l border-border",
           index >= 2 && "border-t border-border",
@@ -84,7 +84,7 @@ export const StatStrip = ({ stats, loading, className }: StatStripProps) => (
         {loading ? (
           <Skeleton className="h-8 w-24" />
         ) : (
-          <dd className="tnum text-[28px] font-semibold leading-none tracking-[-0.02em] text-foreground md:text-[32px]">
+          <dd className="tnum break-words text-[22px] font-semibold leading-tight tracking-[-0.02em] text-foreground sm:text-[26px] md:text-[32px]">
             {stat.value}
           </dd>
         )}
