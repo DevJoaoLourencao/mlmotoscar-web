@@ -26,3 +26,21 @@ export const getIdPrefixFromParam = (param: string): string => {
 };
 
 export const isFullUuid = (param: string): boolean => UUID_REGEX.test(param);
+
+/** URL base padrão, usada quando as configurações ainda não carregaram. */
+export const DEFAULT_BASE_URL = "https://mlmotoscar-web.vercel.app";
+
+/**
+ * Monta o link público do veículo a partir da URL base configurada no painel.
+ * Tolera o que a pessoa digitar no campo: espaços, barra no fim e ausência de
+ * protocolo — sem isso sai "https://site.com//estoque/..." ou um link relativo.
+ */
+export const buildVehicleUrl = (
+  vehicle: Vehicle,
+  baseUrl?: string | null,
+): string => {
+  const raw = (baseUrl || "").trim() || DEFAULT_BASE_URL;
+  const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  const base = withProtocol.replace(/\/+$/, "");
+  return `${base}/estoque/${getVehicleSlug(vehicle)}`;
+};

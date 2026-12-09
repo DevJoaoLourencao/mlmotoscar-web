@@ -228,6 +228,25 @@ export default function SettingsPage() {
                 )}
               </div>
             </div>
+            <div className="space-y-2">
+              <Label>Endereço do site (URL base)</Label>
+              {loading ? (
+                <Skeleton className="h-11 w-full" />
+              ) : (
+                <Input
+                  name="baseUrl"
+                  value={formData.baseUrl || ""}
+                  onChange={handleInputChange}
+                  placeholder="https://mlmotoscar-web.vercel.app"
+                  inputMode="url"
+                  className="bg-background text-foreground"
+                />
+              )}
+              <p className="text-xs text-muted-foreground">
+                Usado para montar os links de veículo que você copia no estoque.
+                Troque aqui quando o domínio mudar.
+              </p>
+            </div>
           </CardContent>
         </Card>
 

@@ -34,6 +34,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   sellerState: "",
   sellerCep: "",
   sellerPhone: "",
+  baseUrl: "https://mlmotoscar-web.vercel.app",
   defaultTheme: "dark",
 };
 

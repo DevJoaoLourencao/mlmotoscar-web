@@ -83,7 +83,10 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent z-0" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent z-0" />
 
-        <div className="container mx-auto px-10 sm:px-6 md:px-4 py-12 md:py-0 relative z-10 text-center md:text-left animate-fade-in-up">
+        {/* pt-32 = os 48px originais + os 80px que o mt-[-80px] da seção come
+            por baixo da navbar. Sem isso o conteúdo centraliza acima do centro
+            visual no mobile, deixando sobra embaixo. */}
+        <div className="container mx-auto px-10 sm:px-6 md:px-4 pt-32 pb-12 md:py-0 relative z-10 text-center md:text-left animate-fade-in-up">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 md:mb-4 leading-tight">
             <span className="text-white">Seu próximo veículo</span>
             <br />

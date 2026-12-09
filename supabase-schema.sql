@@ -182,6 +182,9 @@ CREATE TABLE IF NOT EXISTS settings (
   google_write_review_url TEXT,
   social_instagram TEXT,
   social_facebook TEXT,
+  -- URL base dos links de veiculo compartilhados pelo painel.
+  -- Fora do GRANT de `anon` de proposito: so o admin monta esses links.
+  base_url TEXT,
   -- Dados do vendedor para contratos PDF
   seller_name TEXT,
   seller_rg TEXT,

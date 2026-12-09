@@ -42,6 +42,7 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
     socialInstagram: "https://www.instagram.com/mlmotoscarmarilia",
     socialFacebook: "https://www.facebook.com/mlmotoscarmarilia",
     googleMapsUrl: "",
+    baseUrl: "https://mlmotoscar-web.vercel.app",
     defaultTheme: "dark",
   });
   const [isLoaded, setIsLoaded] = useState(false);

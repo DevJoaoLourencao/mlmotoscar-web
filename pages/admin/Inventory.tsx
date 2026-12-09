@@ -24,6 +24,7 @@ import {
   AdminPageHeader,
 } from "../../components/AdminPageComponents";
 import PaymentMethodBadge from "../../components/PaymentMethodBadge";
+import { useSettings } from "../../components/SettingsProvider";
 import { VehicleLightbox } from "../../components/VehicleGallery/VehicleLightbox";
 import {
   Badge,
@@ -55,14 +56,7 @@ import {
 } from "../../services/vehicleService";
 import { PaymentDetails, Sale, Vehicle } from "../../types";
 import { formatCurrencyBRL } from "../../utils/formatters";
-import { getVehicleSlug } from "../../utils/vehicleSlug";
-
-/** Mesmo domínio usado em api/vehicle-meta.ts, bot/worker.ts e hooks/useSEO.tsx. */
-const BASE_URL = "https://mlmotoscarmarilia.com.br";
-
-/** Link público do veículo, para colar em WhatsApp e redes. */
-const vehicleUrl = (vehicle: Vehicle) =>
-  `${BASE_URL}/estoque/${getVehicleSlug(vehicle)}`;
+import { buildVehicleUrl } from "../../utils/vehicleSlug";
 
 type EngineFilter =
   | "all"
@@ -81,6 +75,12 @@ const ENGINE_FILTERS: { value: EngineFilter; label: string }[] = [
 
 export default function Inventory() {
   const navigate = useNavigate();
+  const { settings } = useSettings();
+
+  /** Link público do veículo, montado com a URL base das configurações. */
+  const vehicleUrl = (vehicle: Vehicle) =>
+    buildVehicleUrl(vehicle, settings.baseUrl);
+
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");

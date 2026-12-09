@@ -71,6 +71,8 @@ export interface AppSettings {
   sellerPhone?: string;
   socialInstagram?: string;
   socialFacebook?: string;
+  /** Domínio usado para montar os links públicos compartilhados pelo painel. */
+  baseUrl?: string;
   defaultTheme: "dark" | "light";
 }
 
