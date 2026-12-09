@@ -9,13 +9,16 @@ SET file_size_limit = 50 * 1024 * 1024
 WHERE id = 'vehicle-images';
 
 -- Tabela de Marcas (Brands)
+-- A unicidade é por nome + tipo, não por nome: Honda, Suzuki, BMW e Yamaha
+-- fabricam carro e moto, e precisam existir dos dois lados.
 CREATE TABLE IF NOT EXISTS brands (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   created_at TIMESTAMPTZ DEFAULT NOW(),
-  name TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
   type TEXT NOT NULL CHECK (type IN ('carro', 'moto')),
   active BOOLEAN DEFAULT true,
-  order_index INTEGER DEFAULT 0
+  order_index INTEGER DEFAULT 0,
+  CONSTRAINT brands_name_type_key UNIQUE (name, type)
 );
 
 -- Tabela de Modelos (Models)
@@ -36,7 +39,7 @@ SELECT 'KTM', 'moto', true
 WHERE NOT EXISTS (
   SELECT 1 FROM brands WHERE LOWER(TRIM(name)) = 'ktm' AND type = 'moto'
 )
-ON CONFLICT (name) DO NOTHING;
+ON CONFLICT (name, type) DO NOTHING;
 
 INSERT INTO models (brand_id, name, type, active)
 SELECT brand.id, seed.name, 'moto', true
