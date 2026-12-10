@@ -36,7 +36,7 @@ const STORE_IMAGES = [
 ].filter((img) => img);
 
 export default function About() {
-  usePageTitle("Nossa História");
+  usePageTitle("Sobre a Loja");
 
   const videoSectionRef = useRef<HTMLElement>(null);
   const [videoVisible, setVideoVisible] = useState(false);
@@ -61,7 +61,7 @@ export default function About() {
   return (
     <div className="flex flex-col min-h-screen">
       <SEO
-        title="Nossa História"
+        title="Sobre a Loja"
         description="Conheça a ML MOTOSCAR, loja de motos e carros seminovos em Marília, SP. Anos de tradição, confiança e qualidade."
         url="/sobre"
         breadcrumb={[

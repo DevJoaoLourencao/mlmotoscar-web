@@ -38,7 +38,9 @@ export default function VehicleDetails() {
   const contactCardRef = useRef<HTMLDivElement>(null);
 
   usePageTitle(
-    vehicle ? `${vehicle.brand} ${vehicle.model} ${vehicle.year}` : undefined,
+    vehicle
+      ? `${vehicle.brand} ${vehicle.model} ${vehicle.year} em Marília`
+      : undefined,
   );
 
   const [contactForm, setContactForm] = useState({
@@ -234,7 +236,7 @@ export default function VehicleDetails() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <SEO
-        title={`${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
+        title={`${vehicle.brand} ${vehicle.model} ${vehicle.year} em Marília`}
         description={`${vehicle.brand} ${vehicle.model} ${vehicle.year} - ${vehicle.mileage.toLocaleString()} km - ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(vehicle.price)}. Seminovo com qualidade na ML MOTOSCAR, Marília SP.`}
         image={images[0]}
         url={`/estoque/${getVehicleSlug(vehicle)}`}

@@ -18,7 +18,7 @@ import { PAGE_SUBTITLE, PAGE_TITLE, SECTION_PADDING } from "../constants/typogra
 const ITEMS_PER_PAGE = 12;
 
 export default function Catalog() {
-  usePageTitle("Estoque de Veículos");
+  usePageTitle("Motos e Carros Seminovos em Marília");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -147,8 +147,8 @@ export default function Catalog() {
   return (
     <div className={`container mx-auto px-4 ${SECTION_PADDING} animate-fade-in-up`}>
       <SEO
-        title="Estoque de Veículos"
-        description="Confira nosso estoque completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e cilindrada para encontrar o veículo ideal."
+        title="Motos e Carros Seminovos em Marília"
+        description="Estoque completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e cilindrada, com financiamento e avaliação do seu usado na troca."
         url="/estoque"
         breadcrumb={[
           { name: "Início", url: "/" },

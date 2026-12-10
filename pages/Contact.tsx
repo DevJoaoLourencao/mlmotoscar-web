@@ -14,7 +14,7 @@ import { Button, Card, CardContent, Input, Label } from "../components/ui/core";
 import { PAGE_SUBTITLE, PAGE_TITLE, SECTION_TITLE } from "../constants/typography";
 
 export default function Contact() {
-  usePageTitle("Fale Conosco");
+  usePageTitle("Telefone, WhatsApp e Endereço em Marília");
   const { settings } = useSettings();
   const [formData, setFormData] = useState({
     name: "",
@@ -38,7 +38,7 @@ export default function Contact() {
   return (
     <div className="container mx-auto px-10 md:px-4 py-16 md:py-24 animate-fade-in-up">
       <SEO
-        title="Fale Conosco"
+        title="Telefone, WhatsApp e Endereço em Marília"
         description="Entre em contato com a ML MOTOSCAR. Estamos em Marília, SP, prontos para ajudar você a encontrar o veículo ideal. WhatsApp, telefone e endereço."
         url="/contato"
         breadcrumb={[

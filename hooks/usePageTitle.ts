@@ -5,7 +5,7 @@ const SITE_NAME = "ML MOTOSCAR";
 /** Mesma montagem do <SEO> de hooks/useSEO.tsx de propósito: os dois escrevem
  *  no mesmo document.title, e com formatos diferentes o que valia era o que
  *  rodasse por último. */
-const DEFAULT_TITLE = `${SITE_NAME} | Carros e Motos Seminovos em Marília - SP`;
+const DEFAULT_TITLE = `${SITE_NAME} | Motos e Carros Seminovos em Marília - SP`;
 
 export function usePageTitle(title?: string) {
   useEffect(() => {

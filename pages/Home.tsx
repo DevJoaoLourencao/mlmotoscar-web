@@ -106,7 +106,7 @@ export default function Home() {
             </span>
           </h1>
           <p className="text-base md:text-lg xl:text-xl text-white/80 mb-5 max-w-2xl font-light leading-relaxed">
-            Encontre carros e motos com atendimento transparente e condições que
+            Encontre motos e carros com atendimento transparente e condições que
             cabem no seu bolso.
           </p>
           {/* Serviços — texto puro, para não competir com os botões abaixo */}

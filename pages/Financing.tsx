@@ -5,12 +5,12 @@ import { SEO } from "../hooks/useSEO";
 import { CARD_TITLE, PAGE_SUBTITLE, PAGE_TITLE, SECTION_PADDING } from "../constants/typography";
 
 export default function Financing() {
-  usePageTitle("Simule seu Financiamento");
+  usePageTitle("Financiamento de Motos e Carros em Marília");
 
   return (
     <div className="flex flex-col min-h-screen">
       <SEO
-        title="Simule seu Financiamento"
+        title="Financiamento de Motos e Carros em Marília"
         description="Simule o financiamento do seu veículo em segundos. Escolha o veículo, ajuste a entrada e o prazo, e envie para análise."
         url="/financiamento"
         breadcrumb={[
