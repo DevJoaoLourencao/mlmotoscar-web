@@ -4,6 +4,7 @@ import {
   uploadImageVariants,
   storagePathFromUrl,
 } from "./imageService";
+import { getSettings } from "./settingsService";
 import { getVehicles } from "./vehicleService";
 import { vehicleImageOriginal, vehicleImageUrl } from "../utils/vehicleImages";
 
@@ -42,6 +43,28 @@ async function allVehicleImages(): Promise<string[]> {
   const vehicles = await getVehicles();
   const urls = vehicles.flatMap((vehicle) => vehicle.images || []);
   return [...new Set(urls.map(vehicleImageOriginal))].filter(Boolean);
+}
+
+/**
+ * Tudo que está em uso no bucket, não só as fotos de veículo.
+ *
+ * O logo e o favicon moram no mesmo bucket, numa pasta `settings/`. Olhar só
+ * para `vehicles.images` fazia a faxina classificar a identidade visual do
+ * site como lixo.
+ */
+async function allReferencedImages(): Promise<string[]> {
+  const [vehicleImages, settings] = await Promise.all([
+    allVehicleImages(),
+    getSettings(),
+  ]);
+
+  const fromSettings = [
+    settings.logoLight,
+    settings.logoDark,
+    settings.favicon,
+  ].filter((url): url is string => Boolean(url));
+
+  return [...new Set([...vehicleImages, ...fromSettings.map(vehicleImageOriginal)])];
 }
 
 /** Lista as fotos que ainda não têm versão reduzida. */
@@ -115,11 +138,21 @@ export type OrphanSummary = {
   bytes: number;
 };
 
+/**
+ * Carência antes de considerar um arquivo abandonado.
+ *
+ * As fotos sobem enquanto o formulário do veículo está aberto, antes de
+ * salvar. Uma foto enviada agora quase sempre pertence a um cadastro em
+ * andamento — sem essa carência, rodar a faxina no meio do trabalho apagaria
+ * as fotos que acabaram de ser enviadas.
+ */
+const ORPHAN_GRACE_HOURS = 48;
+
 /** Lista tudo que está no bucket, página por página. */
 async function listAllObjects(prefix = ""): Promise<
-  { path: string; bytes: number }[]
+  { path: string; bytes: number; createdAt: number }[]
 > {
-  const found: { path: string; bytes: number }[] = [];
+  const found: { path: string; bytes: number; createdAt: number }[] = [];
   const pageSize = 100;
 
   for (let offset = 0; ; offset += pageSize) {
@@ -136,7 +169,11 @@ async function listAllObjects(prefix = ""): Promise<
       if (!item.id) {
         found.push(...(await listAllObjects(path)));
       } else {
-        found.push({ path, bytes: Number(item.metadata?.size) || 0 });
+        found.push({
+          path,
+          bytes: Number(item.metadata?.size) || 0,
+          createdAt: new Date(item.created_at ?? 0).getTime(),
+        });
       }
     }
 
@@ -146,11 +183,11 @@ async function listAllObjects(prefix = ""): Promise<
   return found;
 }
 
-/** Fotos no Storage que nenhum veículo cadastrado referencia. */
+/** Arquivos que nada no sistema referencia e já passaram da carência. */
 export async function findOrphanImages(): Promise<OrphanSummary> {
   const [objects, images] = await Promise.all([
     listAllObjects(),
-    allVehicleImages(),
+    allReferencedImages(),
   ]);
 
   // Guarda só o path do original: a variante é o mesmo nome com sufixo, então
@@ -159,8 +196,12 @@ export async function findOrphanImages(): Promise<OrphanSummary> {
     images.map(storagePathFromUrl).filter(Boolean) as string[],
   );
 
+  const cutoff = Date.now() - ORPHAN_GRACE_HOURS * 60 * 60 * 1000;
+
   const orphans = objects.filter(
-    (object) => !used.has(object.path.replace(/__(thumb|card|full)\.jpg$/, "")),
+    (object) =>
+      !used.has(object.path.replace(/__(thumb|card|full)\.jpg$/, "")) &&
+      object.createdAt < cutoff,
   );
 
   return {
