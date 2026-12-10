@@ -12,6 +12,7 @@ import {
 } from "../../components/AdminPageComponents";
 import { useSettings } from "../../components/SettingsProvider";
 import { Combobox } from "../../components/ui/combobox";
+import { VehicleImage } from "../../components/VehicleImage";
 import {
   Button,
   Card,
@@ -181,8 +182,9 @@ export default function AdsGenerator() {
                   if (!v) return null;
                   return (
                     <>
-                      <img
+                      <VehicleImage
                         src={v.images?.[0]}
+                        variant="thumb"
                         alt={v.title}
                         className="h-32 w-full sm:w-48 object-cover rounded-md border border-border shadow-sm"
                       />
@@ -238,8 +240,11 @@ export default function AdsGenerator() {
                         key={idx}
                         className="relative group rounded-lg overflow-hidden border border-border bg-muted aspect-square"
                       >
-                        <img
+                        {/* Prévia leve; o download abaixo continua levando
+                            a foto original, que é o que vai pro anúncio. */}
+                        <VehicleImage
                           src={url}
+                          variant="thumb"
                           alt={`Foto ${idx + 1}`}
                           className="w-full h-full object-cover"
                         />

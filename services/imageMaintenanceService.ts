@@ -1,0 +1,96 @@
+import { uploadImageVariants, storagePathFromUrl } from "./imageService";
+import { getVehicles } from "./vehicleService";
+import { vehicleImageOriginal, vehicleImageUrl } from "../utils/vehicleImages";
+
+/**
+ * Mutirão de otimização do acervo.
+ *
+ * As fotos cadastradas antes do redimensionamento automático só têm o arquivo
+ * original no Storage. Aqui a gente percorre o estoque, descobre quais ainda
+ * não têm as versões reduzidas e gera — sem tocar no original, que continua
+ * guardado para o zoom do lightbox.
+ *
+ * Roda no navegador do painel de propósito: reaproveita o mesmo
+ * redimensionamento do upload e não precisa da chave de service role.
+ */
+
+export type OptimizeProgress = {
+  done: number;
+  total: number;
+  failed: number;
+};
+
+/** Testa se a versão `full` existe; é o indicador de que a foto já passou. */
+async function hasVariants(imageUrl: string): Promise<boolean> {
+  try {
+    const response = await fetch(vehicleImageUrl(imageUrl, "full"), {
+      method: "HEAD",
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** URLs de original (sem repetir) de todos os veículos cadastrados. */
+async function allVehicleImages(): Promise<string[]> {
+  const vehicles = await getVehicles();
+  const urls = vehicles.flatMap((vehicle) => vehicle.images || []);
+  return [...new Set(urls.map(vehicleImageOriginal))].filter(Boolean);
+}
+
+/** Lista as fotos que ainda não têm versão reduzida. */
+export async function findPendingImages(): Promise<string[]> {
+  const images = await allVehicleImages();
+  const checks = await Promise.all(
+    images.map(async (url) => ({ url, ok: await hasVariants(url) })),
+  );
+  return checks.filter((check) => !check.ok).map((check) => check.url);
+}
+
+/** Gera as versões reduzidas de uma foto já hospedada. */
+async function optimizeImage(imageUrl: string): Promise<void> {
+  const path = storagePathFromUrl(imageUrl);
+  if (!path) throw new Error(`URL fora do bucket esperado: ${imageUrl}`);
+
+  const response = await fetch(imageUrl);
+  if (!response.ok) {
+    throw new Error(`Não foi possível baixar a foto (${response.status})`);
+  }
+
+  await uploadImageVariants(await response.blob(), path);
+
+  // uploadImageVariants engole falhas individuais para não derrubar um
+  // upload; aqui a gente quer saber, senão o mutirão mente que deu certo.
+  if (!(await hasVariants(imageUrl))) {
+    throw new Error("As versões reduzidas não ficaram disponíveis");
+  }
+}
+
+/**
+ * Processa a fila uma foto por vez — são arquivos de vários MB e o navegador
+ * precisa decodificar cada um; em paralelo trava a aba.
+ */
+export async function optimizePendingImages(
+  images: string[],
+  onProgress?: (progress: OptimizeProgress) => void,
+): Promise<OptimizeProgress> {
+  const progress: OptimizeProgress = {
+    done: 0,
+    total: images.length,
+    failed: 0,
+  };
+
+  for (const image of images) {
+    try {
+      await optimizeImage(image);
+    } catch (error) {
+      progress.failed += 1;
+      console.error(`Falha ao otimizar ${image}:`, error);
+    }
+    progress.done += 1;
+    onProgress?.({ ...progress });
+  }
+
+  return progress;
+}

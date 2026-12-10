@@ -4,6 +4,7 @@ import { Vehicle } from "../types";
 import { formatMileage, formatPriceShort } from "../utils/formatters";
 import { getVehicleSlug } from "../utils/vehicleSlug";
 import { Card, CardContent } from "./ui/core";
+import { VehicleImage } from "./VehicleImage";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -49,8 +50,9 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
         {/* Imagem */}
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           {image ? (
-            <img
+            <VehicleImage
               src={image}
+              variant="card"
               alt={`${name} ${vehicle.year}`}
               loading={index < 3 ? "eager" : "lazy"}
               className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-[1.04]"

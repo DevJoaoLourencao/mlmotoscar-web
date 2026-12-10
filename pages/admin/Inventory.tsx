@@ -25,6 +25,7 @@ import {
 } from "../../components/AdminPageComponents";
 import PaymentMethodBadge from "../../components/PaymentMethodBadge";
 import { useSettings } from "../../components/SettingsProvider";
+import { VehicleImage } from "../../components/VehicleImage";
 import { VehicleLightbox } from "../../components/VehicleGallery/VehicleLightbox";
 import {
   Badge,
@@ -633,8 +634,9 @@ export default function Inventory() {
                         </Button>
                       </td>
                       <td className="p-4 align-middle">
-                        <img
+                        <VehicleImage
                           src={vehicle.images?.[0]}
+                          variant="thumb"
                           alt={`${vehicle.brand} ${vehicle.model}`}
                           className="h-10 w-16 md:h-12 md:w-20 object-cover rounded bg-muted border border-border"
                         />
@@ -776,8 +778,9 @@ export default function Inventory() {
                 >
                   <CardContent className="p-4">
                     <div className="flex gap-4">
-                      <img
+                      <VehicleImage
                         src={vehicle.images?.[0]}
+                        variant="thumb"
                         alt={vehicle.title}
                         className="h-16 w-20 sm:h-20 sm:w-28 object-cover rounded bg-muted border border-border flex-shrink-0"
                       />
@@ -1113,9 +1116,10 @@ export default function Inventory() {
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                     {selectedVehicle.images.map((img: string, idx: number) => (
-                      <img
+                      <VehicleImage
                         key={idx}
                         src={img}
+                        variant="thumb"
                         alt={`${selectedVehicle.title} - ${idx + 1}`}
                         className="w-full h-32 object-cover rounded-lg border border-border hover:scale-105 transition-transform cursor-pointer"
                         onClick={() => {

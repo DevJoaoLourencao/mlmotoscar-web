@@ -1,4 +1,10 @@
 import { supabase } from "./supabase";
+import { resizeImage } from "../utils/resizeImage";
+import {
+  VEHICLE_IMAGE_VARIANTS,
+  VehicleImageVariant,
+  vehicleImageVariantPath,
+} from "../utils/vehicleImages";
 
 const BUCKET_NAME = "vehicle-images"; // Nome do bucket que você criou
 export const MAX_VEHICLE_IMAGE_SIZE_MB = 50;
@@ -44,6 +50,8 @@ export async function uploadImage(
       throw new Error(`Erro ao fazer upload: ${error.message}`);
     }
 
+    await uploadImageVariants(file, filePath);
+
     // Obter URL pública da imagem
     const {
       data: { publicUrl },
@@ -53,6 +61,45 @@ export async function uploadImage(
   } catch (error) {
     throw error;
   }
+}
+
+/**
+ * Gera as versões reduzidas ao lado do original. O original fica guardado para
+ * o zoom do lightbox, mas nenhuma tela o carrega de entrada.
+ *
+ * Falha aqui não derruba o upload: o original já subiu e as telas sabem cair
+ * nele quando a variante não existe. O que se perde é só o ganho de peso, e o
+ * mutirão de otimização recupera depois.
+ */
+export async function uploadImageVariants(
+  file: Blob,
+  originalPath: string,
+): Promise<void> {
+  const variants = Object.keys(VEHICLE_IMAGE_VARIANTS) as VehicleImageVariant[];
+
+  for (const variant of variants) {
+    const { longEdge, quality } = VEHICLE_IMAGE_VARIANTS[variant];
+    try {
+      const { blob } = await resizeImage(file, longEdge, quality);
+      await supabase.storage
+        .from(BUCKET_NAME)
+        .upload(vehicleImageVariantPath(originalPath, variant), blob, {
+          cacheControl: "31536000",
+          contentType: "image/jpeg",
+          upsert: true,
+        });
+    } catch (error) {
+      console.error(`Falha ao gerar a versão "${variant}":`, error);
+    }
+  }
+}
+
+/** Path dentro do bucket a partir da URL pública. */
+export function storagePathFromUrl(imageUrl: string): string | null {
+  const marker = `/storage/v1/object/public/${BUCKET_NAME}/`;
+  const index = imageUrl.indexOf(marker);
+  if (index === -1) return null;
+  return decodeURIComponent(imageUrl.slice(index + marker.length));
 }
 
 /**
@@ -104,9 +151,15 @@ export async function deleteImage(imageUrl: string): Promise<void> {
 
     const filePath = pathParts[1];
 
-    const { error } = await supabase.storage
-      .from(BUCKET_NAME)
-      .remove([filePath]);
+    // As versões reduzidas moram ao lado do original e saem junto, senão
+    // viram lixo permanente no bucket.
+    const variants = Object.keys(VEHICLE_IMAGE_VARIANTS) as VehicleImageVariant[];
+    const paths = [
+      filePath,
+      ...variants.map((variant) => vehicleImageVariantPath(filePath, variant)),
+    ];
+
+    const { error } = await supabase.storage.from(BUCKET_NAME).remove(paths);
 
     if (error) {
       throw new Error(`Erro ao deletar imagem: ${error.message}`);

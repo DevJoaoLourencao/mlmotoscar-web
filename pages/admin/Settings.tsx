@@ -4,6 +4,7 @@ import {
   EyeOff,
   Globe,
   Image,
+  ImageDown,
   Palette,
   Pencil,
   Plus,
@@ -32,6 +33,11 @@ import {
   Skeleton,
 } from "../../components/ui/core";
 import { getSettings, saveSettings } from "../../services/settingsService";
+import {
+  findPendingImages,
+  optimizePendingImages,
+  type OptimizeProgress,
+} from "../../services/imageMaintenanceService";
 import {
   createReview,
   deleteReview,
@@ -70,6 +76,13 @@ export default function SettingsPage() {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [savingReview, setSavingReview] = useState(false);
 
+  // Mutirão de otimização das fotos antigas
+  const [pendingImages, setPendingImages] = useState<string[] | null>(null);
+  const [scanningImages, setScanningImages] = useState(false);
+  const [optimizing, setOptimizing] = useState(false);
+  const [optimizeProgress, setOptimizeProgress] =
+    useState<OptimizeProgress | null>(null);
+
   const loadReviews = async () => { setReviews(await getReviews()); };
 
   const openNewReview = () => { setEditingReviewId(null); setReviewForm(EMPTY_REVIEW); setShowReviewForm(true); };
@@ -95,6 +108,36 @@ export default function SettingsPage() {
   const handleToggleReview = async (r: Review) => {
     await updateReview(r.id, { active: !r.active });
     await loadReviews();
+  };
+
+  const handleScanImages = async () => {
+    setScanningImages(true);
+    setOptimizeProgress(null);
+    try {
+      setPendingImages(await findPendingImages());
+    } catch (error) {
+      console.error("Falha ao verificar as fotos:", error);
+      alert("Não foi possível verificar as fotos. Tente de novo.");
+    } finally {
+      setScanningImages(false);
+    }
+  };
+
+  const handleOptimizeImages = async () => {
+    if (!pendingImages?.length) return;
+    setOptimizing(true);
+    setOptimizeProgress({ done: 0, total: pendingImages.length, failed: 0 });
+    try {
+      const result = await optimizePendingImages(
+        pendingImages,
+        setOptimizeProgress,
+      );
+      // Reconfere o que sobrou: o que falhou continua na fila.
+      setPendingImages(await findPendingImages());
+      setOptimizeProgress(result);
+    } finally {
+      setOptimizing(false);
+    }
   };
 
   // Buscar configurações do Supabase ao carregar
@@ -754,6 +797,74 @@ export default function SettingsPage() {
                   </div>
                 ))}
               </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Manutenção */}
+        <Card className="bg-card border-border">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-foreground">
+              <ImageDown className="h-5 w-5 text-primary" /> Otimização das
+              fotos
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Fotos novas já entram otimizadas. As que foram cadastradas antes
+              continuam pesando vários MB e deixam a página do veículo lenta
+              para o cliente. Aqui elas são reprocessadas — a foto original
+              não é apagada.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleScanImages}
+                disabled={scanningImages || optimizing}
+              >
+                {scanningImages ? "Verificando..." : "Verificar fotos"}
+              </Button>
+
+              {!!pendingImages?.length && (
+                <Button
+                  type="button"
+                  onClick={handleOptimizeImages}
+                  disabled={optimizing}
+                  className="gap-2"
+                >
+                  <ImageDown className="h-4 w-4" />
+                  {optimizing
+                    ? `Otimizando ${optimizeProgress?.done ?? 0} de ${optimizeProgress?.total ?? 0}...`
+                    : `Otimizar ${pendingImages.length} ${pendingImages.length === 1 ? "foto" : "fotos"}`}
+                </Button>
+              )}
+            </div>
+
+            {pendingImages !== null && !optimizing && (
+              <p className="text-sm text-foreground">
+                {pendingImages.length === 0
+                  ? "Todas as fotos do estoque já estão otimizadas."
+                  : `${pendingImages.length} ${pendingImages.length === 1 ? "foto ainda não foi otimizada" : "fotos ainda não foram otimizadas"}.`}
+              </p>
+            )}
+
+            {optimizeProgress && !optimizing && optimizeProgress.failed > 0 && (
+              <p className="text-sm text-destructive">
+                {optimizeProgress.failed}{" "}
+                {optimizeProgress.failed === 1
+                  ? "foto não pôde ser processada"
+                  : "fotos não puderam ser processadas"}
+                . Tente de novo; o detalhe do erro está no console.
+              </p>
+            )}
+
+            {optimizing && (
+              <p className="text-xs text-muted-foreground">
+                Não feche esta aba enquanto roda — o processamento acontece
+                aqui no navegador.
+              </p>
             )}
           </CardContent>
         </Card>

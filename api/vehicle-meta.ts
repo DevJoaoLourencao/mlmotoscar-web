@@ -64,6 +64,27 @@ const renderHtml = (params: {
 </html>`;
 };
 
+/**
+ * Imagem da prévia de compartilhamento.
+ *
+ * O original tem 30+ megapixels e vários MB — o WhatsApp desiste de baixar e o
+ * link sai sem foto. Usamos a versão reduzida gerada no upload (o sufixo é o
+ * mesmo de utils/vehicleImages.ts; este arquivo é autossuficiente de
+ * propósito, sem imports relativos). Foto antiga que ainda não passou pela
+ * otimização não tem essa versão, então conferimos antes de apontar pra ela.
+ */
+async function previewImage(original?: string): Promise<string> {
+  if (!original) return DEFAULT_IMAGE;
+
+  const card = `${original}__card.jpg`;
+  try {
+    const response = await fetch(card, { method: "HEAD" });
+    return response.ok ? card : original;
+  } catch {
+    return original;
+  }
+}
+
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   const slugParam = req.query.slug;
   const slug = Array.isArray(slugParam) ? slugParam[0] : slugParam || "";
@@ -121,7 +142,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       vehicle.description?.trim() ||
       "Seminovo com qualidade na ML MOTOSCAR, Marília SP."
     }`;
-    const image = vehicle.images?.[0] || DEFAULT_IMAGE;
+    const image = await previewImage(vehicle.images?.[0]);
 
     res.status(200).send(renderHtml({ title, description, image, url }));
   } catch {

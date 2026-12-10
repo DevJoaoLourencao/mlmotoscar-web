@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { useState } from "react";
 import type { Swiper as SwiperType } from "swiper";
 import { Navigation, Pagination, Thumbs } from "swiper/modules";
@@ -10,11 +10,13 @@ import "swiper/css/pagination";
 import "swiper/css/thumbs";
 import "./VehicleCarousel.css";
 
+import { VehicleImage } from "../VehicleImage";
 import type { VehicleCarouselProps } from "./types";
 
 export function VehicleCarousel({
   images,
   onImageClick,
+  onImageMeasured,
   vehicleTitle = "Veículo",
   showThumbnails = true,
   showPagination = false,
@@ -67,16 +69,44 @@ export function VehicleCarousel({
           {images.map((image, index) => (
             <SwiperSlide key={index}>
               <div
-                className="relative w-full h-[400px] md:h-[500px] lg:h-[600px] cursor-pointer group/item"
+                role="button"
+                tabIndex={0}
+                aria-label={`Ampliar imagem ${index + 1} de ${images.length}`}
+                className="relative w-full h-[400px] md:h-[500px] lg:h-[600px] cursor-zoom-in group/item outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                 onClick={() => onImageClick(index)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onImageClick(index);
+                  }
+                }}
               >
-                <img
+                <VehicleImage
                   src={image}
+                  variant="full"
                   alt={`${vehicleTitle} - Imagem ${index + 1}`}
                   className="w-full h-full object-cover transition-transform duration-300 group-hover/item:scale-105"
                   loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : undefined}
+                  onLoad={(event) => {
+                    const img = event.currentTarget;
+                    if (img.naturalWidth) {
+                      onImageMeasured?.(image, {
+                        width: img.naturalWidth,
+                        height: img.naturalHeight,
+                      });
+                    }
+                  }}
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover/item:bg-black/10 transition-colors" />
+
+                {/* Sem isso não há nada dizendo que a foto abre em tela
+                    cheia — no desktop fica permanente e discreto, e no toque
+                    é a única pista possível, já que não existe hover. */}
+                <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors group-hover/item:bg-black/80">
+                  <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+                  Ampliar
+                </span>
               </div>
             </SwiperSlide>
           ))}
@@ -149,8 +179,9 @@ export function VehicleCarousel({
                       mainSwiper?.slideTo(index);
                     }}
                   >
-                    <img
+                    <VehicleImage
                       src={image}
+                      variant="thumb"
                       alt={`${vehicleTitle} - Thumbnail ${index + 1}`}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110"
                       loading="lazy"

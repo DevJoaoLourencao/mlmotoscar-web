@@ -6,6 +6,7 @@ import {
   uploadMultipleImages,
   validateImageFile,
 } from "../services/imageService";
+import { VehicleImage } from "./VehicleImage";
 
 interface ImageUploadProps {
   images: string[];
@@ -182,14 +183,11 @@ export default function ImageUpload({
               key={index}
               className="relative aspect-square group rounded-lg overflow-hidden border border-border"
             >
-              <img
+              <VehicleImage
                 src={img}
+                variant="thumb"
                 alt={`Preview ${index}`}
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.src =
-                    "https://via.placeholder.com/300?text=Erro+ao+carregar";
-                }}
               />
               <button
                 type="button"
