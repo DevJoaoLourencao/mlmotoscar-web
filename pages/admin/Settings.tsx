@@ -34,9 +34,12 @@ import {
 } from "../../components/ui/core";
 import { getSettings, saveSettings } from "../../services/settingsService";
 import {
+  deleteOrphanImages,
+  findOrphanImages,
   findPendingImages,
   optimizePendingImages,
   type OptimizeProgress,
+  type OrphanSummary,
 } from "../../services/imageMaintenanceService";
 import {
   createReview,
@@ -83,6 +86,11 @@ export default function SettingsPage() {
   const [optimizeProgress, setOptimizeProgress] =
     useState<OptimizeProgress | null>(null);
 
+  // Faxina das fotos que nenhum veículo referencia
+  const [orphans, setOrphans] = useState<OrphanSummary | null>(null);
+  const [cleaning, setCleaning] = useState(false);
+  const [cleanResult, setCleanResult] = useState<string | null>(null);
+
   const loadReviews = async () => { setReviews(await getReviews()); };
 
   const openNewReview = () => { setEditingReviewId(null); setReviewForm(EMPTY_REVIEW); setShowReviewForm(true); };
@@ -120,6 +128,40 @@ export default function SettingsPage() {
       alert("Não foi possível verificar as fotos. Tente de novo.");
     } finally {
       setScanningImages(false);
+    }
+  };
+
+  const handleScanOrphans = async () => {
+    setCleaning(true);
+    setCleanResult(null);
+    try {
+      setOrphans(await findOrphanImages());
+    } catch (error) {
+      console.error("Falha ao procurar fotos sem veículo:", error);
+      alert("Não foi possível verificar as fotos sem veículo.");
+    } finally {
+      setCleaning(false);
+    }
+  };
+
+  const handleCleanOrphans = async () => {
+    if (!orphans?.files.length) return;
+    const mb = (orphans.bytes / 1048576).toFixed(1);
+    const aviso =
+      `Remover ${orphans.files.length} arquivo(s) que nenhum veículo usa, ` +
+      `liberando ${mb} MB?\n\nNão dá para desfazer.`;
+    if (!confirm(aviso)) return;
+
+    setCleaning(true);
+    try {
+      const removidos = await deleteOrphanImages(orphans.files);
+      setCleanResult(`${removidos} arquivo(s) removidos, ${mb} MB liberados.`);
+      setOrphans(await findOrphanImages());
+    } catch (error) {
+      console.error("Falha na faxina das fotos:", error);
+      alert("Não foi possível concluir a faxina.");
+    } finally {
+      setCleaning(false);
     }
   };
 
@@ -866,6 +908,56 @@ export default function SettingsPage() {
                 aqui no navegador.
               </p>
             )}
+
+            <div className="border-t border-border pt-4">
+              <p className="text-sm text-muted-foreground">
+                As fotos sobem antes de o veículo ter cadastro, então um
+                cadastro abandonado deixa os arquivos para trás ocupando
+                espaço. Aqui elas são localizadas e removidas.
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleScanOrphans}
+                  disabled={cleaning || optimizing}
+                >
+                  {cleaning && !orphans
+                    ? "Verificando..."
+                    : "Procurar fotos sem veículo"}
+                </Button>
+
+                {!!orphans?.files.length && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={handleCleanOrphans}
+                    disabled={cleaning}
+                    className="gap-2"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Remover {orphans.files.length}{" "}
+                    {orphans.files.length === 1 ? "arquivo" : "arquivos"} (
+                    {(orphans.bytes / 1048576).toFixed(1)} MB)
+                  </Button>
+                )}
+              </div>
+
+              {orphans !== null && !cleaning && (
+                <p className="mt-3 text-sm text-foreground">
+                  {orphans.files.length === 0
+                    ? "Nenhuma foto sobrando no armazenamento."
+                    : `${orphans.files.length} arquivo(s) sem veículo, ocupando ${(orphans.bytes / 1048576).toFixed(1)} MB.`}
+                </p>
+              )}
+
+              {cleanResult && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {cleanResult}
+                </p>
+              )}
+            </div>
           </CardContent>
         </Card>
 

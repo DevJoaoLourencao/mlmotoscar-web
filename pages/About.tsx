@@ -1,4 +1,5 @@
 import { Award, Shield, Target, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { VehicleGallery } from "../components/VehicleGallery";
 import { Card, CardContent } from "../components/ui/core";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -36,6 +37,27 @@ const STORE_IMAGES = [
 
 export default function About() {
   usePageTitle("Nossa História");
+
+  const videoSectionRef = useRef<HTMLElement>(null);
+  const [videoVisible, setVideoVisible] = useState(false);
+
+  useEffect(() => {
+    const section = videoSectionRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setVideoVisible(true);
+        observer.disconnect();
+      },
+      // Começa a carregar um pouco antes de aparecer, para não entrar preto.
+      { rootMargin: "300px" },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div className="flex flex-col min-h-screen">
       <SEO
@@ -48,7 +70,7 @@ export default function About() {
         <div
           className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: 'url("/camaro.png")',
+            backgroundImage: 'url("/camaro.jpg")',
             filter: "brightness(0.3)",
           }}
         />
@@ -81,7 +103,7 @@ export default function About() {
               e, ao longo dos anos, passamos por várias mudanças de nomes e
               lugares até chegarmos onde estamos hoje.
             </p>
-            <p className="text-sm md:text-lg text-muted-foreground leading-relaxed">
+            <p className={`${SECTION_SUBTITLE} text-muted-foreground leading-relaxed`}>
               Atualmente, oferecemos uma{" "}
               <span className="text-primary font-semibold">
                 grande variedade de veículos
@@ -179,18 +201,26 @@ export default function About() {
         </div>
       </section>
       {/* Video Background Section */}
-      <section className="mb-16 md:mb-24 relative w-full h-[400px] md:h-[800px] lg:h-[900px] flex items-center justify-center overflow-hidden">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover object-center z-0"
-          style={{ objectPosition: "center 65%" }}
-        >
-          <source src="/video.mp4" type="video/mp4" />
-          Seu navegador não suporta vídeos HTML5.
-        </video>
+      <section
+        ref={videoSectionRef}
+        className="mb-16 md:mb-24 relative w-full h-[400px] md:h-[800px] lg:h-[900px] flex items-center justify-center overflow-hidden bg-neutral-900"
+      >
+        {/* O vídeo tem 5,8 MB e fica no pé da página. Com autoplay solto ele
+            era baixado em toda visita, mesmo de quem nunca rolava até aqui —
+            só entra quando a seção se aproxima da tela. */}
+        {videoVisible && (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover object-center z-0"
+            style={{ objectPosition: "center 65%" }}
+          >
+            <source src="/video.mp4" type="video/mp4" />
+            Seu navegador não suporta vídeos HTML5.
+          </video>
+        )}
         <div className="absolute inset-0 bg-black/10 z-0" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent z-0" />
         <div className="absolute inset-0 bg-gradient-to-b from-background via-background/40 to-transparent z-0" />

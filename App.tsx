@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
 import FloatingChat from "./components/FloatingChat";
 import Footer from "./components/Footer";
@@ -6,27 +7,45 @@ import ScrollToTop from "./components/ScrollToTop";
 import { useSettings } from "./components/SettingsProvider";
 import TopInfoBar from "./components/TopInfoBar";
 import { useFavicon } from "./hooks/useFavicon";
-import About from "./pages/About";
-import Catalog from "./pages/Catalog";
-import Contact from "./pages/Contact";
-import Financing from "./pages/Financing";
 import Home from "./pages/Home";
-import NotFound from "./pages/NotFound";
-import Privacy from "./pages/Privacy";
-import Terms from "./pages/Terms";
-import VehicleDetails from "./pages/VehicleDetails";
-import AddVehicle from "./pages/admin/AddVehicle";
-import AdminLayout from "./pages/admin/AdminLayout";
-import AdsGenerator from "./pages/admin/AdsGenerator";
-import Dashboard from "./pages/admin/Dashboard";
-import Contracts from "./pages/admin/Contracts";
-import Customers from "./pages/admin/Customers";
-import AdminFinancing from "./pages/admin/Financing";
-import Inventory from "./pages/admin/Inventory";
-import Leads from "./pages/admin/Leads";
-import Login from "./pages/admin/Login";
-import Sales from "./pages/admin/Sales";
-import SettingsPage from "./pages/admin/Settings";
+
+/*
+  Só a home entra no pacote inicial.
+  
+  Antes tudo ia junto num arquivo de 1,46 MB: quem abria o site público
+  baixava o painel inteiro, o gerador de PDF dos contratos e o gerador de
+  anúncios para ver uma página de veículo. Cada rota agora é um pedaço
+  separado, carregado quando a pessoa chega nela.
+*/
+const Catalog = lazy(() => import("./pages/Catalog"));
+const VehicleDetails = lazy(() => import("./pages/VehicleDetails"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Financing = lazy(() => import("./pages/Financing"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+const Login = lazy(() => import("./pages/admin/Login"));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
+const Inventory = lazy(() => import("./pages/admin/Inventory"));
+const AddVehicle = lazy(() => import("./pages/admin/AddVehicle"));
+const Sales = lazy(() => import("./pages/admin/Sales"));
+const Leads = lazy(() => import("./pages/admin/Leads"));
+const Customers = lazy(() => import("./pages/admin/Customers"));
+const AdminFinancing = lazy(() => import("./pages/admin/Financing"));
+const Contracts = lazy(() => import("./pages/admin/Contracts"));
+const AdsGenerator = lazy(() => import("./pages/admin/AdsGenerator"));
+const SettingsPage = lazy(() => import("./pages/admin/Settings"));
+
+/** Enquanto o pedaço da rota chega. Discreto de propósito: na maioria das
+ *  navegações o arquivo já está em cache e isso nem pisca. */
+const RouteFallback = () => (
+  <div className="flex min-h-[60vh] items-center justify-center">
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
+  </div>
+);
 
 // Layout for public pages
 const PublicLayout = () => (
@@ -43,7 +62,8 @@ const PublicLayout = () => (
 
 function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
       {/* Public Routes */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
@@ -73,8 +93,9 @@ function AppRoutes() {
         <Route path="contratos" element={<Contracts />} />
         <Route path="anuncios" element={<AdsGenerator />} />
         <Route path="configuracoes" element={<SettingsPage />} />
-      </Route>
-    </Routes>
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 export const useFavicon = (faviconUrl?: string) => {
-  const previousUrl = useRef<string | undefined>();
+  const previousUrl = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     // Evitar atualizações desnecessárias

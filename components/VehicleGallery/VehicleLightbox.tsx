@@ -117,7 +117,7 @@ export function VehicleLightbox({
             "hsl(var(--primary))",
           "--yarl__color_button": "rgba(255, 255, 255, .85)",
           "--yarl__color_button_active": "#fff",
-        } as React.CSSProperties,
+        } as React.CSSProperties & Record<`--yarl__${string}`, string>,
       }}
       carousel={{
         finite: false,

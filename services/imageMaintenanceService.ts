@@ -1,4 +1,9 @@
-import { uploadImageVariants, storagePathFromUrl } from "./imageService";
+import { supabase } from "./supabase";
+import {
+  BUCKET_NAME,
+  uploadImageVariants,
+  storagePathFromUrl,
+} from "./imageService";
 import { getVehicles } from "./vehicleService";
 import { vehicleImageOriginal, vehicleImageUrl } from "../utils/vehicleImages";
 
@@ -93,4 +98,95 @@ export async function optimizePendingImages(
   }
 
   return progress;
+}
+
+
+/**
+ * Faxina das fotos que ninguém referencia.
+ *
+ * O upload acontece antes de o veículo ter ID, então as fotos nascem em
+ * `temp/` e ficam lá. Quando um cadastro é abandonado ou um veículo é
+ * excluído por fora, os arquivos continuam ocupando o Storage para sempre —
+ * mais da metade do bucket já era isso.
+ */
+
+export type OrphanSummary = {
+  files: string[];
+  bytes: number;
+};
+
+/** Lista tudo que está no bucket, página por página. */
+async function listAllObjects(prefix = ""): Promise<
+  { path: string; bytes: number }[]
+> {
+  const found: { path: string; bytes: number }[] = [];
+  const pageSize = 100;
+
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase.storage
+      .from(BUCKET_NAME)
+      .list(prefix, { limit: pageSize, offset });
+
+    if (error) throw new Error(error.message);
+    if (!data?.length) break;
+
+    for (const item of data) {
+      const path = prefix ? `${prefix}/${item.name}` : item.name;
+      // Sem `id` é pasta, e pasta precisa ser aberta.
+      if (!item.id) {
+        found.push(...(await listAllObjects(path)));
+      } else {
+        found.push({ path, bytes: Number(item.metadata?.size) || 0 });
+      }
+    }
+
+    if (data.length < pageSize) break;
+  }
+
+  return found;
+}
+
+/** Fotos no Storage que nenhum veículo cadastrado referencia. */
+export async function findOrphanImages(): Promise<OrphanSummary> {
+  const [objects, images] = await Promise.all([
+    listAllObjects(),
+    allVehicleImages(),
+  ]);
+
+  // Guarda só o path do original: a variante é o mesmo nome com sufixo, então
+  // ela vive ou morre junto com ele.
+  const used = new Set(
+    images.map(storagePathFromUrl).filter(Boolean) as string[],
+  );
+
+  const orphans = objects.filter(
+    (object) => !used.has(object.path.replace(/__(thumb|card|full)\.jpg$/, "")),
+  );
+
+  return {
+    files: orphans.map((o) => o.path),
+    bytes: orphans.reduce((total, o) => total + o.bytes, 0),
+  };
+}
+
+/** Apaga as órfãs. Em lotes, porque a API tem limite por chamada. */
+export async function deleteOrphanImages(
+  files: string[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  const batchSize = 50;
+  let removed = 0;
+
+  for (let i = 0; i < files.length; i += batchSize) {
+    const batch = files.slice(i, i + batchSize);
+    const { data, error } = await supabase.storage
+      .from(BUCKET_NAME)
+      .remove(batch);
+
+    if (error) throw new Error(error.message);
+    removed += data?.length ?? 0;
+    onProgress?.(Math.min(i + batchSize, files.length), files.length);
+  }
+
+  return removed;
 }

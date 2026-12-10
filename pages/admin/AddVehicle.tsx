@@ -212,7 +212,7 @@ export default function AddVehicle() {
           : undefined,
       images:
         formData.images && formData.images.length > 0 ? formData.images : [],
-      status: "available",
+      status: "available" as const,
     };
 
     // Validar com Yup
@@ -283,7 +283,7 @@ export default function AddVehicle() {
 
       setFormData((prev) => ({
         ...prev,
-        [name]: value,
+        type: value as Vehicle["type"],
         engine_displacement: value === "carro" ? null : prev.engine_displacement,
         brand_id: "",
         model_id: "",

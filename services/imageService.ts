@@ -6,7 +6,7 @@ import {
   vehicleImageVariantPath,
 } from "../utils/vehicleImages";
 
-const BUCKET_NAME = "vehicle-images"; // Nome do bucket que você criou
+export const BUCKET_NAME = "vehicle-images"; // Nome do bucket que você criou
 export const MAX_VEHICLE_IMAGE_SIZE_MB = 50;
 const MAX_VEHICLE_IMAGE_SIZE_BYTES = MAX_VEHICLE_IMAGE_SIZE_MB * 1024 * 1024;
 
