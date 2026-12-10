@@ -93,18 +93,18 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
           </dl>
 
           {/* Preço + ação */}
-          <div className="mt-auto pt-4 flex items-end justify-between gap-3">
-            <div>
-              <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">
-                Preço
-              </span>
-              <span className="block text-xl md:text-2xl font-bold text-foreground leading-tight">
-                {formatPriceShort(vehicle.price)}
-              </span>
-            </div>
+          <div className="mt-auto pt-4">
+            <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">
+              Preço
+            </span>
+            <span className="block text-lg md:text-xl xl:text-2xl font-bold text-foreground leading-tight">
+              {formatPriceShort(vehicle.price)}
+            </span>
 
-            {/* Afordância visual, não um <button> — o card inteiro já é o link */}
-            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs md:text-sm font-semibold text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+            {/* Afordância visual, não um <button> — o card inteiro já é o link.
+                Largura cheia: não depende do espaço que sobra ao lado do preço,
+                então o rodapé fica igual em qualquer largura de card. */}
+            <span className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2.5 text-xs md:text-sm font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90">
               Ver detalhes
               <ArrowRight
                 className="h-4 w-4 transition-transform group-hover:translate-x-0.5"

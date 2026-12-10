@@ -65,7 +65,7 @@ interface StatStripProps {
 export const StatStrip = ({ stats, loading, className }: StatStripProps) => (
   <dl
     className={cn(
-      "grid grid-cols-2 overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-4",
+      "grid grid-cols-2 overflow-hidden rounded-lg border border-border bg-card xl:grid-cols-4",
       className,
     )}
   >
@@ -77,14 +77,14 @@ export const StatStrip = ({ stats, loading, className }: StatStripProps) => (
           // Fios internos apenas; a borda do painel fecha as extremidades.
           index % 2 === 1 && "border-l border-border",
           index >= 2 && "border-t border-border",
-          "lg:border-t-0",
-          index > 0 && "lg:border-l",
+          "xl:border-t-0",
+          index > 0 && "xl:border-l",
         )}
       >
         {loading ? (
           <Skeleton className="h-8 w-24" />
         ) : (
-          <dd className="tnum break-words text-[22px] font-semibold leading-tight tracking-[-0.02em] text-foreground sm:text-[26px] md:text-[32px]">
+          <dd className="tnum break-words text-[1.375rem] font-semibold leading-tight tracking-[-0.02em] text-foreground sm:text-[1.625rem] md:text-[2rem]">
             {stat.value}
           </dd>
         )}

@@ -65,7 +65,7 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <SEO url="/" />
       {/* Hero Section */}
-      <section className="relative mt-[-80px] h-[calc(100svh-80px)] min-h-[640px] md:h-[900px] flex items-center overflow-hidden bg-neutral-900">
+      <section className="relative mt-[-80px] h-[calc(100svh-80px)] min-h-[640px] md:h-[calc(100svh-30px)] md:min-h-0 flex items-center overflow-hidden bg-neutral-900">
         <video
           autoPlay
           loop
@@ -83,18 +83,20 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent z-0" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent z-0" />
 
-        {/* pt-32 = os 48px originais + os 80px que o mt-[-80px] da seção come
-            por baixo da navbar. Sem isso o conteúdo centraliza acima do centro
-            visual no mobile, deixando sobra embaixo. */}
-        <div className="container mx-auto px-10 sm:px-6 md:px-4 pt-32 pb-12 md:py-0 relative z-10 text-center md:text-left animate-fade-in-up">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 md:mb-4 leading-tight">
+        {/* O mt-[-80px] desliza a seção por baixo da navbar, então o bloco
+            centralizado pelo flex nasce 80px acima do centro do que a pessoa
+            enxerga. O padding-top devolve esses 80px: no mobile junto com os
+            48px originais (pt-32), no desktop sozinho (md:pt-20). Com a altura
+            amarrada em 100svh o bloco fica no centro em qualquer resolução. */}
+        <div className="container mx-auto px-10 sm:px-6 md:px-4 pt-32 pb-12 md:pt-20 md:pb-0 relative z-10 text-center md:text-left animate-fade-in-up">
+          <h1 className="text-3xl md:text-[2rem] xl:text-4xl font-bold tracking-tight mb-4 md:mb-4 leading-tight">
             <span className="text-white">Seu próximo veículo</span>
             <br />
             <span className="text-primary drop-shadow-lg">
               com confiança e preço justo.
             </span>
           </h1>
-          <p className="text-base md:text-xl lg:text-xl text-white/80 mb-5 max-w-2xl font-light leading-relaxed">
+          <p className="text-base md:text-lg xl:text-xl text-white/80 mb-5 max-w-2xl font-light leading-relaxed">
             Encontre carros e motos com atendimento transparente e condições que
             cabem no seu bolso.
           </p>

@@ -171,6 +171,37 @@
     }
   </script>
   <style>
+    /*
+      Respiro lateral do site publico.
+
+      O container do Tailwind cresce em degraus (1024, 1280, 1536), entao entre
+      um degrau e o outro o conteudo encosta nas bordas — a 1062px ou a 1280px a
+      pagina ficava com 16px de margem. Aqui a largura e fluida: 84% da tela ate
+      bater no teto de 1536px, que e o visual das telas largas. O seletor leva
+      `html` na frente de proposito, pra vencer o `.container` do Tailwind sem
+      depender da ordem em que o CDN injeta as folhas.
+    */
+    @media (min-width: 1024px) {
+      html .container {
+        max-width: min(1536px, 84%);
+      }
+    }
+
+    /*
+      Escala de fonte das telas intermediarias.
+
+      Quase tudo no Tailwind e rem, entao mexer na raiz encolhe texto e
+      espacamento juntos, mantendo as proporcoes. Entre 1024 e 1280 a base cai
+      de 16px para 15px; de 1280 pra cima volta ao normal, que e o visual das
+      telas grandes. Abaixo de 1024 nao entra: o mobile ja foi ajustado na mao.
+    */
+    @media (min-width: 1024px) {
+      html {
+        font-size: clamp(15px, 1.25vw, 16px);
+      }
+    }
+  </style>
+  <style>
     @layer base {
       :root {
         /* Light Mode - High Contrast Revision */
