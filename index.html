@@ -4,19 +4,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ML MOTOSCAR | Concessionária de Motos e Carros em Marília - SP</title>
+  <title>ML MOTOSCAR | Carros e Motos Seminovos em Marília - SP</title>
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="canonical" href="https://www.mlmotoscar.com.br/" />
+
+  <!-- Sem <link rel="canonical"> aqui de propósito: cada página declara o seu
+       pelo componente SEO (hooks/useSEO.tsx). Com um canônico fixo neste
+       arquivo, toda página interna ficava com dois — o dela e um apontando
+       para a home — e canônico conflitante faz o Google descartar ambos.
+       As meta tags de descrição e Open Graph abaixo continuam: elas servem de
+       reserva para robôs que não executam JavaScript. -->
 
   <!-- Meta Tags -->
   <meta name="theme-color" content="#FF0000" />
   <meta name="description"
-    content="ML MOTOSCAR — concessionária de motos e carros em Marília, SP. Amplo estoque de seminovos com qualidade, segurança e preço justo. Financiamento disponível." />
-  <meta name="keywords" content="motos, carros, concessionária, Marília, SP, seminovos, financiamento, ML MOTOSCAR" />
+    content="ML MOTOSCAR — loja de motos e carros em Marília, SP. Amplo estoque de seminovos com qualidade, segurança e preço justo. Financiamento disponível." />
+  <meta name="keywords" content="motos, carros, loja, Marília, SP, seminovos, financiamento, ML MOTOSCAR" />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="ML MOTOSCAR" />
 
@@ -26,7 +32,7 @@
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.mlmotoscar.com.br/" />
-  <meta property="og:title" content="ML MOTOSCAR | Concessionária de Motos e Carros em Marília - SP" />
+  <meta property="og:title" content="ML MOTOSCAR | Carros e Motos Seminovos em Marília - SP" />
   <meta property="og:description"
     content="Amplo estoque de motos e carros seminovos em Marília, SP. Qualidade, segurança e preço justo. Financiamento disponível." />
   <meta property="og:image" content="https://www.mlmotoscar.com.br/logo.png" />
@@ -35,7 +41,7 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ML MOTOSCAR | Concessionária de Motos e Carros em Marília - SP" />
+  <meta name="twitter:title" content="ML MOTOSCAR | Carros e Motos Seminovos em Marília - SP" />
   <meta name="twitter:description" content="Amplo estoque de motos e carros seminovos em Marília, SP." />
   <meta name="twitter:image" content="https://www.mlmotoscar.com.br/logo.png" />
 
@@ -45,7 +51,7 @@
     "@context": "https://schema.org",
     "@type": "AutoDealer",
     "name": "ML MOTOSCAR",
-    "description": "Concessionária de motos e carros seminovos em Marília, SP.",
+    "description": "Loja de motos e carros seminovos em Marília, SP.",
     "url": "https://www.mlmotoscar.com.br",
     "logo": "https://www.mlmotoscar.com.br/logo.png",
     "image": "https://www.mlmotoscar.com.br/logo.png",

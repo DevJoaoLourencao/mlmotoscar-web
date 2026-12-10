@@ -35,7 +35,7 @@ export default function Footer() {
               />
             </Link>
             <p className="text-muted-foreground leading-relaxed max-w-xs">
-              Sua concessionária de confiança com foco em qualidade, segurança e
+              Sua loja de confiança com foco em qualidade, segurança e
               preço justo. Amplo estoque de veículos novos e seminovos para você
               encontrar o carro ou moto ideal.
             </p>

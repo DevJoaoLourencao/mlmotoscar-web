@@ -62,7 +62,7 @@ export default function About() {
     <div className="flex flex-col min-h-screen">
       <SEO
         title="Nossa História"
-        description="Conheça a ML MOTOSCAR, concessionária de motos e carros seminovos em Marília, SP. Anos de tradição, confiança e qualidade."
+        description="Conheça a ML MOTOSCAR, loja de motos e carros seminovos em Marília, SP. Anos de tradição, confiança e qualidade."
         url="/sobre"
         breadcrumb={[
           { name: "Início", url: "/" },

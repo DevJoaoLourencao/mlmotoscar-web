@@ -20,7 +20,7 @@ const BASE_URL = "https://www.mlmotoscar.com.br";
 const BASE_TITLE = "ML MOTOSCAR";
 const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
 const DEFAULT_DESCRIPTION =
-  "ML MOTOSCAR — concessionária de motos e carros em Marília, SP. Amplo estoque de seminovos com qualidade, segurança e preço justo. Financiamento disponível.";
+  "ML MOTOSCAR — loja de motos e carros em Marília, SP. Amplo estoque de seminovos com qualidade, segurança e preço justo. Financiamento disponível.";
 
 const escapeHtml = (value: string) =>
   value

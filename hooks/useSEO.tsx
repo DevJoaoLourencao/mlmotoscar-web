@@ -16,7 +16,7 @@ interface SEOProps {
 const BASE_TITLE = "ML MOTOSCAR";
 const BASE_URL = "https://www.mlmotoscar.com.br";
 const DEFAULT_DESCRIPTION =
-  "ML MOTOSCAR — concessionaria de motos e carros em Marilia, SP. Amplo estoque de seminovos com qualidade, seguranca e preco justo. Financiamento disponivel.";
+  "ML MOTOSCAR — loja de carros e motos seminovos em Marília, SP. Estoque revisado, financiamento facilitado e avaliação do seu usado na troca.";
 const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
 
 // O react-helmet-async injeta o conteudo de <script> via dangerouslySetInnerHTML,
@@ -58,7 +58,7 @@ export function SEO({
   jsonLd,
   breadcrumb,
 }: SEOProps) {
-  const fullTitle = title ? `${title} | ${BASE_TITLE}` : `${BASE_TITLE} | Concessionaria de Motos e Carros em Marilia - SP`;
+  const fullTitle = title ? `${title} | ${BASE_TITLE}` : `${BASE_TITLE} | Carros e Motos Seminovos em Marília - SP`;
   const canonicalUrl = url ? `${BASE_URL}${url}` : undefined;
 
   return (

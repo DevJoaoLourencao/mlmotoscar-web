@@ -1,12 +1,17 @@
 import { useEffect } from "react";
 
-const BASE_TITLE = "ML MOTOSCAR | Veículos em Marília";
+const SITE_NAME = "ML MOTOSCAR";
+
+/** Mesma montagem do <SEO> de hooks/useSEO.tsx de propósito: os dois escrevem
+ *  no mesmo document.title, e com formatos diferentes o que valia era o que
+ *  rodasse por último. */
+const DEFAULT_TITLE = `${SITE_NAME} | Carros e Motos Seminovos em Marília - SP`;
 
 export function usePageTitle(title?: string) {
   useEffect(() => {
-    document.title = title ? `${title} | ${BASE_TITLE}` : BASE_TITLE;
+    document.title = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
     return () => {
-      document.title = BASE_TITLE;
+      document.title = DEFAULT_TITLE;
     };
   }, [title]);
 }
