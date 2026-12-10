@@ -3,4 +3,4 @@ Disallow: /admin/
 
 Allow: /
 
-Sitemap: https://mlmotoscarmarilia.com.br/sitemap.xml
+Sitemap: https://www.mlmotoscar.com.br/sitemap.xml

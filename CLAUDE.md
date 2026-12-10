@@ -115,7 +115,7 @@ VITE_SUPABASE_ANON_KEY=
 - `public/robots.txt` blocks `/admin` from indexing; `public/sitemap.xml` lists public routes.
 - `vercel.json` sets security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Strict-Transport-Security`, etc.) for production.
 - `index.html` contains Open Graph tags, Twitter Card, and a JSON-LD `AutoDealer` schema for the business.
-- The production domain is `mlmotoscarmarilia.com.br` — update it in `index.html`, `robots.txt`, and `sitemap.xml` if it changes.
+- The production domain is `www.mlmotoscar.com.br` — update it in `index.html`, `robots.txt`, and `sitemap.xml` if it changes.
 
 ## Language Convention
 

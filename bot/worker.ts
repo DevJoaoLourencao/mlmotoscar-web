@@ -26,7 +26,7 @@ const WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID");
 const GRAPH_VERSION = env("WHATSAPP_API_VERSION", "v23.0");
 const OLLAMA_URL = env("OLLAMA_URL", "http://127.0.0.1:11434");
 const OLLAMA_MODEL = env("OLLAMA_MODEL", "qwen2.5:7b");
-const SITE_URL = env("SITE_URL", "https://mlmotoscarmarilia.com.br");
+const SITE_URL = env("SITE_URL", "https://www.mlmotoscar.com.br");
 
 const POLL_MS = 3_000;
 const HEARTBEAT_MS = 30_000;

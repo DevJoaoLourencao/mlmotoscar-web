@@ -60,7 +60,7 @@ Faça um novo deploy depois de salvar as variáveis.
 
 No app da Meta → WhatsApp → Configuração → Webhook:
 
-- **URL de callback:** `https://mlmotoscarmarilia.com.br/api/whatsapp-webhook`
+- **URL de callback:** `https://www.mlmotoscar.com.br/api/whatsapp-webhook`
 - **Token de verificação:** o mesmo `WHATSAPP_VERIFY_TOKEN`
 - Clique em **Verificar e salvar** e assine o campo **messages**.
 

@@ -12,7 +12,7 @@ interface SEOProps {
 }
 
 const BASE_TITLE = "ML MOTOSCAR";
-const BASE_URL = "https://mlmotoscarmarilia.com.br";
+const BASE_URL = "https://www.mlmotoscar.com.br";
 const DEFAULT_DESCRIPTION =
   "ML MOTOSCAR — concessionaria de motos e carros em Marilia, SP. Amplo estoque de seminovos com qualidade, seguranca e preco justo. Financiamento disponivel.";
 const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;

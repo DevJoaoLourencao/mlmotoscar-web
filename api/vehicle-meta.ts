@@ -16,7 +16,7 @@ interface ApiResponse {
   send: (body: string) => void;
 }
 
-const BASE_URL = "https://mlmotoscarmarilia.com.br";
+const BASE_URL = "https://www.mlmotoscar.com.br";
 const BASE_TITLE = "ML MOTOSCAR";
 const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
 const DEFAULT_DESCRIPTION =
