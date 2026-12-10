@@ -42,14 +42,26 @@ export type VehicleImageVariant =
 const VARIANT_SUFFIX = /__(thumb|card|full|social)\.jpg$/;
 
 /**
- * URL da versão pedida. O sufixo vai no fim do nome inteiro (inclusive da
- * extensão original) para que remover seja só apagar o sufixo — não importa se
- * o original era .jpeg, .png ou .webp.
+ * Só as fotos enviadas pelo painel têm versões: elas passam pelo
+ * redimensionamento no upload e moram neste bucket. A galeria também é usada
+ * com imagens soltas de `public/` (as fotos da loja na página Sobre), e para
+ * essas não existe variante nenhuma — pedir uma dá 404.
+ */
+const hasVariants = (url: string): boolean =>
+  url.includes("/storage/v1/object/public/vehicle-images/");
+
+/**
+ * URL da versão pedida, ou a própria URL quando a imagem não tem versões.
+ *
+ * O sufixo vai no fim do nome inteiro (inclusive da extensão original) para
+ * que remover seja só apagar o sufixo — não importa se o original era .jpeg,
+ * .png ou .webp.
  */
 export const vehicleImageUrl = (
   url: string,
   variant: VehicleImageVariant,
-): string => `${vehicleImageOriginal(url)}__${variant}.jpg`;
+): string =>
+  hasVariants(url) ? `${vehicleImageOriginal(url)}__${variant}.jpg` : url;
 
 /** URL do original, aceitando tanto o original quanto qualquer variante. */
 export const vehicleImageOriginal = (url: string): string =>
