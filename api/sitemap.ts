@@ -107,13 +107,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     if (supabaseUrl && supabaseAnonKey) {
       const supabase = createClient(supabaseUrl, supabaseAnonKey);
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("vehicles")
-        .select("id,brand,model,year,updated_at,created_at")
+        .select("id,brand,model,year,created_at")
         .eq("status", "available");
 
+      if (error) throw new Error(error.message);
+
       for (const vehicle of data || []) {
-        const changed = vehicle.updated_at || vehicle.created_at;
+        const changed = vehicle.created_at;
         entries.push(
           urlEntry({
             loc: `${origin}/estoque/${vehicleSlug(vehicle as any)}`,
@@ -126,8 +128,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         );
       }
     }
-  } catch {
-    // segue só com as páginas fixas
+  } catch (error) {
+    // Degradar para as páginas fixas é melhor que não ter sitemap, mas em
+    // silêncio o erro passa despercebido — foi assim que uma coluna
+    // inexistente no select derrubou os veículos sem ninguém notar.
+    console.error("Sitemap: falha ao listar veículos", error);
   }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
