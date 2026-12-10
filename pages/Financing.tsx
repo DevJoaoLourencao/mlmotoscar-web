@@ -13,6 +13,10 @@ export default function Financing() {
         title="Simule seu Financiamento"
         description="Simule o financiamento do seu veículo em segundos. Escolha o veículo, ajuste a entrada e o prazo, e envie para análise."
         url="/financiamento"
+        breadcrumb={[
+          { name: "Início", url: "/" },
+          { name: "Financiamento", url: "/financiamento" },
+        ]}
       />
 
       {/* Hero */}

@@ -239,6 +239,14 @@ export default function VehicleDetails() {
         image={images[0]}
         url={`/estoque/${getVehicleSlug(vehicle)}`}
         jsonLd={vehicleJsonLd}
+        breadcrumb={[
+          { name: "Início", url: "/" },
+          { name: "Estoque", url: "/estoque" },
+          {
+            name: `${vehicle.brand} ${vehicle.model} ${vehicle.year}`,
+            url: `/estoque/${getVehicleSlug(vehicle)}`,
+          },
+        ]}
       />
       {/* Gallery + Details Layout */}
       <div className="container mx-auto px-4 md:px-6 pt-6 pb-16">

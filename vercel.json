@@ -19,7 +19,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(?i).*(facebookexternalhit|Facebot|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|SkypeUriPreview|vkShare|redditbot|Pinterest|Applebot|W3C_Validator|BingPreview|bingbot|MicrosoftPreview|OutlookPreview|TeamsPreview|bot|crawler|spider|preview).*"
+          "value": "(?i).*(facebookexternalhit|Facebot|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|SkypeUriPreview|vkShare|redditbot|Pinterest|Applebot|BingPreview|MicrosoftPreview|OutlookPreview|TeamsPreview|W3C_Validator).*"
         }
       ],
       "destination": "/api/vehicle-meta?slug=:slug"

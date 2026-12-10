@@ -9,6 +9,8 @@ interface SEOProps {
   type?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
+  /** Caminho até a página, do início ao atual. Vira o "› Estoque" do Google. */
+  breadcrumb?: { name: string; url: string }[];
 }
 
 const BASE_TITLE = "ML MOTOSCAR";
@@ -27,6 +29,25 @@ function serializeJsonLd(data: Record<string, unknown>) {
     .replace(/&/g, "\\u0026");
 }
 
+/**
+ * Rastro de navegação em dados estruturados.
+ *
+ * É o que faz o Google trocar o caminho cru da URL por "site.com.br › Estoque"
+ * no resultado da busca. Sem isso ele mostra a URL inteira.
+ */
+function breadcrumbJsonLd(trilha: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trilha.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: `${BASE_URL}${item.url}`,
+    })),
+  };
+}
+
 export function SEO({
   title,
   description = DEFAULT_DESCRIPTION,
@@ -35,6 +56,7 @@ export function SEO({
   type = "website",
   noindex = false,
   jsonLd,
+  breadcrumb,
 }: SEOProps) {
   const fullTitle = title ? `${title} | ${BASE_TITLE}` : `${BASE_TITLE} | Concessionaria de Motos e Carros em Marilia - SP`;
   const canonicalUrl = url ? `${BASE_URL}${url}` : undefined;
@@ -61,6 +83,12 @@ export function SEO({
 
       {jsonLd && (
         <script type="application/ld+json">{serializeJsonLd(jsonLd)}</script>
+      )}
+
+      {breadcrumb && breadcrumb.length > 0 && (
+        <script type="application/ld+json">
+          {serializeJsonLd(breadcrumbJsonLd(breadcrumb))}
+        </script>
       )}
     </Helmet>
   );

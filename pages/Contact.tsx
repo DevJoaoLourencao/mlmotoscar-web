@@ -41,6 +41,10 @@ export default function Contact() {
         title="Fale Conosco"
         description="Entre em contato com a ML MOTOSCAR. Estamos em Marília, SP, prontos para ajudar você a encontrar o veículo ideal. WhatsApp, telefone e endereço."
         url="/contato"
+        breadcrumb={[
+          { name: "Início", url: "/" },
+          { name: "Contato", url: "/contato" },
+        ]}
       />
       <div className="text-center mb-10 md:mb-12">
         <h1 className={`${PAGE_TITLE} mb-3 text-foreground`}>

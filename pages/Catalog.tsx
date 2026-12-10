@@ -150,6 +150,10 @@ export default function Catalog() {
         title="Estoque de Veículos"
         description="Confira nosso estoque completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e cilindrada para encontrar o veículo ideal."
         url="/estoque"
+        breadcrumb={[
+          { name: "Início", url: "/" },
+          { name: "Estoque", url: "/estoque" },
+        ]}
       />
       <div className="mb-10">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">

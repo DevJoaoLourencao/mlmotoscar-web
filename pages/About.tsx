@@ -64,6 +64,10 @@ export default function About() {
         title="Nossa História"
         description="Conheça a ML MOTOSCAR, concessionária de motos e carros seminovos em Marília, SP. Anos de tradição, confiança e qualidade."
         url="/sobre"
+        breadcrumb={[
+          { name: "Início", url: "/" },
+          { name: "Sobre", url: "/sobre" },
+        ]}
       />
       {/* Hero */}
       <section className="relative h-[300px] md:h-[400px] flex items-center justify-center overflow-hidden">
