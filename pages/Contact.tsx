@@ -11,6 +11,7 @@ import { useSettings } from "../components/SettingsProvider";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
 import { Button, Card, CardContent, Input, Label } from "../components/ui/core";
+import { PAGE_SUBTITLE, PAGE_TITLE, SECTION_TITLE } from "../constants/typography";
 
 export default function Contact() {
   usePageTitle("Fale Conosco");
@@ -42,10 +43,10 @@ export default function Contact() {
         url="/contato"
       />
       <div className="text-center mb-10 md:mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
+        <h1 className={`${PAGE_TITLE} mb-3 text-foreground`}>
           Fale Conosco
         </h1>
-        <p className="text-sm md:text-base text-muted-foreground">
+        <p className={`${PAGE_SUBTITLE} text-muted-foreground`}>
           Estamos prontos para atender você.
         </p>
       </div>
@@ -210,7 +211,7 @@ export default function Contact() {
         {/* Right: Form */}
         <Card className="bg-card border-border h-full">
           <CardContent className="p-5 md:p-8">
-            <h2 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
+            <h2 className={`${SECTION_TITLE} mb-2 text-foreground`}>
               Envie uma mensagem
             </h2>
             <p className="text-muted-foreground mb-5 md:mb-6 text-xs md:text-sm">

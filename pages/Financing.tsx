@@ -2,6 +2,7 @@ import { Calculator, Landmark, MessageCircle } from "lucide-react";
 import { FinancingSimulator } from "../components/FinancingSimulator";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
+import { CARD_TITLE, PAGE_SUBTITLE, PAGE_TITLE, SECTION_PADDING } from "../constants/typography";
 
 export default function Financing() {
   usePageTitle("Simule seu Financiamento");
@@ -15,18 +16,18 @@ export default function Financing() {
       />
 
       {/* Hero */}
-      <section className="py-16 border-b border-border bg-muted/20">
+      <section className={`${SECTION_PADDING} border-b border-border bg-muted/20`}>
         <div className="container mx-auto px-10 sm:px-6 md:px-4 text-center">
-          <h1 className="text-3xl md:text-4xl font-bold mb-3 text-foreground">
+          <h1 className={`${PAGE_TITLE} mb-3 text-foreground`}>
             Simule a parcela em segundos
           </h1>
-          <p className="text-muted-foreground text-sm md:text-lg max-w-xl mx-auto">
+          <p className={`${PAGE_SUBTITLE} text-muted-foreground max-w-xl mx-auto`}>
             Escolha o veículo, ajuste a entrada e o prazo.
           </p>
         </div>
       </section>
 
-      <div className="container mx-auto px-10 sm:px-6 md:px-4 py-16 max-w-5xl">
+      <div className={`container mx-auto px-10 sm:px-6 md:px-4 ${SECTION_PADDING} max-w-5xl`}>
         <FinancingSimulator layout="split" />
 
         {/* Process Steps */}
@@ -35,7 +36,7 @@ export default function Financing() {
             <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Calculator className="h-6 w-6 text-primary" />
             </div>
-            <h3 className="font-bold mb-2 text-foreground">1. Simule</h3>
+            <h3 className={`${CARD_TITLE} mb-2 text-foreground`}>1. Simule</h3>
             <p className="text-sm text-muted-foreground">
               Monte sua simulação e envie seus dados para análise.
             </p>
@@ -44,7 +45,7 @@ export default function Financing() {
             <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Landmark className="h-6 w-6 text-primary" />
             </div>
-            <h3 className="font-bold mb-2 text-foreground">
+            <h3 className={`${CARD_TITLE} mb-2 text-foreground`}>
               2. Consulta ao banco
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -55,7 +56,7 @@ export default function Financing() {
             <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MessageCircle className="h-6 w-6 text-primary" />
             </div>
-            <h3 className="font-bold mb-2 text-foreground">3. Finalização</h3>
+            <h3 className={`${CARD_TITLE} mb-2 text-foreground`}>3. Finalização</h3>
             <p className="text-sm text-muted-foreground">
               Fechamos tudo com você diretamente pelo WhatsApp.
             </p>

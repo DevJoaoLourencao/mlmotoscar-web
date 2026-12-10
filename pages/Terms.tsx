@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { useSettings } from "../components/SettingsProvider";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
+import { CARD_TITLE, PAGE_SUBTITLE, PAGE_TITLE, SECTION_PADDING, SUBSECTION_TITLE } from "../constants/typography";
 
 // Data da última revisão do texto dos termos (atualizar ao alterar o conteúdo)
 const LAST_UPDATE = "07 de dezembro de 2026";
@@ -185,15 +186,15 @@ export default function Terms() {
       />
 
       {/* Hero */}
-      <section className="py-16 border-b border-border bg-muted/20">
+      <section className={`${SECTION_PADDING} border-b border-border bg-muted/20`}>
         <div className="container mx-auto px-4 text-center">
           <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
             <FileText className="h-6 w-6 text-primary" aria-hidden="true" />
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-3 text-foreground">
+          <h1 className={`${PAGE_TITLE} mb-3 text-foreground`}>
             Termos de Uso
           </h1>
-          <p className="text-muted-foreground text-sm md:text-lg max-w-xl mx-auto">
+          <p className={`${PAGE_SUBTITLE} text-muted-foreground max-w-xl mx-auto`}>
             As regras de uso do nosso site, dos anúncios e das simulações.
           </p>
           <p className="text-xs text-muted-foreground mt-4">
@@ -202,7 +203,7 @@ export default function Terms() {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-16 max-w-3xl">
+      <div className={`container mx-auto px-4 ${SECTION_PADDING} max-w-3xl`}>
         <div className="space-y-10">
           {sections.map((section, index) => {
             const Icon = section.icon;
@@ -211,7 +212,7 @@ export default function Terms() {
                 key={section.title}
                 className="border-b border-border pb-8 last:border-0 last:pb-0"
               >
-                <h2 className="flex items-start gap-3 text-lg md:text-xl font-bold text-foreground mb-3">
+                <h2 className={`flex items-start gap-3 ${SUBSECTION_TITLE} text-foreground mb-3`}>
                   <span className="h-9 w-9 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
                     <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
                   </span>
@@ -229,7 +230,7 @@ export default function Terms() {
 
         {/* CTA */}
         <div className="mt-16 rounded-xl border border-border bg-card p-6 text-center">
-          <h2 className="font-bold text-foreground mb-2">
+          <h2 className={`${CARD_TITLE} text-foreground mb-2`}>
             Ficou com alguma dúvida?
           </h2>
           <p className="text-sm text-muted-foreground mb-5">

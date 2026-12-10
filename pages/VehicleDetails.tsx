@@ -24,6 +24,7 @@ import { SEO } from "../hooks/useSEO";
 import { getVehicleByParam } from "../services/vehicleService";
 import { Vehicle } from "../types";
 import { getVehicleSlug } from "../utils/vehicleSlug";
+import { CARD_TITLE, PAGE_TITLE } from "../constants/typography";
 
 type ContactTab = "whatsapp" | "proposta" | "financiamento";
 
@@ -250,7 +251,7 @@ export default function VehicleDetails() {
               {/* Procedência e Garantia */}
               <Card className="bg-card border-border !shadow-sm hover:!shadow-sm hover:!translate-y-0 !transition-none">
                 <CardContent className="p-5 md:p-6">
-                  <h3 className="text-base md:text-lg font-bold mb-3 md:mb-4 text-foreground">
+                  <h3 className={`${CARD_TITLE} mb-3 md:mb-4 text-foreground`}>
                     Procedência e garantia
                   </h3>
                   <ul className="space-y-2 md:space-y-3">
@@ -281,7 +282,7 @@ export default function VehicleDetails() {
             <Card className="bg-card border-border !shadow-sm hover:!shadow-sm hover:!translate-y-0 !transition-none">
               <CardContent className="p-5 md:p-6">
                 <div className="mb-5 md:mb-6 border-b border-border pb-4">
-                  <h1 className="text-3xl md:text-4xl font-bold mb-2 text-primary">
+                  <h1 className={`${PAGE_TITLE} mb-2 text-primary`}>
                     {vehicle.title}
                   </h1>
                   <p className="text-2xl md:text-3xl font-bold text-foreground">
@@ -428,7 +429,7 @@ export default function VehicleDetails() {
                 {activeTab === "whatsapp" && (
                   <div className="space-y-4">
                     <div>
-                      <h3 className="text-base md:text-lg font-bold text-foreground">
+                      <h3 className={`${CARD_TITLE} text-foreground`}>
                         Fale com a gente agora
                       </h3>
                       <p className="text-xs md:text-sm text-muted-foreground">
@@ -492,7 +493,7 @@ export default function VehicleDetails() {
                 {/* Proposta (Formulário de contato) */}
                 {activeTab === "proposta" && (
                   <div>
-                    <h3 className="text-base md:text-lg font-bold mb-3 md:mb-4 text-foreground">
+                    <h3 className={`${CARD_TITLE} mb-3 md:mb-4 text-foreground`}>
                       Envie uma mensagem ao vendedor
                     </h3>
                     <form

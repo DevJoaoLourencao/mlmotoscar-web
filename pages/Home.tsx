@@ -20,6 +20,12 @@ import { SEO } from "../hooks/useSEO";
 import { getReviews } from "../services/reviewsService";
 import { getVehicles } from "../services/vehicleService";
 import { Review, Vehicle } from "../types";
+import {
+  CARD_TITLE,
+  SECTION_SUBTITLE,
+  SECTION_TITLE,
+  SUBSECTION_TITLE,
+} from "../constants/typography";
 
 const HERO_SERVICES = ["Compra", "Venda", "Troca", "Financiamento"];
 
@@ -89,7 +95,10 @@ export default function Home() {
             48px originais (pt-32), no desktop sozinho (md:pt-20). Com a altura
             amarrada em 100svh o bloco fica no centro em qualquer resolução. */}
         <div className="container mx-auto px-10 sm:px-6 md:px-4 pt-32 pb-12 md:pt-20 md:pb-0 relative z-10 text-center md:text-left animate-fade-in-up">
-          <h1 className="text-3xl md:text-[2rem] xl:text-4xl font-bold tracking-tight mb-4 md:mb-4 leading-tight">
+          {/* Única exceção ao PAGE_TITLE de constants/typography.ts: o título
+              fica sobre o vídeo, ocupando a largura toda, e no intervalo de
+              1024-1279px o tamanho cheio engolia a tela. Daí o degrau extra. */}
+          <h1 className="text-3xl md:text-[2rem] xl:text-4xl font-bold tracking-tight leading-tight mb-4">
             <span className="text-white">Seu próximo veículo</span>
             <br />
             <span className="text-primary drop-shadow-lg">
@@ -135,10 +144,10 @@ export default function Home() {
         <section className="pt-16 md:pt-24 container mx-auto px-10 sm:px-6 md:px-4 border-b border-border">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-16 gap-4">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
+              <h2 className={`${SECTION_TITLE} mb-2 text-foreground`}>
                 Recém Chegados
               </h2>
-              <p className="text-muted-foreground text-base md:text-lg">
+              <p className={`${SECTION_SUBTITLE} text-muted-foreground`}>
                 As novidades mais quentes do nosso estoque.
               </p>
             </div>
@@ -176,10 +185,10 @@ export default function Home() {
             <div className="h-12 w-12 md:h-16 md:w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 md:mb-6">
               <ShieldCheck className="h-6 w-6 md:h-8 md:w-8 text-primary" />
             </div>
-            <h2 className="text-xl md:text-2xl font-bold mb-2 md:mb-3 text-foreground">
+            <h2 className={`${SUBSECTION_TITLE} mb-2 md:mb-3 text-foreground`}>
               Transparência Total
             </h2>
-            <p className="text-muted-foreground text-sm md:text-lg font-light leading-relaxed">
+            <p className={`${SECTION_SUBTITLE} text-muted-foreground font-light leading-relaxed`}>
               Transparência total em todos os processos, desde a compra até a
               venda.
             </p>
@@ -188,10 +197,10 @@ export default function Home() {
             <div className="h-12 w-12 md:h-16 md:w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 md:mb-6">
               <CheckCircle className="h-6 w-6 md:h-8 md:w-8 text-primary" />
             </div>
-            <h2 className="text-xl md:text-2xl font-bold mb-2 md:mb-3 text-foreground">
+            <h2 className={`${SUBSECTION_TITLE} mb-2 md:mb-3 text-foreground`}>
               Garantia de Qualidade
             </h2>
-            <p className="text-muted-foreground text-sm md:text-lg font-light leading-relaxed">
+            <p className={`${SECTION_SUBTITLE} text-muted-foreground font-light leading-relaxed`}>
               Veículos revisados e com histórico verificado para sua segurança.
             </p>
           </div>
@@ -199,10 +208,10 @@ export default function Home() {
             <div className="h-12 w-12 md:h-16 md:w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 md:mb-6">
               <DollarSign className="h-6 w-6 md:h-8 md:w-8 text-primary" />
             </div>
-            <h2 className="text-xl md:text-2xl font-bold mb-2 md:mb-3 text-foreground">
+            <h2 className={`${SUBSECTION_TITLE} mb-2 md:mb-3 text-foreground`}>
               Preço Justo
             </h2>
-            <p className="text-muted-foreground text-sm md:text-lg font-light leading-relaxed">
+            <p className={`${SECTION_SUBTITLE} text-muted-foreground font-light leading-relaxed`}>
               Valores que cabem no bolso, sem surpresas.
             </p>
           </div>
@@ -221,10 +230,10 @@ export default function Home() {
                 />
               ))}
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+            <h2 className={`${SECTION_TITLE} mb-2 text-foreground`}>
               O que nossos clientes dizem
             </h2>
-            <p className="text-muted-foreground text-sm md:text-base">
+            <p className={`${SECTION_SUBTITLE} text-muted-foreground`}>
               Experiências reais de quem já comprou conosco.
             </p>
           </div>
@@ -295,10 +304,10 @@ export default function Home() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
 
           <div className="relative z-10 max-w-4xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6 text-foreground">
+            <h2 className={`${SECTION_TITLE} mb-4 md:mb-6 text-foreground`}>
               Estamos esperando por você
             </h2>
-            <p className="text-muted-foreground text-sm md:text-lg mb-8 md:mb-12 max-w-2xl mx-auto">
+            <p className={`${SECTION_SUBTITLE} text-muted-foreground mb-8 md:mb-12 max-w-2xl mx-auto`}>
               Venha nos visitar ou entre em contato. Nossa equipe está pronta
               para ajudar a encontrar o veículo ideal para você.
             </p>
@@ -316,7 +325,7 @@ export default function Home() {
                     alt="WhatsApp"
                     className="h-8 w-8 md:h-10 md:w-10 mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform object-contain"
                   />
-                  <h3 className="font-bold text-base md:text-lg mb-1 text-foreground">
+                  <h3 className={`${CARD_TITLE} mb-1 text-foreground`}>
                     WhatsApp
                   </h3>
                   <p className="text-xs md:text-sm text-muted-foreground">
@@ -333,7 +342,7 @@ export default function Home() {
               >
                 <div className="h-full p-5 md:p-6 rounded-xl md:rounded-2xl bg-muted/50 border border-border hover:border-primary/50 transition-all hover:bg-muted flex flex-col items-center justify-center text-center">
                   <MapPin className="h-8 w-8 md:h-10 md:w-10 text-primary mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform" />
-                  <h3 className="font-bold text-base md:text-lg mb-1 text-foreground">
+                  <h3 className={`${CARD_TITLE} mb-1 text-foreground`}>
                     Visite a Loja
                   </h3>
                   <p className="text-xs md:text-sm text-muted-foreground">
@@ -345,7 +354,7 @@ export default function Home() {
               <div className="block group h-full">
                 <div className="h-full p-5 md:p-6 rounded-xl md:rounded-2xl bg-muted/50 border border-border transition-all flex flex-col items-center justify-center text-center">
                   <Clock className="h-8 w-8 md:h-10 md:w-10 text-blue-500 mx-auto mb-3 md:mb-4 transition-transform" />
-                  <h3 className="font-bold text-base md:text-lg mb-1 text-foreground">
+                  <h3 className={`${CARD_TITLE} mb-1 text-foreground`}>
                     Horários
                   </h3>
                   <p className="text-xs md:text-sm text-muted-foreground">

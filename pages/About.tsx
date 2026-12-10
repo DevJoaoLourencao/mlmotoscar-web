@@ -3,6 +3,13 @@ import { VehicleGallery } from "../components/VehicleGallery";
 import { Card, CardContent } from "../components/ui/core";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
+import {
+  CARD_TITLE,
+  PAGE_SUBTITLE,
+  PAGE_TITLE,
+  SECTION_SUBTITLE,
+  SECTION_TITLE,
+} from "../constants/typography";
 
 // Imagens da loja - imagens reais da ML MOTOSCAR
 const STORE_IMAGES = [
@@ -46,10 +53,10 @@ export default function About() {
           }}
         />
         <div className="relative z-10 text-center px-16 sm:px-4">
-          <h1 className="text-3xl md:text-4xl font-bold mb-3 md:mb-4 text-white">
+          <h1 className={`${PAGE_TITLE} mb-3 text-white`}>
             Nossa História
           </h1>
-          <p className="text-base md:text-xl text-gray-300 max-w-2xl mx-auto">
+          <p className={`${PAGE_SUBTITLE} text-gray-300 max-w-2xl mx-auto`}>
             Mais que uma loja de veículos, realizamos sonhos sobre rodas.
           </p>
         </div>
@@ -59,10 +66,10 @@ export default function About() {
       <section className="py-16 md:py-24 mt-0 md:mt-24 container mx-auto px-10 sm:px-6 md:px-4 mb-16 md:mb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-20 items-center mb-16 md:mb-32">
           <div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6 text-foreground">
+            <h2 className={`${SECTION_TITLE} mb-4 md:mb-6 text-foreground`}>
               Paixão por Motores
             </h2>
-            <p className="text-sm md:text-lg text-muted-foreground leading-relaxed mb-3 md:mb-4">
+            <p className={`${SECTION_SUBTITLE} text-muted-foreground leading-relaxed mb-3 md:mb-4`}>
               Com mais de{" "}
               <span className="text-primary font-semibold">
                 25 anos de experiência
@@ -113,7 +120,7 @@ export default function About() {
         </div>
 
         {/* Values */}
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-10 text-foreground">
+        <h2 className={`${SECTION_TITLE} text-center mb-10 text-foreground`}>
           Nossos Pilares
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6">
@@ -122,7 +129,7 @@ export default function About() {
               <div className="h-10 w-10 md:h-12 md:w-12 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-3 md:mb-4">
                 <Shield className="h-5 w-5 md:h-6 md:w-6 text-primary" />
               </div>
-              <h3 className="font-bold mb-2 text-foreground text-base md:text-lg">
+              <h3 className={`${CARD_TITLE} mb-2 text-foreground`}>
                 Confiança
               </h3>
               <p className="text-xs md:text-sm text-muted-foreground">
@@ -135,7 +142,7 @@ export default function About() {
               <div className="h-10 w-10 md:h-12 md:w-12 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-3 md:mb-4">
                 <Award className="h-5 w-5 md:h-6 md:w-6 text-primary" />
               </div>
-              <h3 className="font-bold mb-2 text-foreground text-base md:text-lg">
+              <h3 className={`${CARD_TITLE} mb-2 text-foreground`}>
                 Qualidade
               </h3>
               <p className="text-xs md:text-sm text-muted-foreground">
@@ -148,7 +155,7 @@ export default function About() {
               <div className="h-10 w-10 md:h-12 md:w-12 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-3 md:mb-4">
                 <Target className="h-5 w-5 md:h-6 md:w-6 text-primary" />
               </div>
-              <h3 className="font-bold mb-2 text-foreground text-base md:text-lg">
+              <h3 className={`${CARD_TITLE} mb-2 text-foreground`}>
                 Foco
               </h3>
               <p className="text-xs md:text-sm text-muted-foreground">
@@ -161,7 +168,7 @@ export default function About() {
               <div className="h-10 w-10 md:h-12 md:w-12 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-3 md:mb-4">
                 <Users className="h-5 w-5 md:h-6 md:w-6 text-primary" />
               </div>
-              <h3 className="font-bold mb-2 text-foreground text-base md:text-lg">
+              <h3 className={`${CARD_TITLE} mb-2 text-foreground`}>
                 Comunidade
               </h3>
               <p className="text-xs md:text-sm text-muted-foreground">

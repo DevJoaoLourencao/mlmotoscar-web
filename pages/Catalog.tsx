@@ -13,6 +13,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
 import { getVehiclesPaginated } from "../services/vehicleService";
 import { Vehicle } from "../types";
+import { PAGE_SUBTITLE, PAGE_TITLE, SECTION_PADDING } from "../constants/typography";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -144,7 +145,7 @@ export default function Catalog() {
     }`;
 
   return (
-    <div className="container mx-auto px-4 py-16 animate-fade-in-up">
+    <div className={`container mx-auto px-4 ${SECTION_PADDING} animate-fade-in-up`}>
       <SEO
         title="Estoque de Veículos"
         description="Confira nosso estoque completo de motos e carros seminovos em Marília, SP. Filtre por tipo, preço e cilindrada para encontrar o veículo ideal."
@@ -153,10 +154,10 @@ export default function Catalog() {
       <div className="mb-10">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">
+            <h1 className={`${PAGE_TITLE} mb-3 text-foreground`}>
               Nosso Estoque
             </h1>
-            <p className="text-muted-foreground text-sm md:text-base lg:text-lg">
+            <p className={`${PAGE_SUBTITLE} text-muted-foreground`}>
               Encontre o veículo dos seus sonhos.
             </p>
           </div>

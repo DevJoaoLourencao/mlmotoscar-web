@@ -8,6 +8,7 @@ import {
 import { Link } from "react-router-dom";
 import { useSettings } from "./SettingsProvider";
 import { useTheme } from "./ThemeProvider";
+import { CARD_TITLE } from "../constants/typography";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -68,7 +69,7 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-foreground font-bold text-lg mb-6">
+            <h3 className={`${CARD_TITLE} text-foreground mb-6`}>
               Acesso Rápido
             </h3>
             <ul className="space-y-1">
@@ -125,7 +126,7 @@ export default function Footer() {
 
           {/* Contact Info */}
           <div>
-            <h3 className="text-foreground font-bold text-lg mb-6">Contato</h3>
+            <h3 className={`${CARD_TITLE} text-foreground mb-6`}>Contato</h3>
             <ul className="space-y-4">
               <li className="flex items-start space-x-3">
                 <Phone className="h-5 w-5 text-primary shrink-0 mt-0.5" />
@@ -177,7 +178,7 @@ export default function Footer() {
 
           {/* Location */}
           <div>
-            <h3 className="text-foreground font-bold text-lg mb-6">
+            <h3 className={`${CARD_TITLE} text-foreground mb-6`}>
               Localização
             </h3>
             <div className="flex items-start space-x-3 text-muted-foreground mb-4">

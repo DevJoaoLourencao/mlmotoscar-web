@@ -1,6 +1,7 @@
 import { ArrowLeft, Motorbike } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "../components/ui/core";
+import { PAGE_SUBTITLE, PAGE_TITLE } from "../constants/typography";
 
 export default function NotFound() {
   const location = useLocation();
@@ -18,10 +19,10 @@ export default function NotFound() {
       </div>
 
       {/* Mensagem */}
-      <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+      <h1 className={`${PAGE_TITLE} mb-3 text-foreground`}>
         Página não encontrada
       </h1>
-      <p className="text-muted-foreground mb-1">
+      <p className={`${PAGE_SUBTITLE} text-muted-foreground mb-1`}>
         A rota{" "}
         <code className="text-sm bg-muted px-1.5 py-0.5 rounded font-mono text-primary">
           {location.pathname}
