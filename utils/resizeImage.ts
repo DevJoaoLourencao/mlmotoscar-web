@@ -80,3 +80,50 @@ export async function resizeImage(
 
   return { blob, width, height };
 }
+
+/**
+ * Recorta pelo centro até preencher exatamente `width` x `height`.
+ *
+ * É o que a prévia de link precisa: medida fixa e deitada. Foto de veículo
+ * costuma ser em pé, então sobra em cima e embaixo — o centro é onde o carro
+ * está na prática.
+ */
+export async function cropImage(
+  file: Blob,
+  width: number,
+  height: number,
+  quality: number,
+): Promise<ResizedImage> {
+  const source = await decode(file);
+
+  // Escala pelo lado que "falta" para cobrir o quadro inteiro.
+  const scale = Math.max(width / source.width, height / source.height);
+  const drawWidth = source.width * scale;
+  const drawHeight = source.height * scale;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas indisponível neste navegador");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(
+    source.draw,
+    (width - drawWidth) / 2,
+    (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight,
+  );
+
+  if ("close" in source.draw && typeof source.draw.close === "function") {
+    source.draw.close();
+  }
+
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg", quality),
+  );
+  if (!blob) throw new Error("Falha ao gerar a imagem de compartilhamento");
+
+  return { blob, width, height };
+}

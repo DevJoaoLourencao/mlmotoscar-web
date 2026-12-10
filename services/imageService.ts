@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
-import { resizeImage } from "../utils/resizeImage";
+import { cropImage, resizeImage } from "../utils/resizeImage";
 import {
+  SOCIAL_IMAGE,
   VEHICLE_IMAGE_VARIANTS,
   VehicleImageVariant,
   vehicleImageVariantPath,
@@ -75,22 +76,41 @@ export async function uploadImageVariants(
   file: Blob,
   originalPath: string,
 ): Promise<void> {
-  const variants = Object.keys(VEHICLE_IMAGE_VARIANTS) as VehicleImageVariant[];
+  const send = async (variant: VehicleImageVariant, blob: Blob) => {
+    await supabase.storage
+      .from(BUCKET_NAME)
+      .upload(vehicleImageVariantPath(originalPath, variant), blob, {
+        cacheControl: "31536000",
+        contentType: "image/jpeg",
+        upsert: true,
+      });
+  };
+
+  const variants = Object.keys(
+    VEHICLE_IMAGE_VARIANTS,
+  ) as (keyof typeof VEHICLE_IMAGE_VARIANTS)[];
 
   for (const variant of variants) {
     const { longEdge, quality } = VEHICLE_IMAGE_VARIANTS[variant];
     try {
       const { blob } = await resizeImage(file, longEdge, quality);
-      await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(vehicleImageVariantPath(originalPath, variant), blob, {
-          cacheControl: "31536000",
-          contentType: "image/jpeg",
-          upsert: true,
-        });
+      await send(variant, blob);
     } catch (error) {
       console.error(`Falha ao gerar a versão "${variant}":`, error);
     }
+  }
+
+  // A da prévia de link é recortada, não só reduzida: medida fixa e deitada.
+  try {
+    const { blob } = await cropImage(
+      file,
+      SOCIAL_IMAGE.width,
+      SOCIAL_IMAGE.height,
+      SOCIAL_IMAGE.quality,
+    );
+    await send(SOCIAL_IMAGE.suffix, blob);
+  } catch (error) {
+    console.error("Falha ao gerar a versão de compartilhamento:", error);
   }
 }
 
@@ -153,7 +173,10 @@ export async function deleteImage(imageUrl: string): Promise<void> {
 
     // As versões reduzidas moram ao lado do original e saem junto, senão
     // viram lixo permanente no bucket.
-    const variants = Object.keys(VEHICLE_IMAGE_VARIANTS) as VehicleImageVariant[];
+    const variants = [
+      ...(Object.keys(VEHICLE_IMAGE_VARIANTS) as VehicleImageVariant[]),
+      SOCIAL_IMAGE.suffix,
+    ];
     const paths = [
       filePath,
       ...variants.map((variant) => vehicleImageVariantPath(filePath, variant)),

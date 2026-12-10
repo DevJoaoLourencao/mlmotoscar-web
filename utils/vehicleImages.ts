@@ -14,15 +14,32 @@
 export const VEHICLE_IMAGE_VARIANTS = {
   /** Miniaturas do carrossel e pré-visualizações do painel. */
   thumb: { longEdge: 480, quality: 0.8 },
-  /** Card do estoque, da home e imagem de compartilhamento. */
+  /** Card do estoque e da home. */
   card: { longEdge: 1200, quality: 0.82 },
   /** Carrossel principal e lightbox ajustado à tela. */
   full: { longEdge: 2000, quality: 0.82 },
 } as const;
 
-export type VehicleImageVariant = keyof typeof VEHICLE_IMAGE_VARIANTS;
+/**
+ * Imagem da prévia de link (WhatsApp, Facebook, Telegram).
+ *
+ * Tamanho fixo e deitado de propósito: é o formato que esses aplicativos
+ * esperam, e com medida constante o servidor declara `og:image:width` e
+ * `og:image:height` sem precisar abrir o arquivo. As fotos de veículo são
+ * quase sempre em pé, então a imagem é recortada pelo centro.
+ */
+export const SOCIAL_IMAGE = {
+  suffix: "social",
+  width: 1200,
+  height: 630,
+  quality: 0.82,
+} as const;
 
-const VARIANT_SUFFIX = /__(thumb|card|full)\.jpg$/;
+export type VehicleImageVariant =
+  | keyof typeof VEHICLE_IMAGE_VARIANTS
+  | typeof SOCIAL_IMAGE.suffix;
+
+const VARIANT_SUFFIX = /__(thumb|card|full|social)\.jpg$/;
 
 /**
  * URL da versão pedida. O sufixo vai no fim do nome inteiro (inclusive da

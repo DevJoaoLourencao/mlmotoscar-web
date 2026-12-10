@@ -7,6 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 
 interface ApiRequest {
   query: Record<string, string | string[] | undefined>;
+  headers: Record<string, string | string[] | undefined>;
 }
 
 interface ApiResponse {
@@ -28,6 +29,17 @@ const escapeHtml = (value: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+/**
+ * Medidas da imagem de compartilhamento.
+ *
+ * A versão `__social` é sempre recortada nesse tamanho no upload, então dá
+ * para declarar as medidas sem baixar o arquivo. Sem `og:image:width` e
+ * `og:image:height` o WhatsApp costuma montar o card sem a foto — ele usa as
+ * medidas para reservar o espaço antes de buscar a imagem.
+ */
+const SOCIAL_IMAGE_WIDTH = 1200;
+const SOCIAL_IMAGE_HEIGHT = 630;
+
 const renderHtml = (params: {
   title: string;
   description: string;
@@ -47,6 +59,11 @@ const renderHtml = (params: {
 <meta property="og:title" content="${escapeHtml(title)}" />
 <meta property="og:description" content="${escapeHtml(description)}" />
 <meta property="og:image" content="${escapeHtml(image)}" />
+<meta property="og:image:secure_url" content="${escapeHtml(image)}" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="${SOCIAL_IMAGE_WIDTH}" />
+<meta property="og:image:height" content="${SOCIAL_IMAGE_HEIGHT}" />
+<meta property="og:image:alt" content="${escapeHtml(title)}" />
 <meta property="og:url" content="${escapeHtml(url)}" />
 <meta property="og:locale" content="pt_BR" />
 <meta property="og:site_name" content="${BASE_TITLE}" />
@@ -68,28 +85,57 @@ const renderHtml = (params: {
  * Imagem da prévia de compartilhamento.
  *
  * O original tem 30+ megapixels e vários MB — o WhatsApp desiste de baixar e o
- * link sai sem foto. Usamos a versão reduzida gerada no upload (o sufixo é o
- * mesmo de utils/vehicleImages.ts; este arquivo é autossuficiente de
- * propósito, sem imports relativos). Foto antiga que ainda não passou pela
- * otimização não tem essa versão, então conferimos antes de apontar pra ela.
+ * link sai sem foto. A versão `__social` é recortada em 1200x630 no upload,
+ * que é a medida declarada nas meta tags acima (os sufixos são os mesmos de
+ * utils/vehicleImages.ts; este arquivo é autossuficiente de propósito, sem
+ * imports relativos).
  */
 async function previewImage(original?: string): Promise<string> {
   if (!original) return DEFAULT_IMAGE;
 
-  const card = `${original}__card.jpg`;
-  try {
-    const response = await fetch(card, { method: "HEAD" });
-    return response.ok ? card : original;
-  } catch {
-    return original;
+  // Ordem de preferencia: a recortada pra prévia, depois a do card, e por
+  // último o original. Foto antiga que ainda não passou pela otimização não
+  // tem as reduzidas, então conferimos antes de apontar pra elas.
+  const candidates = [`${original}__social.jpg`, `${original}__card.jpg`];
+
+  for (const candidate of candidates) {
+    try {
+      const response = await fetch(candidate, { method: "HEAD" });
+      if (response.ok) return candidate;
+    } catch {
+      // tenta a proxima
+    }
   }
+
+  return original;
+}
+
+/**
+ * Endereço real desta requisição.
+ *
+ * Usar o domínio fixo aqui quebrava a prévia: o `og:url` e o redirecionamento
+ * apontavam para um endereço que nem existe, então o robô do WhatsApp seguia
+ * o canônico, não resolvia o DNS e desistia da imagem — e quem clicava no
+ * link caía numa página morta. Pegando o host da própria requisição, a prévia
+ * funciona em qualquer domínio que o site atenda, inclusive quando o
+ * definitivo entrar no ar.
+ */
+function requestOrigin(req: ApiRequest): string {
+  const pick = (value: string | string[] | undefined) =>
+    (Array.isArray(value) ? value[0] : value)?.split(",")[0]?.trim();
+
+  const host = pick(req.headers["x-forwarded-host"]) ?? pick(req.headers.host);
+  if (!host) return BASE_URL;
+
+  const proto = pick(req.headers["x-forwarded-proto"]) ?? "https";
+  return `${proto}://${host}`;
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   const slugParam = req.query.slug;
   const slug = Array.isArray(slugParam) ? slugParam[0] : slugParam || "";
   const idPrefix = slug.split("-")[0]?.toLowerCase() || "";
-  const url = `${BASE_URL}/estoque/${slug}`;
+  const url = `${requestOrigin(req)}/estoque/${slug}`;
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");

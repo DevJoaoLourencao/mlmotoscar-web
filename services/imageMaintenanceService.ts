@@ -6,7 +6,11 @@ import {
 } from "./imageService";
 import { getSettings } from "./settingsService";
 import { getVehicles } from "./vehicleService";
-import { vehicleImageOriginal, vehicleImageUrl } from "../utils/vehicleImages";
+import {
+  VehicleImageVariant,
+  vehicleImageOriginal,
+  vehicleImageUrl,
+} from "../utils/vehicleImages";
 
 /**
  * Mutirão de otimização do acervo.
@@ -26,16 +30,27 @@ export type OptimizeProgress = {
   failed: number;
 };
 
-/** Testa se a versão `full` existe; é o indicador de que a foto já passou. */
+/**
+ * Testa se a foto já tem todas as versões.
+ *
+ * Confere a `full` e a `social`: quem passou pelo mutirão antes da versão de
+ * compartilhamento existir tem a primeira mas não a segunda, e precisa entrar
+ * na fila de novo.
+ */
 async function hasVariants(imageUrl: string): Promise<boolean> {
-  try {
-    const response = await fetch(vehicleImageUrl(imageUrl, "full"), {
-      method: "HEAD",
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
+  const exists = async (variant: VehicleImageVariant) => {
+    try {
+      const response = await fetch(vehicleImageUrl(imageUrl, variant), {
+        method: "HEAD",
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const checks = await Promise.all([exists("full"), exists("social")]);
+  return checks.every(Boolean);
 }
 
 /** URLs de original (sem repetir) de todos os veículos cadastrados. */
@@ -198,9 +213,11 @@ export async function findOrphanImages(): Promise<OrphanSummary> {
 
   const cutoff = Date.now() - ORPHAN_GRACE_HOURS * 60 * 60 * 1000;
 
+  // `vehicleImageOriginal` conhece todos os sufixos — repetir a expressão aqui
+  // já fez a `social` passar por órfã na primeira versão.
   const orphans = objects.filter(
     (object) =>
-      !used.has(object.path.replace(/__(thumb|card|full)\.jpg$/, "")) &&
+      !used.has(vehicleImageOriginal(object.path)) &&
       object.createdAt < cutoff,
   );
 
