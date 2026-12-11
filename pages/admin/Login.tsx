@@ -13,16 +13,30 @@ export default function Login() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
+
     setLoading(true);
     setError("");
 
-    const { user, error } = await authService.login(email, password);
+    try {
+      const { user, error } = await authService.login(email, password);
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+      } else if (user) {
+        navigate("/admin");
+      } else {
+        setError("Não foi possível iniciar a sessão. Tente novamente.");
+      }
+    } catch (error) {
+      console.error("Erro ao entrar no painel:", error);
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Erro ao entrar no painel. Tente novamente.",
+      );
+    } finally {
       setLoading(false);
-    } else if (user) {
-      navigate("/admin");
     }
   };
 
@@ -48,7 +62,11 @@ export default function Login() {
             vendas.
           </p>
 
-          <form onSubmit={handleLogin} className="mt-8 space-y-5">
+          <form onSubmit={handleLogin} aria-busy={loading} className="mt-8">
+            <fieldset
+              disabled={loading}
+              className="min-w-0 space-y-5 border-0 p-0"
+            >
             {error && (
               <div
                 role="alert"
@@ -95,6 +113,7 @@ export default function Login() {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Entrando..." : "Entrar"}
             </Button>
+            </fieldset>
           </form>
         </div>
       </main>

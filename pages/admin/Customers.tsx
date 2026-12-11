@@ -51,6 +51,8 @@ export default function Customers() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [search, setSearch] = useState("");
 
   // Delete Modal State
@@ -70,12 +72,17 @@ export default function Customers() {
     Record<string, string>
   >({});
 
-  const loadData = () => {
+  const loadData = async () => {
     setLoading(true);
-    getCustomers().then((data) => {
+    try {
+      const data = await getCustomers();
       setCustomers(data);
+    } catch (error) {
+      console.error("Erro ao carregar clientes:", error);
+      alert("Erro ao carregar clientes. Tente novamente.");
+    } finally {
       setLoading(false);
-    });
+    }
   };
 
   useEffect(() => {
@@ -83,14 +90,23 @@ export default function Customers() {
   }, []);
 
   const confirmDelete = async () => {
-    if (customerToDelete) {
+    if (!customerToDelete || isDeleting) return;
+
+    setIsDeleting(true);
+    try {
       await deleteCustomer(customerToDelete);
       setCustomerToDelete(null);
-      loadData();
+      await loadData();
+    } catch (error) {
+      console.error("Erro ao excluir cliente:", error);
+      alert("Erro ao excluir cliente. Tente novamente.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   const openNewModal = () => {
+    if (isSubmitting) return;
     setEditingId(null);
     setValidationErrors({});
     setFormData({
@@ -105,6 +121,7 @@ export default function Customers() {
   };
 
   const openEditModal = (customer: Customer) => {
+    if (isSubmitting) return;
     setEditingId(customer.id);
     setValidationErrors({});
     setFormData({
@@ -120,51 +137,48 @@ export default function Customers() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
-    // Limpar erros anteriores
+    setIsSubmitting(true);
     setValidationErrors({});
 
-    // Validação básica de campos obrigatórios
-    const errors: Record<string, string> = {};
-
-    if (!formData.name || formData.name.trim() === "") {
-      errors.name = "Nome completo é obrigatório";
-    }
-
-    if (!formData.phone || formData.phone.trim() === "") {
-      errors.phone = "Telefone é obrigatório";
-    }
-
-    // Se houver erros básicos, exibir e parar
-    if (Object.keys(errors).length > 0) {
-      setValidationErrors(errors);
-      setTimeout(() => {
-        const modalContent = document.querySelector('[role="dialog"]');
-        if (modalContent) {
-          modalContent.scrollTop = 0;
-        }
-      }, 100);
-      return;
-    }
-
-    // Validar com Yup (validações mais complexas)
-    const { isValid, errors: yupErrors } = await validateCustomer(formData);
-
-    if (!isValid) {
-      setValidationErrors(yupErrors);
-
-      // Rolar para o topo do modal para ver os erros
-      setTimeout(() => {
-        const modalContent = document.querySelector('[role="dialog"]');
-        if (modalContent) {
-          modalContent.scrollTop = 0;
-        }
-      }, 100);
-
-      return;
-    }
-
     try {
+      const errors: Record<string, string> = {};
+
+      if (!formData.name || formData.name.trim() === "") {
+        errors.name = "Nome completo é obrigatório";
+      }
+
+      if (!formData.phone || formData.phone.trim() === "") {
+        errors.phone = "Telefone é obrigatório";
+      }
+
+      if (Object.keys(errors).length > 0) {
+        setValidationErrors(errors);
+        setTimeout(() => {
+          const modalContent = document.querySelector('[role="dialog"]');
+          if (modalContent) {
+            modalContent.scrollTop = 0;
+          }
+        }, 100);
+        return;
+      }
+
+      const { isValid, errors: yupErrors } = await validateCustomer(formData);
+
+      if (!isValid) {
+        setValidationErrors(yupErrors);
+
+        setTimeout(() => {
+          const modalContent = document.querySelector('[role="dialog"]');
+          if (modalContent) {
+            modalContent.scrollTop = 0;
+          }
+        }, 100);
+
+        return;
+      }
+
       if (editingId) {
         await updateCustomer(editingId, formData);
       } else {
@@ -173,14 +187,20 @@ export default function Customers() {
 
       setIsModalOpen(false);
       setValidationErrors({});
-      loadData();
-    } catch (error: any) {
+      await loadData();
+    } catch (error) {
       console.error("Erro ao salvar cliente:", error);
+      const errorMessage =
+        error &&
+        typeof error === "object" &&
+        "message" in error &&
+        typeof error.message === "string"
+          ? error.message
+          : "";
 
-      // Verificar se é erro de CPF duplicado
       if (
-        error?.message?.includes("customers_cpf_unique") ||
-        error?.message?.includes("duplicate key")
+        errorMessage.includes("customers_cpf_unique") ||
+        errorMessage.includes("duplicate key")
       ) {
         setValidationErrors({
           cpf: "Este CPF já está cadastrado no sistema",
@@ -194,6 +214,8 @@ export default function Customers() {
       } else {
         alert("Erro ao salvar cliente. Tente novamente.");
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -263,6 +285,7 @@ export default function Customers() {
         actions={
           <Button
             onClick={openNewModal}
+            disabled={loading || isSubmitting}
             className="w-full md:w-auto gap-2 shadow-md"
           >
             <Plus className="h-4 w-4" /> Novo Cliente
@@ -412,11 +435,15 @@ export default function Customers() {
       {/* Delete Confirmation Dialog */}
       <Dialog
         open={!!customerToDelete}
-        onOpenChange={(open) => !open && setCustomerToDelete(null)}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) setCustomerToDelete(null);
+        }}
       >
         <DialogContent
           className="sm:max-w-md"
-          onClose={() => setCustomerToDelete(null)}
+          onClose={() => {
+            if (!isDeleting) setCustomerToDelete(null);
+          }}
         >
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-destructive">
@@ -428,21 +455,38 @@ export default function Customers() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCustomerToDelete(null)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCustomerToDelete(null)}
+              disabled={isDeleting}
+            >
               Cancelar
             </Button>
-            <Button variant="destructive" onClick={confirmDelete}>
-              Excluir Agora
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Excluindo..." : "Excluir Agora"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Create/Edit Customer Dialog */}
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+      <Dialog
+        open={isModalOpen}
+        onOpenChange={(open) => {
+          if (!isSubmitting) setIsModalOpen(open);
+        }}
+      >
         <DialogContent
           className="sm:max-w-lg"
-          onClose={() => setIsModalOpen(false)}
+          onClose={() => {
+            if (!isSubmitting) setIsModalOpen(false);
+          }}
         >
           <DialogHeader>
             <DialogTitle>
@@ -453,167 +497,181 @@ export default function Customers() {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4 py-2">
-            {/* Erros de Validação */}
-            {Object.keys(validationErrors).length > 0 && (
-              <div className="p-4 rounded-md bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 dark:border-red-500/40">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5" />
-                  <div className="flex-1">
-                    <h3 className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">
-                      Corrija os seguintes erros:
-                    </h3>
-                    <ul className="text-sm text-red-600 dark:text-red-300 list-disc list-inside space-y-1">
-                      {Object.entries(validationErrors).map(
-                        ([field, error]) => (
-                          <li key={field}>{error}</li>
-                        )
-                      )}
-                    </ul>
+          <form
+            onSubmit={handleSubmit}
+            aria-busy={isSubmitting}
+            className="py-2"
+          >
+            <fieldset
+              disabled={isSubmitting}
+              className="min-w-0 space-y-4 border-0 p-0"
+            >
+              {/* Erros de Validação */}
+              {Object.keys(validationErrors).length > 0 && (
+                <div className="p-4 rounded-md bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 dark:border-red-500/40">
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5" />
+                    <div className="flex-1">
+                      <h3 className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">
+                        Corrija os seguintes erros:
+                      </h3>
+                      <ul className="text-sm text-red-600 dark:text-red-300 list-disc list-inside space-y-1">
+                        {Object.entries(validationErrors).map(
+                          ([field, error]) => (
+                            <li key={field}>{error}</li>
+                          )
+                        )}
+                      </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label className="text-foreground">Nome Completo *</Label>
-              <Input
-                name="name"
-                value={formData.name}
-                onChange={handleInputChange}
-                required
-                placeholder="João Silva"
-                className={
-                  validationErrors.name
-                    ? "bg-background border-red-500 dark:border-red-400 text-foreground"
-                    : "bg-background border-input text-foreground"
-                }
-              />
-              {validationErrors.name && (
-                <p className="text-sm text-red-600 dark:text-red-400">
-                  {validationErrors.name}
-                </p>
               )}
-            </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-foreground">Telefone *</Label>
+                <Label className="text-foreground">Nome Completo *</Label>
                 <Input
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handlePhoneChange}
-                  required
-                  placeholder="(11) 98765-4321"
-                  maxLength={15}
-                  className={
-                    validationErrors.phone
-                      ? "bg-background border-red-500 dark:border-red-400 text-foreground"
-                      : "bg-background border-input text-foreground"
-                  }
-                />
-                {validationErrors.phone && (
-                  <p className="text-sm text-red-600 dark:text-red-400">
-                    {validationErrors.phone}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <Label className="text-foreground">Email</Label>
-                <Input
-                  type="email"
-                  name="email"
-                  value={formData.email}
+                  name="name"
+                  value={formData.name}
                   onChange={handleInputChange}
-                  placeholder="exemplo@email.com"
+                  required
+                  placeholder="João Silva"
                   className={
-                    validationErrors.email
+                    validationErrors.name
                       ? "bg-background border-red-500 dark:border-red-400 text-foreground"
                       : "bg-background border-input text-foreground"
                   }
                 />
-                {validationErrors.email && (
+                {validationErrors.name && (
                   <p className="text-sm text-red-600 dark:text-red-400">
-                    {validationErrors.email}
+                    {validationErrors.name}
                   </p>
                 )}
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label className="text-foreground">CPF</Label>
-                <Input
-                  name="cpf"
-                  value={formData.cpf}
-                  onChange={handleCPFChange}
-                  placeholder="123.456.789-01"
-                  maxLength={14}
-                  className={
-                    validationErrors.cpf
-                      ? "bg-background border-red-500 dark:border-red-400 text-foreground"
-                      : "bg-background border-input text-foreground"
-                  }
-                />
-                {validationErrors.cpf && (
-                  <p className="text-sm text-red-600 dark:text-red-400">
-                    {validationErrors.cpf}
-                  </p>
-                )}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label className="text-foreground">Telefone *</Label>
+                  <Input
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handlePhoneChange}
+                    required
+                    placeholder="(11) 98765-4321"
+                    maxLength={15}
+                    className={
+                      validationErrors.phone
+                        ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                        : "bg-background border-input text-foreground"
+                    }
+                  />
+                  {validationErrors.phone && (
+                    <p className="text-sm text-red-600 dark:text-red-400">
+                      {validationErrors.phone}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">Email</Label>
+                  <Input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    placeholder="exemplo@email.com"
+                    className={
+                      validationErrors.email
+                        ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                        : "bg-background border-input text-foreground"
+                    }
+                  />
+                  {validationErrors.email && (
+                    <p className="text-sm text-red-600 dark:text-red-400">
+                      {validationErrors.email}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label className="text-foreground">Data de Nascimento</Label>
-                <Input
-                  name="birth_date"
-                  value={formData.birth_date}
-                  onChange={handleBirthDateChange}
-                  placeholder="DD/MM/AAAA"
-                  maxLength={10}
-                  className={
-                    validationErrors.birth_date
-                      ? "bg-background border-red-500 dark:border-red-400 text-foreground"
-                      : "bg-background border-input text-foreground"
-                  }
-                />
-                {validationErrors.birth_date && (
-                  <p className="text-sm text-red-600 dark:text-red-400">
-                    {validationErrors.birth_date}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label className="text-foreground">Descrição</Label>
-                <Textarea
-                  name="description"
-                  value={formData.description || ""}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      description: e.target.value,
-                    }))
-                  }
-                  placeholder="Observações sobre o cliente..."
-                  rows={3}
-                  className="bg-background border-input text-foreground resize-none"
-                />
-              </div>
-            </div>
 
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsModalOpen(false)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={!formData.name?.trim() || !formData.phone?.trim()}
-              >
-                Salvar
-              </Button>
-            </DialogFooter>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label className="text-foreground">CPF</Label>
+                  <Input
+                    name="cpf"
+                    value={formData.cpf}
+                    onChange={handleCPFChange}
+                    placeholder="123.456.789-01"
+                    maxLength={14}
+                    className={
+                      validationErrors.cpf
+                        ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                        : "bg-background border-input text-foreground"
+                    }
+                  />
+                  {validationErrors.cpf && (
+                    <p className="text-sm text-red-600 dark:text-red-400">
+                      {validationErrors.cpf}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">Data de Nascimento</Label>
+                  <Input
+                    name="birth_date"
+                    value={formData.birth_date}
+                    onChange={handleBirthDateChange}
+                    placeholder="DD/MM/AAAA"
+                    maxLength={10}
+                    className={
+                      validationErrors.birth_date
+                        ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                        : "bg-background border-input text-foreground"
+                    }
+                  />
+                  {validationErrors.birth_date && (
+                    <p className="text-sm text-red-600 dark:text-red-400">
+                      {validationErrors.birth_date}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label className="text-foreground">Descrição</Label>
+                  <Textarea
+                    name="description"
+                    value={formData.description || ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                    }
+                    placeholder="Observações sobre o cliente..."
+                    rows={3}
+                    className="bg-background border-input text-foreground resize-none"
+                  />
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsModalOpen(false)}
+                  disabled={isSubmitting}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={
+                    isSubmitting ||
+                    !formData.name?.trim() ||
+                    !formData.phone?.trim()
+                  }
+                >
+                  {isSubmitting ? "Salvando..." : "Salvar"}
+                </Button>
+              </DialogFooter>
+            </fieldset>
           </form>
         </DialogContent>
       </Dialog>

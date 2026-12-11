@@ -10,6 +10,7 @@ import {
 interface SingleImageUploadProps {
   image: string | undefined;
   onChange: (imageUrl: string | undefined) => void;
+  onBusyChange?: (busy: boolean) => void;
   label?: string;
   folder?: string;
 }
@@ -17,14 +18,16 @@ interface SingleImageUploadProps {
 export default function SingleImageUpload({
   image,
   onChange,
+  onBusyChange,
   label = "Imagem",
   folder = "settings",
 }: SingleImageUploadProps) {
   const [uploading, setUploading] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || uploading || removing) return;
 
     // Validar tipo
     if (!file.type.startsWith("image/")) {
@@ -40,6 +43,7 @@ export default function SingleImageUpload({
     }
 
     setUploading(true);
+    onBusyChange?.(true);
     try {
       const url = await uploadImage(file, folder);
       onChange(url);
@@ -48,20 +52,26 @@ export default function SingleImageUpload({
       alert("Erro ao fazer upload da imagem. Tente novamente.");
     } finally {
       setUploading(false);
+      onBusyChange?.(false);
     }
   };
 
   const handleRemove = async () => {
-    if (!image) return;
+    if (!image || uploading || removing) return;
 
     if (!confirm("Deseja remover esta imagem?")) return;
 
+    setRemoving(true);
+    onBusyChange?.(true);
     try {
       await deleteImage(image);
       onChange(undefined);
     } catch (error) {
       console.error("Erro ao remover imagem:", error);
       alert("Erro ao remover imagem. Tente novamente.");
+    } finally {
+      setRemoving(false);
+      onBusyChange?.(false);
     }
   };
 
@@ -78,10 +88,15 @@ export default function SingleImageUpload({
             type="button"
             variant="destructive"
             size="icon"
+            disabled={uploading || removing}
             className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
             onClick={handleRemove}
           >
-            <X className="h-4 w-4" />
+            {removing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <X className="h-4 w-4" />
+            )}
           </Button>
         </div>
       ) : (
@@ -107,7 +122,7 @@ export default function SingleImageUpload({
             className="hidden"
             accept="image/*"
             onChange={handleFileChange}
-            disabled={uploading}
+            disabled={uploading || removing}
           />
         </label>
       )}

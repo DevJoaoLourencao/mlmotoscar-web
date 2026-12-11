@@ -251,11 +251,11 @@ export default function Sales() {
     });
     setIsNewCustomer(false);
     setValidationErrors({});
-    setIsSubmitting(false);
     hasProcessedPreselection.current = false;
   };
 
   const openNewModal = () => {
+    if (loading || isSubmitting) return;
     resetForm();
     setIsModalOpen(true);
   };
@@ -403,34 +403,27 @@ export default function Sales() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Prevenir múltiplas submissões
-    if (isSubmitting) {
-      return;
-    }
-
-    // Limpar erros anteriores
-    setValidationErrors({});
-
-    // Validar com Yup
-    const { isValid, errors } = await validateSale(formData, isNewCustomer);
-
-    if (!isValid) {
-      setValidationErrors(errors);
-
-      // Rolar para o topo do modal para ver os erros
-      setTimeout(() => {
-        const modalContent = document.querySelector('[role="dialog"]');
-        if (modalContent) {
-          modalContent.scrollTop = 0;
-        }
-      }, 100);
-
-      return;
-    }
+    if (isSubmitting) return;
 
     setIsSubmitting(true);
+    setValidationErrors({});
+
     try {
+      const { isValid, errors } = await validateSale(formData, isNewCustomer);
+
+      if (!isValid) {
+        setValidationErrors(errors);
+
+        setTimeout(() => {
+          const modalContent = document.querySelector('[role="dialog"]');
+          if (modalContent) {
+            modalContent.scrollTop = 0;
+          }
+        }, 100);
+
+        return;
+      }
+
       let finalCustomerId: string | null = formData.customerId || null;
       let finalCustomerName: string | null = null;
 
@@ -813,6 +806,7 @@ export default function Sales() {
         actions={
           <Button
             onClick={openNewModal}
+            disabled={loading || isSubmitting}
             className="w-full md:w-auto gap-2 shadow-md"
           >
             <Plus className="h-4 w-4" /> Nova Venda
@@ -1037,279 +1031,288 @@ export default function Sales() {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 py-2">
-            {/* Erros de Validação */}
-            {Object.keys(validationErrors).length > 0 && (
-              <div className="p-4 rounded-md bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 dark:border-red-500/40">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5" />
-                  <div className="flex-1">
-                    <h3 className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">
-                      Corrija os seguintes erros:
-                    </h3>
-                    <ul className="text-sm text-red-600 dark:text-red-300 list-disc list-inside space-y-1">
-                      {Object.entries(validationErrors).map(
-                        ([field, error]) => (
-                          <li key={field}>{error}</li>
-                        ),
-                      )}
-                    </ul>
+          <form
+            onSubmit={handleSubmit}
+            aria-busy={isSubmitting}
+            className="py-2"
+          >
+            <fieldset
+              disabled={isSubmitting}
+              className="min-w-0 space-y-4 sm:space-y-6 border-0 p-0"
+            >
+              {/* Erros de Validação */}
+              {Object.keys(validationErrors).length > 0 && (
+                <div className="p-4 rounded-md bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 dark:border-red-500/40">
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5" />
+                    <div className="flex-1">
+                      <h3 className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">
+                        Corrija os seguintes erros:
+                      </h3>
+                      <ul className="text-sm text-red-600 dark:text-red-300 list-disc list-inside space-y-1">
+                        {Object.entries(validationErrors).map(
+                          ([field, error]) => (
+                            <li key={field}>{error}</li>
+                          ),
+                        )}
+                      </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* 1. Vehicle Selection */}
-            <div className="space-y-2">
-              <Label className="text-foreground font-bold flex items-center gap-2">
-                <Car className="h-4 w-4" /> Veículo *
-              </Label>
-              <Combobox
-                options={vehicles.map((v) => ({
-                  value: v.id,
-                  label: `${v.title} - ${formatCurrencyBRL(v.price)}`,
-                }))}
-                value={formData.vehicleId}
-                onValueChange={handleVehicleSelect}
-                placeholder="Selecione o veículo..."
-                emptyText="Nenhum veículo disponível"
-                searchPlaceholder="Buscar veículo..."
-                error={!!validationErrors.vehicleId}
-              />
-              {validationErrors.vehicleId && (
-                <p className="text-sm text-red-600 dark:text-red-400">
-                  {validationErrors.vehicleId}
-                </p>
               )}
-            </div>
 
-            {/* 2. Customer Selection */}
-            <div className="space-y-3 border-t border-border pt-4">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              {/* 1. Vehicle Selection */}
+              <div className="space-y-2">
                 <Label className="text-foreground font-bold flex items-center gap-2">
-                  <User className="h-4 w-4" /> Cliente
+                  <Car className="h-4 w-4" /> Veículo *
                 </Label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="newCust"
-                    checked={isNewCustomer}
-                    onChange={(e) => setIsNewCustomer(e.target.checked)}
-                    className="rounded border-input text-primary focus:ring-primary w-4 h-4"
-                  />
-                  <Label
-                    htmlFor="newCust"
-                    className="text-xs sm:text-sm cursor-pointer text-muted-foreground"
-                  >
-                    Novo Cadastro
-                  </Label>
-                </div>
+                <Combobox
+                  options={vehicles.map((v) => ({
+                    value: v.id,
+                    label: `${v.title} - ${formatCurrencyBRL(v.price)}`,
+                  }))}
+                  value={formData.vehicleId}
+                  onValueChange={handleVehicleSelect}
+                  placeholder="Selecione o veículo..."
+                  emptyText="Nenhum veículo disponível"
+                  searchPlaceholder="Buscar veículo..."
+                  error={!!validationErrors.vehicleId}
+                />
+                {validationErrors.vehicleId && (
+                  <p className="text-sm text-red-600 dark:text-red-400">
+                    {validationErrors.vehicleId}
+                  </p>
+                )}
               </div>
 
-              {isNewCustomer ? (
-                <div className="p-3 sm:p-4 bg-muted/30 rounded-lg space-y-3 animate-in fade-in">
-                  <div>
-                    <Input
-                      name="newCustomerName"
-                      value={formData.newCustomerName}
-                      onChange={handleInputChange}
-                      placeholder="Nome Completo *"
-                      className={`text-base ${
-                        validationErrors.newCustomerName
-                          ? "bg-background border-red-500 dark:border-red-400"
-                          : "bg-background"
-                      }`}
-                      required
+              {/* 2. Customer Selection */}
+              <div className="space-y-3 border-t border-border pt-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                  <Label className="text-foreground font-bold flex items-center gap-2">
+                    <User className="h-4 w-4" /> Cliente
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="newCust"
+                      checked={isNewCustomer}
+                      onChange={(e) => setIsNewCustomer(e.target.checked)}
+                      className="rounded border-input text-primary focus:ring-primary w-4 h-4"
                     />
-                    {validationErrors.newCustomerName && (
+                    <Label
+                      htmlFor="newCust"
+                      className="text-xs sm:text-sm cursor-pointer text-muted-foreground"
+                    >
+                      Novo Cadastro
+                    </Label>
+                  </div>
+                </div>
+
+                {isNewCustomer ? (
+                  <div className="p-3 sm:p-4 bg-muted/30 rounded-lg space-y-3 animate-in fade-in">
+                    <div>
+                      <Input
+                        name="newCustomerName"
+                        value={formData.newCustomerName}
+                        onChange={handleInputChange}
+                        placeholder="Nome Completo *"
+                        className={`text-base ${
+                          validationErrors.newCustomerName
+                            ? "bg-background border-red-500 dark:border-red-400"
+                            : "bg-background"
+                        }`}
+                        required
+                      />
+                      {validationErrors.newCustomerName && (
+                        <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                          {validationErrors.newCustomerName}
+                        </p>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <Input
+                          name="newCustomerPhone"
+                          value={formData.newCustomerPhone}
+                          onChange={handleInputChange}
+                          placeholder="Telefone *"
+                          className={
+                            validationErrors.newCustomerPhone
+                              ? "bg-background border-red-500 dark:border-red-400"
+                              : "bg-background"
+                          }
+                          required
+                        />
+                        {validationErrors.newCustomerPhone && (
+                          <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                            {validationErrors.newCustomerPhone}
+                          </p>
+                        )}
+                      </div>
+                      <div>
+                        <Input
+                          name="newCustomerEmail"
+                          value={formData.newCustomerEmail}
+                          onChange={handleInputChange}
+                          placeholder="Email (opcional)"
+                          type="email"
+                          className={
+                            validationErrors.newCustomerEmail
+                              ? "bg-background border-red-500 dark:border-red-400"
+                              : "bg-background"
+                          }
+                        />
+                        {validationErrors.newCustomerEmail && (
+                          <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                            {validationErrors.newCustomerEmail}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <Input
+                      name="newCustomerCpf"
+                      value={formData.newCustomerCpf}
+                      onChange={handleInputChange}
+                      placeholder="CPF (opcional)"
+                      className="bg-background"
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <Combobox
+                      options={customers.map((c) => ({
+                        value: c.id,
+                        label: `${c.name}${c.cpf ? ` - ${c.cpf}` : ""}`,
+                      }))}
+                      value={formData.customerId}
+                      onValueChange={(value) => {
+                        if (validationErrors.customerId) {
+                          const newErrors = { ...validationErrors };
+                          delete newErrors.customerId;
+                          setValidationErrors(newErrors);
+                        }
+                        setFormData((prev) => ({ ...prev, customerId: value }));
+                      }}
+                      placeholder="Selecione o cliente..."
+                      emptyText="Nenhum cliente cadastrado"
+                      searchPlaceholder="Buscar cliente..."
+                      error={!!validationErrors.customerId}
+                    />
+                    {validationErrors.customerId && (
                       <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                        {validationErrors.newCustomerName}
+                        {validationErrors.customerId}
                       </p>
                     )}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <Input
-                        name="newCustomerPhone"
-                        value={formData.newCustomerPhone}
-                        onChange={handleInputChange}
-                        placeholder="Telefone *"
-                        className={
-                          validationErrors.newCustomerPhone
-                            ? "bg-background border-red-500 dark:border-red-400"
-                            : "bg-background"
-                        }
-                        required
-                      />
-                      {validationErrors.newCustomerPhone && (
-                        <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                          {validationErrors.newCustomerPhone}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <Input
-                        name="newCustomerEmail"
-                        value={formData.newCustomerEmail}
-                        onChange={handleInputChange}
-                        placeholder="Email (opcional)"
-                        type="email"
-                        className={
-                          validationErrors.newCustomerEmail
-                            ? "bg-background border-red-500 dark:border-red-400"
-                            : "bg-background"
-                        }
-                      />
-                      {validationErrors.newCustomerEmail && (
-                        <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                          {validationErrors.newCustomerEmail}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <Input
-                    name="newCustomerCpf"
-                    value={formData.newCustomerCpf}
-                    onChange={handleInputChange}
-                    placeholder="CPF (opcional)"
-                    className="bg-background"
-                  />
-                </div>
-              ) : (
-                <div>
-                  <Combobox
-                    options={customers.map((c) => ({
-                      value: c.id,
-                      label: `${c.name}${c.cpf ? ` - ${c.cpf}` : ""}`,
-                    }))}
-                    value={formData.customerId}
-                    onValueChange={(value) => {
-                      if (validationErrors.customerId) {
-                        const newErrors = { ...validationErrors };
-                        delete newErrors.customerId;
-                        setValidationErrors(newErrors);
-                      }
-                      setFormData((prev) => ({ ...prev, customerId: value }));
-                    }}
-                    placeholder="Selecione o cliente..."
-                    emptyText="Nenhum cliente cadastrado"
-                    searchPlaceholder="Buscar cliente..."
-                    error={!!validationErrors.customerId}
-                  />
-                  {validationErrors.customerId && (
-                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                      {validationErrors.customerId}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* 3. Payment Details */}
-            <div className="space-y-3 border-t border-border pt-4">
-              <Label className="text-foreground font-bold flex items-center gap-2">
-                <CreditCard className="h-4 w-4" /> Pagamento
-              </Label>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Forma de Pagamento *</Label>
-                  <Select
-                    value={formData.paymentMethod}
-                    onValueChange={(value) => {
-                      if (validationErrors.paymentMethod) {
-                        const newErrors = { ...validationErrors };
-                        delete newErrors.paymentMethod;
-                        setValidationErrors(newErrors);
-                      }
-                      setFormData((prev) => ({
-                        ...prev,
-                        paymentMethod: value as PaymentMethodType,
-                      }));
-                    }}
-                  >
-                    <SelectTrigger
-                      className={
-                        validationErrors.paymentMethod
-                          ? "bg-background border-red-500 dark:border-red-400 text-foreground"
-                          : "bg-background border-input text-foreground"
-                      }
-                    >
-                      <SelectValue placeholder="Selecione a forma de pagamento" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="cash">A Vista</SelectItem>
-                      <SelectItem value="financing">Financiado</SelectItem>
-                      <SelectItem value="trade_in">Troca</SelectItem>
-                      <SelectItem value="promissory">Promissória</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {validationErrors.paymentMethod && (
-                    <p className="text-sm text-red-600 dark:text-red-400">
-                      {validationErrors.paymentMethod}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label>Valor Total da Venda *</Label>
-                  <Input
-                    type="text"
-                    name="totalValue"
-                    value={formatCurrencyInput(
-                      String(formData.totalValue * 100),
-                    )}
-                    onChange={(e) =>
-                      handleCurrencyChange("totalValue", e.target.value)
-                    }
-                    placeholder="R$ 0,00"
-                    className={`text-base sm:text-lg font-bold ${
-                      validationErrors.totalValue
-                        ? "bg-background border-red-500 dark:border-red-400"
-                        : "bg-background"
-                    }`}
-                  />
-                  {validationErrors.totalValue && (
-                    <p className="text-sm text-red-600 dark:text-red-400">
-                      {validationErrors.totalValue}
-                    </p>
-                  )}
-                </div>
+                )}
               </div>
 
-              {/* Dynamic Fields based on method */}
-              <div className="mt-4">{renderPaymentFields()}</div>
-            </div>
+              {/* 3. Payment Details */}
+              <div className="space-y-3 border-t border-border pt-4">
+                <Label className="text-foreground font-bold flex items-center gap-2">
+                  <CreditCard className="h-4 w-4" /> Pagamento
+                </Label>
 
-            <div className="space-y-2 border-t border-border pt-4">
-              <Label className="text-sm sm:text-base">Observações</Label>
-              <textarea
-                name="notes"
-                value={formData.notes}
-                onChange={handleInputChange}
-                className="flex min-h-[80px] sm:min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm sm:text-base text-foreground focus:ring-2 focus:ring-primary resize-y"
-                placeholder="Detalhes adicionais..."
-              />
-            </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Forma de Pagamento *</Label>
+                    <Select
+                      value={formData.paymentMethod}
+                      onValueChange={(value) => {
+                        if (validationErrors.paymentMethod) {
+                          const newErrors = { ...validationErrors };
+                          delete newErrors.paymentMethod;
+                          setValidationErrors(newErrors);
+                        }
+                        setFormData((prev) => ({
+                          ...prev,
+                          paymentMethod: value as PaymentMethodType,
+                        }));
+                      }}
+                    >
+                      <SelectTrigger
+                        className={
+                          validationErrors.paymentMethod
+                            ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                            : "bg-background border-input text-foreground"
+                        }
+                      >
+                        <SelectValue placeholder="Selecione a forma de pagamento" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="cash">A Vista</SelectItem>
+                        <SelectItem value="financing">Financiado</SelectItem>
+                        <SelectItem value="trade_in">Troca</SelectItem>
+                        <SelectItem value="promissory">Promissória</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {validationErrors.paymentMethod && (
+                      <p className="text-sm text-red-600 dark:text-red-400">
+                        {validationErrors.paymentMethod}
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Valor Total da Venda *</Label>
+                    <Input
+                      type="text"
+                      name="totalValue"
+                      value={formatCurrencyInput(
+                        String(formData.totalValue * 100),
+                      )}
+                      onChange={(e) =>
+                        handleCurrencyChange("totalValue", e.target.value)
+                      }
+                      placeholder="R$ 0,00"
+                      className={`text-base sm:text-lg font-bold ${
+                        validationErrors.totalValue
+                          ? "bg-background border-red-500 dark:border-red-400"
+                          : "bg-background"
+                      }`}
+                    />
+                    {validationErrors.totalValue && (
+                      <p className="text-sm text-red-600 dark:text-red-400">
+                        {validationErrors.totalValue}
+                      </p>
+                    )}
+                  </div>
+                </div>
 
-            <DialogFooter className="pt-4 border-t border-border mt-6 flex-col sm:flex-row gap-2 sm:gap-0">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={closeModal}
-                disabled={isSubmitting}
-                className="w-full sm:w-auto"
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                className="gap-2 w-full sm:w-auto"
-                disabled={!isFormValid() || isSubmitting}
-              >
-                <DollarSign className="h-4 w-4" />
-                {isSubmitting ? "Processando..." : "Finalizar Venda"}
-              </Button>
-            </DialogFooter>
+                {/* Dynamic Fields based on method */}
+                <div className="mt-4">{renderPaymentFields()}</div>
+              </div>
+
+              <div className="space-y-2 border-t border-border pt-4">
+                <Label className="text-sm sm:text-base">Observações</Label>
+                <textarea
+                  name="notes"
+                  value={formData.notes}
+                  onChange={handleInputChange}
+                  className="flex min-h-[80px] sm:min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm sm:text-base text-foreground focus:ring-2 focus:ring-primary resize-y"
+                  placeholder="Detalhes adicionais..."
+                />
+              </div>
+
+              <DialogFooter className="pt-4 border-t border-border mt-6 flex-col sm:flex-row gap-2 sm:gap-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={closeModal}
+                  disabled={isSubmitting}
+                  className="w-full sm:w-auto"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  className="gap-2 w-full sm:w-auto"
+                  disabled={!isFormValid() || isSubmitting}
+                >
+                  <DollarSign className="h-4 w-4" />
+                  {isSubmitting ? "Processando..." : "Finalizar Venda"}
+                </Button>
+              </DialogFooter>
+            </fieldset>
           </form>
         </DialogContent>
       </Dialog>
