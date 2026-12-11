@@ -1,7 +1,19 @@
-import { ArrowRight, Calendar, Gauge, ImageOff, Palette } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  Cog,
+  Gauge,
+  ImageOff,
+  Palette,
+  type LucideIcon,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { Vehicle } from "../types";
-import { formatMileage, formatPriceShort } from "../utils/formatters";
+import {
+  formatEngineDisplacement,
+  formatMileage,
+  formatPriceShort,
+} from "../utils/formatters";
 import { getVehicleSlug } from "../utils/vehicleSlug";
 import { Card, CardContent } from "./ui/core";
 import { VehicleImage } from "./VehicleImage";
@@ -29,12 +41,17 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
     normalize(name) === normalize(vehicle.title);
 
   // Especificações: só entram as que existem, para não deixar campo vazio.
+  const engineDisplacement = formatEngineDisplacement(
+    vehicle.type,
+    vehicle.engine_displacement,
+  );
   const specs = [
     { icon: Calendar, label: String(vehicle.year) },
     { icon: Gauge, label: formatMileage(vehicle.mileage) },
+    engineDisplacement && { icon: Cog, label: engineDisplacement },
     vehicle.color && { icon: Palette, label: vehicle.color },
-  ].filter((spec): spec is { icon: typeof Calendar; label: string } =>
-    Boolean(spec),
+  ].filter(
+    (spec): spec is { icon: LucideIcon; label: string } => Boolean(spec),
   );
 
   return (

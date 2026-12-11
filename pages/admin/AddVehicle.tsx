@@ -34,6 +34,10 @@ const COMMON_ENGINE_DISPLACEMENTS = Array.from(
   { length: 26 },
   (_, index) => (index + 1) * 50,
 );
+const COMMON_CAR_ENGINE_DISPLACEMENTS = [
+  1.0, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.2, 2.3, 2.4, 2.5, 2.7, 2.8,
+  3.0, 3.2, 3.5, 4.0, 5.0, 6.2,
+];
 
 export default function AddVehicle() {
   const navigate = useNavigate();
@@ -60,6 +64,7 @@ export default function AddVehicle() {
   });
   const [engineDisplacementSelection, setEngineDisplacementSelection] =
     useState("");
+  const [carEngineLitersInput, setCarEngineLitersInput] = useState("");
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string>
   >({});
@@ -92,13 +97,25 @@ export default function AddVehicle() {
       const vehicle = await getVehicleForAdmin(vehicleId);
       if (vehicle) {
         const engineDisplacement = vehicle.engine_displacement;
-        const matchingDisplacement = COMMON_ENGINE_DISPLACEMENTS.find(
-          (value) => value === engineDisplacement,
-        );
+        const matchingDisplacement =
+          vehicle.type === "moto"
+            ? COMMON_ENGINE_DISPLACEMENTS.find(
+                (value) => value === engineDisplacement,
+              )
+            : COMMON_CAR_ENGINE_DISPLACEMENTS.find(
+                (value) => Math.round(value * 1000) === engineDisplacement,
+              );
         setEngineDisplacementSelection(
           engineDisplacement == null
             ? ""
-            : matchingDisplacement?.toString() ?? "custom",
+            : vehicle.type === "moto"
+              ? matchingDisplacement?.toString() ?? "custom"
+              : matchingDisplacement?.toFixed(1) ?? "custom",
+        );
+        setCarEngineLitersInput(
+          engineDisplacement == null
+            ? ""
+            : (engineDisplacement / 1000).toFixed(1),
         );
         setFormData({
           type: vehicle.type,
@@ -271,20 +288,19 @@ export default function AddVehicle() {
 
     // Se o tipo mudar, recarregar marcas
     if (name === "type") {
-      if (value === "carro" && validationErrors.engine_displacement) {
+      if (validationErrors.engine_displacement) {
         const newErrors = { ...validationErrors };
         delete newErrors.engine_displacement;
         setValidationErrors(newErrors);
       }
 
-      if (value === "carro") {
-        setEngineDisplacementSelection("");
-      }
+      setEngineDisplacementSelection("");
+      setCarEngineLitersInput("");
 
       setFormData((prev) => ({
         ...prev,
         type: value as Vehicle["type"],
-        engine_displacement: value === "carro" ? null : prev.engine_displacement,
+        engine_displacement: null,
         brand_id: "",
         model_id: "",
         brand: "",
@@ -315,16 +331,46 @@ export default function AddVehicle() {
 
   const handleEngineDisplacementChange = (value: string) => {
     setEngineDisplacementSelection(value);
-    setFormData((prev) => ({
-      ...prev,
-      engine_displacement: value === "custom" ? undefined : Number(value),
-    }));
 
+    if (formData.type === "carro") {
+      if (value !== "custom") {
+        const liters = Number(value);
+        setCarEngineLitersInput(liters.toFixed(1));
+        setFormData((prev) => ({
+          ...prev,
+          engine_displacement: Math.round(liters * 1000),
+        }));
+      }
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        engine_displacement: value === "custom" ? undefined : Number(value),
+      }));
+    }
+
+    clearEngineDisplacementError();
+  };
+
+  const clearEngineDisplacementError = () => {
     if (validationErrors.engine_displacement) {
       const newErrors = { ...validationErrors };
       delete newErrors.engine_displacement;
       setValidationErrors(newErrors);
     }
+  };
+
+  const handleCarEngineLitersChange = (value: string) => {
+    setCarEngineLitersInput(value);
+    const liters = value.trim() === "" ? undefined : Number(value);
+    setFormData((prev) => ({
+      ...prev,
+      engine_displacement:
+        liters === undefined || !Number.isFinite(liters)
+          ? null
+          : Math.round(liters * 1000),
+    }));
+
+    clearEngineDisplacementError();
   };
 
   // Handler específico para preço com máscara
@@ -637,13 +683,15 @@ export default function AddVehicle() {
               </div>
             </div>
 
-            {formData.type === "moto" && (
+            {formData.type && (
               <div className="space-y-2 md:w-1/2">
-                <Label className="text-foreground">Cilindrada (cc) *</Label>
+                <Label className="text-foreground">
+                  {formData.type === "moto" ? "Cilindrada (cc) *" : "Motor (L)"}
+                </Label>
                 <Select
                   value={engineDisplacementSelection}
                   onValueChange={handleEngineDisplacementChange}
-                  required
+                  required={formData.type === "moto"}
                 >
                   <SelectTrigger
                     className={
@@ -652,18 +700,40 @@ export default function AddVehicle() {
                         : "bg-background border-input text-foreground"
                     }
                   >
-                    <SelectValue placeholder="Selecione a cilindrada" />
+                    <SelectValue
+                      placeholder={
+                        formData.type === "moto"
+                          ? "Selecione a cilindrada"
+                          : "Selecione a motorização"
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent className="max-h-[300px]">
-                    {COMMON_ENGINE_DISPLACEMENTS.map((displacement) => (
-                      <SelectItem
-                        key={displacement}
-                        value={String(displacement)}
-                      >
-                        {new Intl.NumberFormat("pt-BR").format(displacement)} cc
-                      </SelectItem>
-                    ))}
-                    <SelectItem value="custom">Outra cilindrada</SelectItem>
+                    {formData.type === "moto"
+                      ? COMMON_ENGINE_DISPLACEMENTS.map((displacement) => (
+                          <SelectItem
+                            key={displacement}
+                            value={String(displacement)}
+                          >
+                            {new Intl.NumberFormat("pt-BR").format(
+                              displacement,
+                            )}{" "}
+                            cc
+                          </SelectItem>
+                        ))
+                      : COMMON_CAR_ENGINE_DISPLACEMENTS.map((displacement) => (
+                          <SelectItem
+                            key={displacement}
+                            value={displacement.toFixed(1)}
+                          >
+                            {displacement.toFixed(1)}
+                          </SelectItem>
+                        ))}
+                    <SelectItem value="custom">
+                      {formData.type === "moto"
+                        ? "Outra cilindrada"
+                        : "Outro motor"}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
                 {engineDisplacementSelection === "custom" && (
@@ -671,16 +741,26 @@ export default function AddVehicle() {
                     type="number"
                     name="engine_displacement"
                     value={
-                      formData.engine_displacement == null
-                        ? ""
-                        : formData.engine_displacement
+                      formData.type === "moto"
+                        ? formData.engine_displacement == null
+                          ? ""
+                          : formData.engine_displacement
+                        : carEngineLitersInput
                     }
-                    onChange={handleInputChange}
-                    required
-                    min="1"
-                    max="10000"
-                    step="1"
-                    placeholder="Informe a cilindrada em cc"
+                    onChange={(event) =>
+                      formData.type === "moto"
+                        ? handleInputChange(event)
+                        : handleCarEngineLitersChange(event.target.value)
+                    }
+                    required={formData.type === "moto"}
+                    min={formData.type === "moto" ? "1" : "0.1"}
+                    max={formData.type === "moto" ? "10000" : "10"}
+                    step={formData.type === "moto" ? "1" : "0.1"}
+                    placeholder={
+                      formData.type === "moto"
+                        ? "Informe a cilindrada em cc"
+                        : "Ex.: 1.0"
+                    }
                     className={
                       validationErrors.engine_displacement
                         ? "bg-background border-red-500 dark:border-red-400 text-foreground"

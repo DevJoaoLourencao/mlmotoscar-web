@@ -56,7 +56,10 @@ import {
   updateVehicle,
 } from "../../services/vehicleService";
 import { PaymentDetails, Sale, Vehicle } from "../../types";
-import { formatCurrencyBRL } from "../../utils/formatters";
+import {
+  formatCurrencyBRL,
+  formatEngineDisplacement,
+} from "../../utils/formatters";
 import { buildVehicleUrl } from "../../utils/vehicleSlug";
 
 type EngineFilter =
@@ -295,12 +298,11 @@ export default function Inventory() {
     let matchesType = true;
     if (typeFilter !== "all") matchesType = v.type === typeFilter;
 
-    // Carro e moto sem cilindrada cadastrada ficam de fora quando há faixa
-    // selecionada — comparar null direto daria 0 e passaria em "até 160".
+    // As faixas de cilindrada são exclusivas para motos.
     let matchesEngine = true;
     if (engineFilter !== "all") {
       const cc = v.engine_displacement;
-      if (cc == null) {
+      if (v.type !== "moto" || cc == null) {
         matchesEngine = false;
       } else if (engineFilter === "up-to-160") {
         matchesEngine = cc <= 160;
@@ -505,27 +507,28 @@ export default function Inventory() {
               </div>
             </div>
 
-            {/* Filtro de Cilindrada — mesmas faixas do catálogo público */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <Filter className="h-3.5 w-3.5" />
-                <span>Cilindrada</span>
+            {typeFilter !== "carro" && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                  <Filter className="h-3.5 w-3.5" />
+                  <span>Cilindrada</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {ENGINE_FILTERS.map((option) => (
+                    <Badge
+                      key={option.value}
+                      variant={
+                        engineFilter === option.value ? "default" : "outline"
+                      }
+                      className="cursor-pointer hover:scale-105 transition-transform"
+                      onClick={() => setEngineFilter(option.value)}
+                    >
+                      {option.label}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {ENGINE_FILTERS.map((option) => (
-                  <Badge
-                    key={option.value}
-                    variant={
-                      engineFilter === option.value ? "default" : "outline"
-                    }
-                    className="cursor-pointer hover:scale-105 transition-transform"
-                    onClick={() => setEngineFilter(option.value)}
-                  >
-                    {option.label}
-                  </Badge>
-                ))}
-              </div>
-            </div>
+            )}
 
             {/* Filtro de Tipo */}
             <div className="space-y-2">
@@ -544,7 +547,10 @@ export default function Inventory() {
                 <Badge
                   variant={typeFilter === "carro" ? "default" : "outline"}
                   className="cursor-pointer hover:scale-105 transition-transform"
-                  onClick={() => setTypeFilter("carro")}
+                  onClick={() => {
+                    setTypeFilter("carro");
+                    setEngineFilter("all");
+                  }}
                 >
                   Carros
                 </Badge>
@@ -643,6 +649,18 @@ export default function Inventory() {
                       </td>
                       <td className="p-4 align-middle font-medium text-foreground min-w-[150px]">
                         <div>{vehicle.title}</div>
+                        {formatEngineDisplacement(
+                          vehicle.type,
+                          vehicle.engine_displacement,
+                        ) && (
+                          <p className="text-xs mt-0.5 text-muted-foreground">
+                            {vehicle.type === "moto" ? "Cilindrada" : "Motor"}:{" "}
+                            {formatEngineDisplacement(
+                              vehicle.type,
+                              vehicle.engine_displacement,
+                            )}
+                          </p>
+                        )}
                         {vehicle.status !== "sold" && (
                           <p
                             className={`text-xs mt-0.5 ${getDaysInStock(vehicle) > 60 ? "text-orange-500 font-medium" : "text-muted-foreground"}`}
@@ -863,6 +881,18 @@ export default function Inventory() {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
+                        {formatEngineDisplacement(
+                          vehicle.type,
+                          vehicle.engine_displacement,
+                        ) && (
+                          <p className="mb-2 text-xs text-muted-foreground">
+                            {vehicle.type === "moto" ? "Cilindrada" : "Motor"}:{" "}
+                            {formatEngineDisplacement(
+                              vehicle.type,
+                              vehicle.engine_displacement,
+                            )}
+                          </p>
+                        )}
                         <div className="flex flex-wrap items-center gap-2 mb-2">
                           <Badge
                             variant="outline"
@@ -1191,6 +1221,24 @@ export default function Inventory() {
                       {selectedVehicle.mileage.toLocaleString("pt-BR")} km
                     </p>
                   </div>
+                  {formatEngineDisplacement(
+                    selectedVehicle.type,
+                    selectedVehicle.engine_displacement,
+                  ) && (
+                    <div className="space-y-1">
+                      <span className="text-xs text-muted-foreground">
+                        {selectedVehicle.type === "moto"
+                          ? "Cilindrada:"
+                          : "Motor:"}
+                      </span>
+                      <p className="text-sm font-medium">
+                        {formatEngineDisplacement(
+                          selectedVehicle.type,
+                          selectedVehicle.engine_displacement,
+                        )}
+                      </p>
+                    </div>
+                  )}
                   {selectedVehicle.color && (
                     <div className="space-y-1">
                       <span className="text-xs text-muted-foreground">

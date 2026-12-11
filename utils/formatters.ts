@@ -1,3 +1,5 @@
+import type { Vehicle } from "../types";
+
 const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const BRL_NO_FRAC = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -21,6 +23,18 @@ export const formatPriceShort = (value: number): string =>
 /** Formata quilometragem (ex: 8500 → "8.500 km") */
 export const formatMileage = (value: number): string =>
   `${new Intl.NumberFormat("pt-BR").format(value)} km`;
+
+/** Exibe a motorização no formato adequado para carros ou motos. */
+export const formatEngineDisplacement = (
+  type: Vehicle["type"],
+  displacement?: number | null,
+): string | null => {
+  if (displacement == null || displacement <= 0) return null;
+  if (type === "moto") {
+    return `${new Intl.NumberFormat("pt-BR").format(displacement)} cc`;
+  }
+  return `${(displacement / 1000).toFixed(1)} L`;
+};
 
 /** Formata número para exibição em campo de preço; retorna "" quando valor é 0 ou undefined */
 export const formatCurrencyDisplay = (value: number | undefined): string => {

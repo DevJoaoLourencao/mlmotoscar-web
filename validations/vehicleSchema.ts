@@ -116,7 +116,14 @@ export const vehicleSchema: yup.Schema<Partial<Vehicle>> = yup.object({
           .min(1, "Cilindrada deve ser maior que zero")
           .max(10000, "Cilindrada máxima é 10.000 cc")
           .typeError("Cilindrada deve ser um número válido"),
-      otherwise: (schema) => schema.optional(),
+      otherwise: (schema) =>
+        schema
+          .nullable()
+          .optional()
+          .integer("Motorização deve ser um número válido")
+          .min(1, "Motorização deve ser maior que zero")
+          .max(10000, "Motorização máxima é 10,0 L")
+          .typeError("Motorização deve ser um número válido"),
     }),
 
   color: yup
