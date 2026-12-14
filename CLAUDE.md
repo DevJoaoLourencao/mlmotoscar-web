@@ -112,10 +112,33 @@ VITE_SUPABASE_ANON_KEY=
 
 ## SEO & Security
 
-- `public/robots.txt` blocks `/admin` from indexing; `public/sitemap.xml` lists public routes.
+- `public/robots.txt` blocks `/admin` from indexing; the sitemap is generated on each request by `api/sitemap.ts`.
 - `vercel.json` sets security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Strict-Transport-Security`, etc.) for production.
 - `index.html` contains Open Graph tags, Twitter Card, and a JSON-LD `AutoDealer` schema for the business.
-- The production domain is `www.mlmotoscar.com.br` — update it in `index.html`, `robots.txt`, and `sitemap.xml` if it changes.
+- The production domain is `www.mlmotoscar.com.br` — update it in `index.html`, `robots.txt`, `api/sitemap.ts` and `hooks/useSEO.tsx` if it changes.
+
+### Per-page meta tags
+
+`hooks/useSEO.tsx` (`<SEO>`) owns title, description, canonical, Open Graph,
+Twitter Card and JSON-LD. Every public page renders it. React 19 hoists those
+tags into `<head>` but does **not** replace the ones written in `index.html`,
+so the static ones there are marked `data-seo-fallback` and `<SEO>` deletes
+them on mount. A new static SEO tag in `index.html` needs that attribute, or
+every page ends up with two.
+
+### Routing for crawlers (`vercel.json`)
+
+Rewrites are ordered, and the last one sends anything unmatched to
+`api/not-found.ts`, which answers **404** with the SPA shell. Adding a public
+route means listing it in `rewrites` above that catch-all — otherwise it 404s.
+
+- `/veiculo/:slug` → `api/legacy-vehicle.ts`, a 301 to the current
+  `/estoque/:slug` (matched by brand+model+year), or to `/estoque`.
+- `.asp` paths from the previous site are 301s in `redirects`.
+- `/estoque/:slug` goes to `api/vehicle-meta.ts` only for social preview bots.
+  Do not add Googlebot there: that handler returns a stub body with a meta
+  refresh, so serving it to a search engine would be cloaking. Google renders
+  the SPA's JavaScript and gets the real page.
 
 ## Language Convention
 

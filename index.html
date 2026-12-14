@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ML MOTOSCAR | Motos e Carros Seminovos em Marília - SP</title>
+  <title data-seo-fallback>ML MOTOSCAR | Motos e Carros Seminovos em Marília - SP</title>
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -15,35 +15,39 @@
        pelo componente SEO (hooks/useSEO.tsx). Com um canônico fixo neste
        arquivo, toda página interna ficava com dois — o dela e um apontando
        para a home — e canônico conflitante faz o Google descartar ambos.
-       As meta tags de descrição e Open Graph abaixo continuam: elas servem de
-       reserva para robôs que não executam JavaScript. -->
+
+       As tags marcadas com data-seo-fallback são a mesma história, resolvida
+       de outro jeito: elas existem para o robô que lê o HTML cru sem executar
+       JavaScript, e o componente SEO as apaga assim que monta. Sem isso toda
+       página interna terminava com dois <title> e duas descrições — a dela e
+       a da home — porque o React 19 apenas iça as tags do componente para o
+       <head>, sem substituir as que já estavam no arquivo. -->
 
   <!-- Meta Tags -->
   <meta name="theme-color" content="#FF0000" />
-  <meta name="description"
+  <meta name="description" data-seo-fallback
     content="ML MOTOSCAR — loja de motos e carros em Marília, SP. Amplo estoque de seminovos com qualidade, segurança e preço justo. Financiamento disponível." />
   <meta name="keywords" content="motos, carros, loja, Marília, SP, seminovos, financiamento, ML MOTOSCAR" />
-  <meta name="robots" content="index, follow" />
   <meta name="author" content="ML MOTOSCAR" />
 
   <!-- Referrer Policy (complementa o header do vercel.json) -->
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <!-- Open Graph -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.mlmotoscar.com.br/" />
-  <meta property="og:title" content="ML MOTOSCAR | Motos e Carros Seminovos em Marília - SP" />
-  <meta property="og:description"
+  <meta property="og:type" data-seo-fallback content="website" />
+  <meta property="og:url" data-seo-fallback content="https://www.mlmotoscar.com.br/" />
+  <meta property="og:title" data-seo-fallback content="ML MOTOSCAR | Motos e Carros Seminovos em Marília - SP" />
+  <meta property="og:description" data-seo-fallback
     content="Amplo estoque de motos e carros seminovos em Marília, SP. Qualidade, segurança e preço justo. Financiamento disponível." />
-  <meta property="og:image" content="https://www.mlmotoscar.com.br/logo.png" />
-  <meta property="og:locale" content="pt_BR" />
-  <meta property="og:site_name" content="ML MOTOSCAR" />
+  <meta property="og:image" data-seo-fallback content="https://www.mlmotoscar.com.br/logo.png" />
+  <meta property="og:locale" data-seo-fallback content="pt_BR" />
+  <meta property="og:site_name" data-seo-fallback content="ML MOTOSCAR" />
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ML MOTOSCAR | Motos e Carros Seminovos em Marília - SP" />
-  <meta name="twitter:description" content="Amplo estoque de motos e carros seminovos em Marília, SP." />
-  <meta name="twitter:image" content="https://www.mlmotoscar.com.br/logo.png" />
+  <meta name="twitter:card" data-seo-fallback content="summary_large_image" />
+  <meta name="twitter:title" data-seo-fallback content="ML MOTOSCAR | Motos e Carros Seminovos em Marília - SP" />
+  <meta name="twitter:description" data-seo-fallback content="Amplo estoque de motos e carros seminovos em Marília, SP." />
+  <meta name="twitter:image" data-seo-fallback content="https://www.mlmotoscar.com.br/logo.png" />
 
   <!-- Structured Data: LocalBusiness -->
   <script type="application/ld+json">

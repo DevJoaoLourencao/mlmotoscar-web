@@ -137,6 +137,10 @@ export default function VehicleDetails() {
   if (!vehicle)
     return (
       <div className="h-screen flex flex-col items-center justify-center gap-4 text-foreground">
+        {/* Veículo vendido ou slug inválido. Sem o noindex o Google guardava
+            a URL como página boa — foi assim que o estoque antigo continuou
+            aparecendo na busca depois de sair da loja. */}
+        <SEO title="Veículo não encontrado" noindex />
         <h1>Veículo não encontrado</h1>
         <Link to="/estoque">
           <Button>Voltar</Button>

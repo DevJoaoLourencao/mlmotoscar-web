@@ -12,6 +12,25 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/index.asp", "destination": "/", "permanent": true },
+    { "source": "/veiculos.asp", "destination": "/estoque", "permanent": true },
+    { "source": "/sobre.asp", "destination": "/sobre", "permanent": true },
+    { "source": "/contato.asp", "destination": "/contato", "permanent": true },
+    {
+      "source": "/financiamento.asp",
+      "destination": "/financiamento",
+      "permanent": true
+    },
+    { "source": "/termos.asp", "destination": "/termos", "permanent": true },
+    {
+      "source": "/privacidade.asp",
+      "destination": "/privacidade",
+      "permanent": true
+    },
+    { "source": "/vender.asp", "destination": "/contato", "permanent": true },
+    { "source": "/vender", "destination": "/contato", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/estoque/:slug",
@@ -25,6 +44,19 @@
       "destination": "/api/vehicle-meta?slug=:slug"
     },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/veiculo/:slug",
+      "destination": "/api/legacy-vehicle?slug=:slug"
+    },
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/estoque", "destination": "/index.html" },
+    { "source": "/estoque/:slug", "destination": "/index.html" },
+    {
+      "source": "/:page(sobre|contato|financiamento|termos|privacidade)",
+      "destination": "/index.html"
+    },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/(.*)", "destination": "/api/not-found" }
   ]
 }
