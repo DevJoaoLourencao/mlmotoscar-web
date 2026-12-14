@@ -58,15 +58,28 @@ All Supabase queries are isolated here. Services return typed data from `types.t
 - `authService.ts` — Supabase auth (sign in/out, session check)
 - `reviewsService.ts` — Google-style reviews for the public home page
 
-### Robô de WhatsApp e leads
+### Caixa de entrada (WhatsApp, Instagram e Messenger)
 
-Setup completo em `docs/robo-whatsapp.md`.
+Setup completo em `docs/caixa-de-entrada.md`.
 
-- `api/whatsapp-webhook.ts` — webhook da Meta (Vercel). Valida a assinatura, grava em `leads`/`lead_messages` com a service role e responde 200. Se o robô estiver offline (`bot_heartbeat` velho), envia a mensagem padrão.
-- `api/whatsapp-send.ts` — envio do vendedor pelo painel; exige o token de sessão do admin e pausa o robô do lead.
-- `bot/worker.ts` — roda no PC da loja (`npm run bot`, Node com TS nativo; só sintaxe TS apagável e imports com extensão). Busca mensagens pendentes, responde com Ollama local usando o estoque `available`. Nunca selecionar `purchase_price` aqui.
-- `pages/admin/Leads.tsx` + `services/leadService.ts` — painel em tempo real (Supabase Realtime).
-- Os arquivos em `api/` são autossuficientes de propósito (sem imports relativos), pra não depender de resolução de módulos ESM na Vercel.
+Todas as conversas dos três canais caem em `/admin/leads`. **Nada responde
+sozinho** — não existe robô nem resposta automática; toda resposta sai de uma
+pessoa pelo painel. Se alguém pedir "o robô", é uma decisão revertida, não um
+esquecimento.
+
+- `api/whatsapp-webhook.ts` — webhook único dos três produtos da Meta. Valida a
+  assinatura, normaliza os formatos (WhatsApp vem em `entry[].changes[]`;
+  Messenger e Instagram em `entry[].messaging[]`), grava com a service role e
+  responde 200. O nome é histórico: a URL está cadastrada assim nos três.
+- `api/whatsapp-send.ts` — resposta pelo painel; exige o token de sessão do
+  admin e envia pelo canal da conversa. Os três têm janela de 24h.
+- `pages/admin/Leads.tsx` + `services/leadService.ts` — a caixa de entrada, em
+  tempo real (Supabase Realtime sobre `leads` e `lead_messages`).
+- As colunas de CRM de `leads` (`status`, `interest`, `vehicle_id`,
+  `customer_id`, `notes`) continuam no banco mas **não são usadas** — o pedido
+  foi caixa de entrada, não funil. Não as reintroduza na tela sem pedir.
+- Os arquivos em `api/` são autossuficientes de propósito (sem imports
+  relativos), pra não depender de resolução de módulos ESM na Vercel.
 
 ### Hooks (`hooks/`)
 

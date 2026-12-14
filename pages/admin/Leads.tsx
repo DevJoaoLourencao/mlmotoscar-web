@@ -1,54 +1,52 @@
 import {
   ArrowLeft,
-  Bot,
-  ExternalLink,
   MessageCircle,
   Search,
   Send,
   UserRound,
 } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   AdminPageContainer,
   AdminPageHeader,
 } from "../../components/AdminPageComponents";
 import { Button, Card, Input, cn } from "../../components/ui/core";
 import {
-  LEAD_STATUS_LABELS,
-  getBotLastSeen,
   getLeadMessages,
   getLeads,
   sendLeadMessage,
   subscribeToLeadChanges,
   updateLead,
 } from "../../services/leadService";
-import { getVehicles } from "../../services/vehicleService";
-import { Lead, LeadMessage, LeadStatus, Vehicle } from "../../types";
-import { getVehicleSlug } from "../../utils/vehicleSlug";
+import { Lead, LeadMessage } from "../../types";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
-const BOT_OFFLINE_AFTER_MS = 2 * 60 * 1000;
 
-const CHANNEL_LABELS: Record<Lead["channel"], string> = {
+type Channel = Lead["channel"];
+
+const CHANNEL_LABELS: Record<Channel, string> = {
   whatsapp: "WhatsApp",
   instagram: "Instagram",
   messenger: "Messenger",
   lead_ad: "Formulário",
 };
 
-const STATUS_STYLES: Record<LeadStatus, string> = {
-  new: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-  in_progress: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-  proposal: "bg-purple-500/15 text-purple-700 dark:text-purple-400",
-  won: "bg-green-500/15 text-green-700 dark:text-green-400",
-  lost: "bg-muted text-muted-foreground",
+/** Canais que aparecem como filtro. `lead_ad` não é conversa, é formulário. */
+const FILTER_CHANNELS: Channel[] = ["whatsapp", "instagram", "messenger"];
+
+const CHANNEL_STYLES: Record<Channel, string> = {
+  whatsapp: "bg-green-500/15 text-green-700 dark:text-green-400",
+  instagram: "bg-pink-500/15 text-pink-700 dark:text-pink-400",
+  messenger: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+  lead_ad: "bg-muted text-muted-foreground",
 };
 
+// "Robô" continua aqui por causa das conversas antigas: o robô foi desligado,
+// mas o que ele respondeu na época segue no histórico.
 const SENDER_LABELS: Record<LeadMessage["sender"], string> = {
   customer: "",
   bot: "Robô",
-  human: "Vendedor",
+  human: "Você",
   system: "Automática",
 };
 
@@ -75,16 +73,14 @@ const leadDisplayName = (lead: Lead) =>
 
 export default function Leads() {
   const [leads, setLeads] = useState<Lead[]>([]);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<LeadMessage[]>([]);
-  const [statusFilter, setStatusFilter] = useState<LeadStatus | "all">("all");
+  const [channelFilter, setChannelFilter] = useState<Channel | "all">("all");
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
-  const [botLastSeen, setBotLastSeen] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const selectedIdRef = useRef<string | null>(null);
@@ -102,9 +98,7 @@ export default function Leads() {
   }, []);
 
   useEffect(() => {
-    Promise.all([loadLeads(), getVehicles().then(setVehicles)]).finally(() =>
-      setLoading(false)
-    );
+    loadLeads().finally(() => setLoading(false));
   }, [loadLeads]);
 
   // Atualiza sozinho quando chega mensagem (Supabase Realtime).
@@ -123,14 +117,10 @@ export default function Leads() {
     };
   }, [loadLeads, loadMessages]);
 
-  // Status do robô no PC da loja.
+  // A janela de 24h fecha sozinha com o tempo passando, sem nada acontecer na
+  // tela — então o relógio precisa andar para o campo de resposta sumir.
   useEffect(() => {
-    const check = () => {
-      getBotLastSeen().then(setBotLastSeen);
-      setNow(Date.now());
-    };
-    check();
-    const interval = setInterval(check, 30_000);
+    const interval = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(interval);
   }, []);
 
@@ -155,42 +145,25 @@ export default function Leads() {
     messagesEndRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
-  const vehicleById = useMemo(
-    () => new Map(vehicles.map((v) => [v.id, v])),
-    [vehicles]
-  );
-
   const filteredLeads = useMemo(() => {
     const term = search.trim().toLowerCase();
     return leads.filter((lead) => {
-      if (statusFilter !== "all" && lead.status !== statusFilter) return false;
+      if (channelFilter !== "all" && lead.channel !== channelFilter) return false;
       if (!term) return true;
-      return [lead.name, lead.phone, lead.interest]
+      return [lead.name, lead.phone, lead.external_id]
         .filter(Boolean)
         .some((value) => value!.toLowerCase().includes(term));
     });
-  }, [leads, statusFilter, search]);
+  }, [leads, channelFilter, search]);
 
-  const botOnline =
-    !!botLastSeen && now - Date.parse(botLastSeen) < BOT_OFFLINE_AFTER_MS;
+  const unansweredCount = useMemo(
+    () => leads.filter((l) => l.unread_count > 0).length,
+    [leads]
+  );
 
   const windowOpen =
     !!selectedLead?.last_inbound_at &&
     now - Date.parse(selectedLead.last_inbound_at) < WINDOW_MS;
-
-  const changeLead = async (changes: Parameters<typeof updateLead>[1]) => {
-    if (!selectedLead) return;
-    const previous = leads;
-    setLeads((prev) =>
-      prev.map((l) => (l.id === selectedLead.id ? { ...l, ...changes } : l))
-    );
-    try {
-      await updateLead(selectedLead.id, changes);
-    } catch {
-      setLeads(previous);
-      alert("Não foi possível salvar. Tente de novo.");
-    }
-  };
 
   const handleSend = async (e: FormEvent) => {
     e.preventDefault();
@@ -201,17 +174,6 @@ export default function Leads() {
       const message = await sendLeadMessage(selectedLead.id, draft);
       if (message) setMessages((prev) => [...prev, message]);
       setDraft("");
-      setLeads((prev) =>
-        prev.map((l) =>
-          l.id === selectedLead.id
-            ? {
-                ...l,
-                bot_active: false,
-                status: l.status === "new" ? "in_progress" : l.status,
-              }
-            : l
-        )
-      );
     } catch (error) {
       setSendError((error as Error).message);
     } finally {
@@ -219,32 +181,20 @@ export default function Leads() {
     }
   };
 
-  const interestVehicle = selectedLead?.vehicle_id
-    ? vehicleById.get(selectedLead.vehicle_id)
-    : undefined;
-
   return (
     <AdminPageContainer>
       <AdminPageHeader
-        title="Leads"
-        description="Conversas do WhatsApp atendidas pelo robô e pelos vendedores."
+        title="Mensagens"
+        description="Conversas do WhatsApp, Instagram e Messenger num lugar só."
         actions={
-          <span
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium",
-              botOnline
-                ? "bg-green-500/15 text-green-700 dark:text-green-400"
-                : "bg-destructive/15 text-destructive"
-            )}
-            title={
-              botLastSeen
-                ? `Último sinal: ${new Date(botLastSeen).toLocaleString("pt-BR")}`
-                : "O robô ainda não rodou"
-            }
-          >
-            <Bot className="h-4 w-4" />
-            {botOnline ? "Robô ligado" : "Robô desligado"}
-          </span>
+          unansweredCount > 0 ? (
+            <span className="inline-flex items-center gap-2 rounded-full bg-primary/15 px-3 py-1.5 text-sm font-medium text-primary">
+              <MessageCircle className="h-4 w-4" />
+              {unansweredCount === 1
+                ? "1 conversa sem resposta"
+                : `${unansweredCount} conversas sem resposta`}
+            </span>
+          ) : undefined
         }
       />
 
@@ -262,30 +212,26 @@ export default function Leads() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar nome, telefone ou interesse"
+                placeholder="Buscar nome ou telefone"
                 className="pl-9"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {(["all", ...Object.keys(LEAD_STATUS_LABELS)] as const).map(
-                (status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    onClick={() => setStatusFilter(status as LeadStatus | "all")}
-                    className={cn(
-                      "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-                      statusFilter === status
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {status === "all"
-                      ? "Todos"
-                      : LEAD_STATUS_LABELS[status as LeadStatus]}
-                  </button>
-                )
-              )}
+              {(["all", ...FILTER_CHANNELS] as const).map((channel) => (
+                <button
+                  key={channel}
+                  type="button"
+                  onClick={() => setChannelFilter(channel)}
+                  className={cn(
+                    "rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                    channelFilter === channel
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {channel === "all" ? "Todos" : CHANNEL_LABELS[channel]}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -298,8 +244,8 @@ export default function Leads() {
               <div className="p-6 text-center text-sm text-muted-foreground">
                 <MessageCircle className="mx-auto mb-2 h-8 w-8 opacity-40" />
                 {leads.length === 0
-                  ? "Nenhum lead ainda. Eles aparecem aqui quando um cliente mandar mensagem no WhatsApp."
-                  : "Nenhum lead com esse filtro."}
+                  ? "Nenhuma conversa ainda. Elas aparecem aqui assim que alguém mandar mensagem."
+                  : "Nenhuma conversa nesse canal."}
               </div>
             ) : (
               filteredLeads.map((lead) => (
@@ -329,25 +275,15 @@ export default function Leads() {
                         {formatTime(lead.last_message_at)}
                       </span>
                     </div>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {lead.interest ||
-                        (lead.vehicle_id && vehicleById.get(lead.vehicle_id)?.title) ||
-                        CHANNEL_LABELS[lead.channel]}
-                    </p>
                     <div className="mt-1.5 flex items-center gap-1.5">
                       <span
                         className={cn(
                           "rounded-full px-2 py-0.5 text-[11px] font-medium",
-                          STATUS_STYLES[lead.status]
+                          CHANNEL_STYLES[lead.channel]
                         )}
                       >
-                        {LEAD_STATUS_LABELS[lead.status]}
+                        {CHANNEL_LABELS[lead.channel]}
                       </span>
-                      {lead.bot_active && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                          <Bot className="h-3 w-3" /> Robô
-                        </span>
-                      )}
                       {lead.unread_count > 0 && (
                         <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
                           {lead.unread_count}
@@ -375,71 +311,33 @@ export default function Leads() {
             </div>
           ) : (
             <>
-              <div className="space-y-3 border-b border-border p-3">
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="lg:hidden"
-                    onClick={() => setSelectedId(null)}
-                    aria-label="Voltar para a lista"
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                  </Button>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">
-                      {leadDisplayName(selectedLead)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {CHANNEL_LABELS[selectedLead.channel]}
-                      {selectedLead.phone && ` · ${formatPhone(selectedLead.phone)}`}
-                    </p>
-                  </div>
-                  <select
-                    value={selectedLead.status}
-                    onChange={(e) =>
-                      changeLead({ status: e.target.value as LeadStatus })
-                    }
-                    className="h-9 rounded-md border border-input bg-background px-2 text-sm"
-                    aria-label="Etapa do lead"
-                  >
-                    {Object.entries(LEAD_STATUS_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+              <div className="flex items-center gap-2 border-b border-border p-3">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="lg:hidden"
+                  onClick={() => setSelectedId(null)}
+                  aria-label="Voltar para a lista"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">
+                    {leadDisplayName(selectedLead)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {CHANNEL_LABELS[selectedLead.channel]}
+                    {selectedLead.phone && ` · ${formatPhone(selectedLead.phone)}`}
+                  </p>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <Button
-                    variant={selectedLead.bot_active ? "outline" : "secondary"}
-                    size="sm"
-                    onClick={() =>
-                      changeLead({ bot_active: !selectedLead.bot_active })
-                    }
-                  >
-                    <Bot className="mr-1.5 h-4 w-4" />
-                    {selectedLead.bot_active
-                      ? "Assumir conversa"
-                      : "Devolver ao robô"}
-                  </Button>
-                  {interestVehicle && (
-                    <Link
-                      to={`/estoque/${getVehicleSlug(interestVehicle)}`}
-                      target="_blank"
-                      className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1.5 font-medium hover:text-primary"
-                    >
-                      {interestVehicle.title}
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
+                <span
+                  className={cn(
+                    "flex-shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium",
+                    CHANNEL_STYLES[selectedLead.channel]
                   )}
-                  {selectedLead.interest && (
-                    <span className="rounded-md bg-muted px-2.5 py-1.5 text-muted-foreground">
-                      Procura: {selectedLead.interest}
-                    </span>
-                  )}
-                </div>
+                >
+                  {CHANNEL_LABELS[selectedLead.channel]}
+                </span>
               </div>
 
               <div className="flex-1 space-y-2 overflow-y-auto bg-muted/30 p-3">
@@ -488,26 +386,18 @@ export default function Leads() {
                 {sendError && (
                   <p className="text-xs text-destructive">{sendError}</p>
                 )}
-                {selectedLead.channel !== "whatsapp" ? (
+                {!windowOpen ? (
                   <p className="text-xs text-muted-foreground">
-                    Responder por este canal ainda não está disponível.
-                  </p>
-                ) : !windowOpen ? (
-                  <p className="text-xs text-muted-foreground">
-                    Passaram 24h desde a última mensagem do cliente. Pelas
-                    regras do WhatsApp, só dá pra responder quando ele escrever
-                    de novo (ou com um modelo aprovado).
+                    Passaram 24h desde a última mensagem. Pelas regras do{" "}
+                    {CHANNEL_LABELS[selectedLead.channel]}, só dá pra responder
+                    quando o cliente escrever de novo.
                   </p>
                 ) : (
                   <div className="flex gap-2">
                     <Input
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
-                      placeholder={
-                        selectedLead.bot_active
-                          ? "Escreva para assumir a conversa..."
-                          : "Escreva uma mensagem..."
-                      }
+                      placeholder="Escreva uma mensagem..."
                       disabled={sending}
                       maxLength={4096}
                     />

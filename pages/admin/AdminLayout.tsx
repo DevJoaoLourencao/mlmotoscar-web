@@ -44,7 +44,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
       { to: "/admin/estoque", label: "Estoque", icon: Car, nested: true },
-      { to: "/admin/leads", label: "Leads", icon: MessageCircle },
+      { to: "/admin/leads", label: "Mensagens", icon: MessageCircle },
       { to: "/admin/vendas", label: "Vendas", icon: DollarSign },
     ],
   },
