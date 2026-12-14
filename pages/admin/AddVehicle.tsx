@@ -30,10 +30,13 @@ import {
 import { Brand, Model, Vehicle } from "../../types";
 import { validateVehicle } from "../../validations/vehicleSchema";
 
-const COMMON_ENGINE_DISPLACEMENTS = Array.from(
-  { length: 26 },
-  (_, index) => (index + 1) * 50,
-);
+// Múltiplos de 50 cobrem quase tudo, menos as cilindradas quebradas que
+// existem de fato no mercado — 125 é a mais vendida delas.
+const EXTRA_ENGINE_DISPLACEMENTS = [125];
+const COMMON_ENGINE_DISPLACEMENTS = [
+  ...Array.from({ length: 26 }, (_, index) => (index + 1) * 50),
+  ...EXTRA_ENGINE_DISPLACEMENTS,
+].sort((a, b) => a - b);
 const COMMON_CAR_ENGINE_DISPLACEMENTS = [
   1.0, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.2, 2.3, 2.4, 2.5, 2.7, 2.8,
   3.0, 3.2, 3.5, 4.0, 5.0, 6.2,
