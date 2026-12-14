@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 
 interface SEOProps {
@@ -48,6 +48,23 @@ function breadcrumbJsonLd(trilha: { name: string; url: string }[]) {
   };
 }
 
+/**
+ * Apaga as meta tags de reserva do index.html.
+ *
+ * O React 19 iça <title>/<meta>/<link> do componente para o <head>, mas não
+ * substitui o que já estava escrito no index.html — o resultado eram dois
+ * <title> e duas descrições por página, a segunda sempre a genérica da home.
+ * Como este componente cobre todas as rotas, as tags de reserva só precisam
+ * sobreviver até o React montar; daí em diante são ruído para o rastreador.
+ */
+function useDropFallbackTags() {
+  useEffect(() => {
+    document
+      .querySelectorAll("[data-seo-fallback]")
+      .forEach((tag) => tag.remove());
+  }, []);
+}
+
 export function SEO({
   title,
   description = DEFAULT_DESCRIPTION,
@@ -58,6 +75,8 @@ export function SEO({
   jsonLd,
   breadcrumb,
 }: SEOProps) {
+  useDropFallbackTags();
+
   const fullTitle = title ? `${title} | ${BASE_TITLE}` : `${BASE_TITLE} | Motos e Carros Seminovos em Marília - SP`;
   const canonicalUrl = url ? `${BASE_URL}${url}` : undefined;
 

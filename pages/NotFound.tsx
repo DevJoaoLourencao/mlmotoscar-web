@@ -2,12 +2,18 @@ import { ArrowLeft, Motorbike } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "../components/ui/core";
 import { PAGE_SUBTITLE, PAGE_TITLE } from "../constants/typography";
+import { SEO } from "../hooks/useSEO";
 
 export default function NotFound() {
   const location = useLocation();
 
   return (
     <div className="min-h-[85vh] flex flex-col items-center justify-center text-center px-4 py-32">
+      {/* noindex: sem isso a página herdava o "index, follow" do index.html e
+          o Google tratava cada URL morta como uma página válida duplicada da
+          home. O 404 de verdade vem do servidor (api/not-found.ts). */}
+      <SEO title="Página não encontrada" noindex />
+
       {/* Número 404 */}
       <div className="relative mb-8 select-none">
         <span className="text-[10rem] font-black leading-none text-primary/10 tracking-tighter">
