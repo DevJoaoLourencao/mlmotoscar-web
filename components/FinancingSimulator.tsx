@@ -5,6 +5,7 @@ import { Combobox } from "./ui/combobox";
 import { Button, Card, CardContent, Input, Label } from "./ui/core";
 import { getVehicles } from "../services/vehicleService";
 import { Vehicle } from "../types";
+import { isFinanceable } from "../utils/financing";
 import {
   formatCPF,
   formatCurrencyInput,
@@ -47,8 +48,12 @@ export function FinancingSimulator({
   });
 
   useEffect(() => {
+    // Veículo fora do ano mínimo não entra na lista: a financeira recusaria
+    // depois da simulação.
     getVehicles().then((data) =>
-      setVehicles(data.filter((v) => v.status === "available")),
+      setVehicles(
+        data.filter((v) => v.status === "available" && isFinanceable(v)),
+      ),
     );
   }, []);
 

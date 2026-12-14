@@ -24,6 +24,7 @@ import { SEO } from "../hooks/useSEO";
 import { getVehicleByParam } from "../services/vehicleService";
 import { Vehicle } from "../types";
 import { formatEngineDisplacement } from "../utils/formatters";
+import { isFinanceable } from "../utils/financing";
 import { getVehicleSlug } from "../utils/vehicleSlug";
 import { CARD_TITLE, PAGE_TITLE } from "../constants/typography";
 
@@ -208,11 +209,21 @@ export default function VehicleDetails() {
   const estimatedFinanced = vehicle.price - minimumEntry;
   const estimatedInstallment = (estimatedFinanced * 2) / 48;
 
+  const financeable = isFinanceable(vehicle);
+
   const tabs: { id: ContactTab; label: string; icon: typeof MessageCircle }[] =
     [
       { id: "whatsapp", label: "Fale Conosco", icon: MessageCircle },
       { id: "proposta", label: "Proposta", icon: FileText },
-      { id: "financiamento", label: "Financiamento", icon: Calculator },
+      ...(financeable
+        ? [
+            {
+              id: "financiamento" as const,
+              label: "Financiamento",
+              icon: Calculator,
+            },
+          ]
+        : []),
     ];
 
   const vehicleJsonLd = {
@@ -306,6 +317,7 @@ export default function VehicleDetails() {
                       currency: "BRL",
                     }).format(vehicle.price)}
                   </p>
+                  {financeable && (
                   <div className="flex items-center gap-2 mt-2 flex-wrap">
                     <p className="text-xs md:text-sm text-muted-foreground">
                       Entrada + 48x de{" "}
@@ -331,6 +343,7 @@ export default function VehicleDetails() {
                       Simular
                     </button>
                   </div>
+                  )}
                 </div>
 
                 {/* Specifications Grid */}
@@ -434,7 +447,11 @@ export default function VehicleDetails() {
             >
               <CardContent className="p-5 md:p-6">
                 {/* Tab Switcher */}
-                <div className="grid grid-cols-3 md:flex md:gap-1 mb-5 md:mb-6 border-b border-border">
+                <div
+                  className={`grid ${
+                    tabs.length === 3 ? "grid-cols-3" : "grid-cols-2"
+                  } md:flex md:gap-1 mb-5 md:mb-6 border-b border-border`}
+                >
                   {tabs.map((tab) => {
                     const TabIcon = tab.icon;
                     const isActive = activeTab === tab.id;
