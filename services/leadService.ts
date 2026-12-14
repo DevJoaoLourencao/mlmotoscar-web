@@ -1,4 +1,4 @@
-import { Lead, LeadMessage, LeadStatus } from "../types";
+import { Lead, LeadMessage } from "../types";
 import { supabase } from "./supabase";
 
 export const getLeads = async (): Promise<Lead[]> => {
@@ -32,7 +32,7 @@ export const getLeadMessages = async (leadId: string): Promise<LeadMessage[]> =>
 
 export const updateLead = async (
   id: string,
-  changes: Partial<Pick<Lead, "status" | "bot_active" | "notes" | "name" | "unread_count">>
+  changes: Partial<Pick<Lead, "name" | "notes" | "unread_count">>
 ): Promise<void> => {
   const { error } = await supabase.from("leads").update(changes).eq("id", id);
   if (error) {
@@ -41,7 +41,7 @@ export const updateLead = async (
   }
 };
 
-/** Envia mensagem do vendedor pelo WhatsApp (via api/whatsapp-send). */
+/** Responde o cliente pelo canal da conversa (via api/whatsapp-send). */
 export const sendLeadMessage = async (
   leadId: string,
   text: string
@@ -65,16 +65,6 @@ export const sendLeadMessage = async (
   return body.message ?? null;
 };
 
-/** Último sinal de vida do robô no PC da loja (null = nunca rodou). */
-export const getBotLastSeen = async (): Promise<string | null> => {
-  const { data } = await supabase
-    .from("bot_heartbeat")
-    .select("last_seen")
-    .eq("id", "main")
-    .maybeSingle();
-  return data?.last_seen ?? null;
-};
-
 /** Avisa quando leads ou mensagens mudam. Retorna a função para parar. */
 export const subscribeToLeadChanges = (onChange: () => void): (() => void) => {
   const channel = supabase
@@ -90,12 +80,4 @@ export const subscribeToLeadChanges = (onChange: () => void): (() => void) => {
   return () => {
     supabase.removeChannel(channel);
   };
-};
-
-export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
-  new: "Novo",
-  in_progress: "Em atendimento",
-  proposal: "Proposta",
-  won: "Vendido",
-  lost: "Perdido",
 };
