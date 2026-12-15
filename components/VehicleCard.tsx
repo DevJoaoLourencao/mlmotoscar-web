@@ -44,6 +44,7 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
   const engineDisplacement = formatEngineDisplacement(
     vehicle.type,
     vehicle.engine_displacement,
+    vehicle.is_electric,
   );
   const specs = [
     { icon: Calendar, label: String(vehicle.year) },

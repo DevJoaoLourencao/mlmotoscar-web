@@ -57,6 +57,7 @@ import {
 } from "../../services/vehicleService";
 import { PaymentDetails, Sale, Vehicle } from "../../types";
 import {
+  engineDisplacementLabel,
   formatCurrencyBRL,
   formatEngineDisplacement,
 } from "../../utils/formatters";
@@ -652,12 +653,14 @@ export default function Inventory() {
                         {formatEngineDisplacement(
                           vehicle.type,
                           vehicle.engine_displacement,
+                          vehicle.is_electric,
                         ) && (
                           <p className="text-xs mt-0.5 text-muted-foreground">
-                            {vehicle.type === "moto" ? "Cilindrada" : "Motor"}:{" "}
+                            {engineDisplacementLabel(vehicle.type, vehicle.is_electric)}:{" "}
                             {formatEngineDisplacement(
                               vehicle.type,
                               vehicle.engine_displacement,
+                              vehicle.is_electric,
                             )}
                           </p>
                         )}
@@ -884,12 +887,14 @@ export default function Inventory() {
                         {formatEngineDisplacement(
                           vehicle.type,
                           vehicle.engine_displacement,
+                          vehicle.is_electric,
                         ) && (
                           <p className="mb-2 text-xs text-muted-foreground">
-                            {vehicle.type === "moto" ? "Cilindrada" : "Motor"}:{" "}
+                            {engineDisplacementLabel(vehicle.type, vehicle.is_electric)}:{" "}
                             {formatEngineDisplacement(
                               vehicle.type,
                               vehicle.engine_displacement,
+                              vehicle.is_electric,
                             )}
                           </p>
                         )}
@@ -1224,17 +1229,21 @@ export default function Inventory() {
                   {formatEngineDisplacement(
                     selectedVehicle.type,
                     selectedVehicle.engine_displacement,
+                    selectedVehicle.is_electric,
                   ) && (
                     <div className="space-y-1">
                       <span className="text-xs text-muted-foreground">
-                        {selectedVehicle.type === "moto"
-                          ? "Cilindrada:"
-                          : "Motor:"}
+                        {engineDisplacementLabel(
+                          selectedVehicle.type,
+                          selectedVehicle.is_electric,
+                        )}
+                        :
                       </span>
                       <p className="text-sm font-medium">
                         {formatEngineDisplacement(
                           selectedVehicle.type,
                           selectedVehicle.engine_displacement,
+                          selectedVehicle.is_electric,
                         )}
                       </p>
                     </div>

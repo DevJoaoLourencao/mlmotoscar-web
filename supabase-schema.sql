@@ -89,8 +89,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
   year INTEGER NOT NULL,
   mileage INTEGER NOT NULL DEFAULT 0,
   engine_displacement INTEGER,
-  fuel TEXT NOT NULL,
-  transmission TEXT NOT NULL,
+  is_electric BOOLEAN NOT NULL DEFAULT FALSE, -- sem cilindrada e, em geral, sem placa
   color TEXT,
   description TEXT,
   images TEXT[] DEFAULT '{}',
@@ -100,6 +99,9 @@ CREATE TABLE IF NOT EXISTS vehicles (
 
 ALTER TABLE vehicles
   ADD COLUMN IF NOT EXISTS engine_displacement INTEGER;
+
+ALTER TABLE vehicles
+  ADD COLUMN IF NOT EXISTS is_electric BOOLEAN NOT NULL DEFAULT FALSE;
 
 -- Índices para marcas
 CREATE INDEX IF NOT EXISTS idx_brands_type ON brands(type);
@@ -369,7 +371,7 @@ CREATE POLICY "Apenas usuários autenticados podem deletar reviews"
 REVOKE SELECT ON vehicles FROM anon;
 GRANT SELECT (
   id, created_at, title, type, brand_id, model_id, brand, model, price, year,
-  mileage, engine_displacement, fuel, transmission, color, description, images,
+  mileage, engine_displacement, is_electric, color, description, images,
   plate_end, status
 ) ON vehicles TO anon;
 

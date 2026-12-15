@@ -104,26 +104,30 @@ export const vehicleSchema: yup.Schema<Partial<Vehicle>> = yup.object({
     .integer("Quilometragem deve ser um número inteiro")
     .typeError("Quilometragem deve ser um número válido"),
 
+  is_electric: yup.boolean().optional(),
+
+  // Moto a combustão é o único caso em que a cilindrada é obrigatória. Moto
+  // elétrica não tem cilindrada nenhuma, então exigir o campo impediria o
+  // cadastro — era isso que travava a motinha elétrica.
   engine_displacement: yup
     .number()
     .nullable()
-    .when("type", {
-      is: "moto",
-      then: (schema) =>
-        schema
+    .when(["type", "is_electric"], ([type, isElectric], schema) => {
+      if (type === "moto" && !isElectric) {
+        return schema
           .required("Cilindrada é obrigatória para motos")
           .integer("Cilindrada deve ser um número inteiro")
           .min(1, "Cilindrada deve ser maior que zero")
           .max(10000, "Cilindrada máxima é 10.000 cc")
-          .typeError("Cilindrada deve ser um número válido"),
-      otherwise: (schema) =>
-        schema
-          .nullable()
-          .optional()
-          .integer("Motorização deve ser um número válido")
-          .min(1, "Motorização deve ser maior que zero")
-          .max(10000, "Motorização máxima é 10,0 L")
-          .typeError("Motorização deve ser um número válido"),
+          .typeError("Cilindrada deve ser um número válido");
+      }
+      return schema
+        .nullable()
+        .optional()
+        .integer("Motorização deve ser um número válido")
+        .min(1, "Motorização deve ser maior que zero")
+        .max(10000, "Motorização máxima é 10,0 L")
+        .typeError("Motorização deve ser um número válido");
     }),
 
   color: yup

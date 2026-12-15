@@ -30,6 +30,8 @@ export interface Vehicle {
   year: number;
   mileage: number;
   engine_displacement?: number | null;
+  /** Elétrico: sem cilindrada e, em geral, sem placa. */
+  is_electric?: boolean;
   color?: string; // Cor do veículo
   description: string;
   images: string[]; // Changed from single image_url to array
