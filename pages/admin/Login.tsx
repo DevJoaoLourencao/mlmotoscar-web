@@ -58,7 +58,7 @@ export default function Login() {
             Painel da loja
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Entre com a conta da ML MOTOSCAR para gerenciar estoque, leads e
+            Entre com a conta da ML Motos Car para gerenciar estoque, leads e
             vendas.
           </p>
 

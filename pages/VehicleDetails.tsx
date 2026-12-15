@@ -245,7 +245,7 @@ export default function VehicleDetails() {
       price: vehicle.price,
       priceCurrency: "BRL",
       availability: "https://schema.org/InStock",
-      seller: { "@type": "AutoDealer", name: "ML MOTOSCAR" },
+      seller: { "@type": "AutoDealer", name: "ML Motos Car" },
     },
   };
 
@@ -253,7 +253,7 @@ export default function VehicleDetails() {
     <div className="flex flex-col min-h-screen bg-background">
       <SEO
         title={`${vehicle.brand} ${vehicle.model} ${vehicle.year} em Marília`}
-        description={`${vehicle.brand} ${vehicle.model} ${vehicle.year} - ${vehicle.mileage.toLocaleString()} km - ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(vehicle.price)}. Seminovo com qualidade na ML MOTOSCAR, Marília SP.`}
+        description={`${vehicle.brand} ${vehicle.model} ${vehicle.year} - ${vehicle.mileage.toLocaleString()} km - ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(vehicle.price)}. Procedência verificada e garantia na ML Motos Car, Marília SP.`}
         image={images[0]}
         url={`/estoque/${getVehicleSlug(vehicle)}`}
         jsonLd={vehicleJsonLd}

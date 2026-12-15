@@ -12,7 +12,7 @@ import {
   SECTION_TITLE,
 } from "../constants/typography";
 
-// Imagens da loja - imagens reais da ML MOTOSCAR
+// Imagens da loja - imagens reais da ML Motos Car
 const STORE_IMAGES = [
   "/store-images/imagem-1.jpg",
   "/store-images/imagem-2.webp",
@@ -62,7 +62,7 @@ export default function About() {
     <div className="flex flex-col min-h-screen">
       <SEO
         title="Sobre a Loja"
-        description="Conheça a ML MOTOSCAR, loja de motos e carros seminovos em Marília, SP. Anos de tradição, confiança e qualidade."
+        description="Conheça a ML Motos Car, loja de motos usadas e seminovas em Marília, SP. Procedência verificada, garantia e atendimento direto."
         url="/sobre"
         breadcrumb={[
           { name: "Início", url: "/" },
@@ -101,7 +101,7 @@ export default function About() {
                 25 anos de experiência
               </span>{" "}
               no mercado de motocicletas, a{" "}
-              <span className="text-primary font-semibold">ML MOTOSCAR</span>{" "}
+              <span className="text-primary font-semibold">ML Motos Car</span>{" "}
               foi fundada em 2020, nascendo da paixão por duas rodas. Iniciamos
               nossa jornada com um pequeno estoque de motos de baixa cilindrada
               e, ao longo dos anos, passamos por várias mudanças de nomes e
@@ -131,7 +131,7 @@ export default function About() {
             <div className="w-full">
               <VehicleGallery
                 images={STORE_IMAGES}
-                vehicleTitle="ML MOTOSCAR"
+                vehicleTitle="ML Motos Car"
                 showThumbnails={false}
                 showPagination={true}
               />

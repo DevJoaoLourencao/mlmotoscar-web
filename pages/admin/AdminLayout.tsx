@@ -140,7 +140,7 @@ export default function AdminLayout() {
     ) : (
       <span className="flex flex-col leading-none">
         <span className="text-[15px] font-bold tracking-tight text-foreground">
-          ML MOTOSCAR
+          ML Motos Car
         </span>
         <span className="mt-1 text-[11px] font-medium text-muted-foreground">
           Painel da loja
@@ -363,7 +363,7 @@ export default function AdminLayout() {
             to="/admin"
             className="text-[15px] font-bold tracking-tight outline-none focus-visible:underline"
           >
-            ML MOTOSCAR
+            ML Motos Car
           </Link>
           <button
             type="button"

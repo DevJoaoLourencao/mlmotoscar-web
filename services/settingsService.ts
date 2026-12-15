@@ -2,7 +2,7 @@ import { AppSettings } from "../types";
 import { supabase } from "./supabase";
 
 const DEFAULT_SETTINGS: AppSettings = {
-  storeName: "MLMOTOSCAR",
+  storeName: "ML Motos Car",
   logoLight: undefined,
   logoDark: undefined,
   favicon: undefined,

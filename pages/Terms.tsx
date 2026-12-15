@@ -181,7 +181,7 @@ export default function Terms() {
     <div className="flex flex-col min-h-screen">
       <SEO
         title="Termos de Uso"
-        description="Termos de uso do site da ML MOTOSCAR: anúncios e preços, simulação de financiamento, contato pelo WhatsApp e garantia dos veículos."
+        description="Termos de uso do site da ML Motos Car: anúncios e preços, simulação de financiamento, contato pelo WhatsApp e garantia dos veículos."
         url="/termos"
       />
 
