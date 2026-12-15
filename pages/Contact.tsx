@@ -39,7 +39,7 @@ export default function Contact() {
     <div className="container mx-auto px-10 md:px-4 py-16 md:py-24 animate-fade-in-up">
       <SEO
         title="Telefone, WhatsApp e Endereço em Marília"
-        description="Entre em contato com a ML MOTOSCAR. Estamos em Marília, SP, prontos para ajudar você a encontrar o veículo ideal. WhatsApp, telefone e endereço."
+        description="Entre em contato com a ML Motos Car. Estamos em Marília, SP, prontos para ajudar você a encontrar o veículo ideal. WhatsApp, telefone e endereço."
         url="/contato"
         breadcrumb={[
           { name: "Início", url: "/" },
@@ -184,8 +184,8 @@ export default function Contact() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="absolute inset-0"
-                title="Localização da ML MOTOSCAR no Google Maps"
-                aria-label="Mapa com localização da loja ML MOTOSCAR"
+                title="Localização da ML Motos Car no Google Maps"
+                aria-label="Mapa com localização da loja ML Motos Car"
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-muted text-center px-6">

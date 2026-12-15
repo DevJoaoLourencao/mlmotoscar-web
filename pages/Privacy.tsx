@@ -211,7 +211,7 @@ export default function Privacy() {
     <div className="flex flex-col min-h-screen">
       <SEO
         title="Política de Privacidade"
-        description="Política de privacidade da ML MOTOSCAR: o site não usa cookies e não guarda cadastro. Veja quais dados chegam até nós pelo WhatsApp e como pedir a exclusão (LGPD)."
+        description="Política de privacidade da ML Motos Car: o site não usa cookies e não guarda cadastro. Veja quais dados chegam até nós pelo WhatsApp e como pedir a exclusão (LGPD)."
         url="/privacidade"
       />
 

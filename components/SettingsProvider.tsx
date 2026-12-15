@@ -25,7 +25,7 @@ interface SettingsProviderProps {
 
 export function SettingsProvider({ children }: SettingsProviderProps) {
   const [settings, setSettings] = useState<AppSettings>({
-    storeName: "MLMOTOSCAR",
+    storeName: "ML Motos Car",
     primaryColor: "#ff0000",
     secondaryColor: "#1f2937",
     whatsappColor: "#25D366",

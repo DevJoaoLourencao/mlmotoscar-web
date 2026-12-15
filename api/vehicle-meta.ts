@@ -17,10 +17,10 @@ interface ApiResponse {
 }
 
 const BASE_URL = "https://www.mlmotoscar.com.br";
-const BASE_TITLE = "ML MOTOSCAR";
+const BASE_TITLE = "ML Motos Car";
 const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
 const DEFAULT_DESCRIPTION =
-  "ML MOTOSCAR — loja de motos e carros em Marília, SP. Amplo estoque de seminovos com qualidade, segurança e preço justo. Financiamento disponível.";
+  "ML Motos Car — loja de motos usadas e seminovas em Marília, SP. Procedência verificada, baixa quilometragem, garantia de motor e câmbio e financiamento facilitado.";
 
 const escapeHtml = (value: string) =>
   value
@@ -186,7 +186,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const title = `${vehicle.brand} ${vehicle.model} ${vehicle.year} | ${BASE_TITLE}`;
     const description = `${priceLabel} • ${vehicle.mileage?.toLocaleString("pt-BR") ?? 0} km. ${
       vehicle.description?.trim() ||
-      "Seminovo com qualidade na ML MOTOSCAR, Marília SP."
+      "Procedência verificada e garantia na ML Motos Car, Marília SP."
     }`;
     const image = await previewImage(vehicle.images?.[0]);
 

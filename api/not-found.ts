@@ -27,7 +27,7 @@ const FALLBACK_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Página não encontrada | ML MOTOSCAR</title>
+<title>Página não encontrada | ML Motos Car</title>
 <meta name="robots" content="noindex, follow" />
 </head>
 <body>

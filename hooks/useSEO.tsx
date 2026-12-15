@@ -13,10 +13,10 @@ interface SEOProps {
   breadcrumb?: { name: string; url: string }[];
 }
 
-const BASE_TITLE = "ML MOTOSCAR";
+const BASE_TITLE = "ML Motos Car";
 const BASE_URL = "https://www.mlmotoscar.com.br";
 const DEFAULT_DESCRIPTION =
-  "ML MOTOSCAR — loja de motos e carros seminovos em Marília, SP. Estoque revisado, financiamento facilitado e avaliação do seu usado na troca.";
+  "ML Motos Car — loja de motos usadas e seminovas em Marília, SP. Procedência verificada, baixa quilometragem, garantia de motor e câmbio e financiamento facilitado.";
 const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
 
 // O react-helmet-async injeta o conteudo de <script> via dangerouslySetInnerHTML,
@@ -77,7 +77,7 @@ export function SEO({
 }: SEOProps) {
   useDropFallbackTags();
 
-  const fullTitle = title ? `${title} | ${BASE_TITLE}` : `${BASE_TITLE} | Motos e Carros Seminovos em Marília - SP`;
+  const fullTitle = title ? `${title} | ${BASE_TITLE}` : `${BASE_TITLE} | Motos Usadas e Seminovas em Marília - SP`;
   const canonicalUrl = url ? `${BASE_URL}${url}` : undefined;
 
   return (

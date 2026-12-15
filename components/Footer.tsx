@@ -35,9 +35,9 @@ export default function Footer() {
               />
             </Link>
             <p className="text-muted-foreground leading-relaxed max-w-xs">
-              Sua loja de confiança com foco em qualidade, segurança e
-              preço justo. Amplo estoque de veículos novos e seminovos para você
-              encontrar o carro ou moto ideal.
+              Motos usadas e seminovas com procedência verificada, baixa
+              quilometragem e garantia de motor e câmbio. Também trabalhamos
+              com carros seminovos.
             </p>
             {(settings.socialInstagram || settings.socialFacebook) && (
               <div className="flex space-x-4 pt-2">
@@ -46,7 +46,7 @@ export default function Footer() {
                     href={settings.socialInstagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Siga a ML MOTOSCAR no Instagram (abre em nova aba)"
+                    aria-label="Siga a ML Motos Car no Instagram (abre em nova aba)"
                     className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-white transition-all"
                   >
                     <Instagram className="h-4 w-4" aria-hidden="true" />
@@ -57,7 +57,7 @@ export default function Footer() {
                     href={settings.socialFacebook}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Siga a ML MOTOSCAR no Facebook (abre em nova aba)"
+                    aria-label="Siga a ML Motos Car no Facebook (abre em nova aba)"
                     className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-white transition-all"
                   >
                     <Facebook className="h-4 w-4" aria-hidden="true" />
