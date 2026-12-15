@@ -6,9 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-seo-fallback>ML MOTOSCAR | Motos e Carros Seminovos em Marília - SP</title>
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <!-- Favicon.
+       O Google escolhe o ícone da busca lendo este HTML cru e o /favicon.ico,
+       sem executar JavaScript. O favicon configurado no painel é aplicado por
+       hooks/useFavicon.ts, o que funciona para quem navega mas nunca chega na
+       busca — por isso os arquivos abaixo precisam ser o logo de verdade, e
+       quadrados, que é exigência do Google. Trocar o ícone pelo painel não
+       muda o que aparece no Google; para isso, troque estes arquivos. -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
   <!-- Sem <link rel="canonical"> aqui de propósito: cada página declara o seu
