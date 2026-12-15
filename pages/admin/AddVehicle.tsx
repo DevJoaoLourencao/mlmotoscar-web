@@ -32,7 +32,7 @@ import { validateVehicle } from "../../validations/vehicleSchema";
 
 // Múltiplos de 50 cobrem quase tudo, menos as cilindradas quebradas que
 // existem de fato no mercado — 125 é a mais vendida delas.
-const EXTRA_ENGINE_DISPLACEMENTS = [125];
+const EXTRA_ENGINE_DISPLACEMENTS = [125, 160];
 const COMMON_ENGINE_DISPLACEMENTS = [
   ...Array.from({ length: 26 }, (_, index) => (index + 1) * 50),
   ...EXTRA_ENGINE_DISPLACEMENTS,
@@ -61,6 +61,7 @@ export default function AddVehicle() {
     year: new Date().getFullYear(),
     mileage: 0,
     engine_displacement: null,
+    is_electric: false,
     color: "",
     description: "",
     images: [],
@@ -133,6 +134,7 @@ export default function AddVehicle() {
           year: vehicle.year,
           mileage: vehicle.mileage,
           engine_displacement: vehicle.engine_displacement ?? null,
+          is_electric: vehicle.is_electric ?? false,
           color: vehicle.color || "",
           description: vehicle.description,
           images: vehicle.images || [],
@@ -302,6 +304,7 @@ export default function AddVehicle() {
       setFormData((prev) => ({
         ...prev,
         type: value as Vehicle["type"],
+        is_electric: false,
         engine_displacement: null,
         brand_id: "",
         model_id: "",
@@ -348,6 +351,28 @@ export default function AddVehicle() {
         ...prev,
         engine_displacement: value === "custom" ? undefined : Number(value),
       }));
+    }
+
+    clearEngineDisplacementError();
+  };
+
+  /**
+   * Marca o veículo como elétrico.
+   *
+   * Motinha elétrica não tem cilindrada nem placa, então os dois campos são
+   * limpos e desabilitados — deixá-los editáveis só convidava a inventar um
+   * valor para o formulário aceitar.
+   */
+  const handleElectricToggle = (checked: boolean) => {
+    setFormData((prev) => ({
+      ...prev,
+      is_electric: checked,
+      ...(checked ? { engine_displacement: null, plate_end: "" } : {}),
+    }));
+
+    if (checked) {
+      setEngineDisplacementSelection("");
+      setCarEngineLitersInput("");
     }
 
     clearEngineDisplacementError();
@@ -496,6 +521,27 @@ export default function AddVehicle() {
                     {validationErrors.type}
                   </p>
                 )}
+
+                {formData.type === "moto" && (
+                  <div className="flex items-start gap-2 pt-1">
+                    <input
+                      type="checkbox"
+                      id="is_electric"
+                      checked={!!formData.is_electric}
+                      onChange={(e) => handleElectricToggle(e.target.checked)}
+                      className="mt-0.5 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <Label
+                      htmlFor="is_electric"
+                      className="text-foreground font-normal leading-tight"
+                    >
+                      Elétrica
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        (sem cilindrada e sem placa)
+                      </span>
+                    </Label>
+                  </div>
+                )}
               </div>
 
               {/* Marca e Modelo - Combobox com busca */}
@@ -586,52 +632,6 @@ export default function AddVehicle() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-foreground">Preço de Venda (R$) *</Label>
-                  <Input
-                    type="text"
-                    name="price"
-                    value={formatCurrencyDisplay(formData.price)}
-                    onChange={handlePriceChange}
-                    placeholder="R$ 0,00"
-                    required
-                    className={
-                      validationErrors.price
-                        ? "bg-background border-red-500 dark:border-red-400 text-foreground"
-                        : "bg-background border-input text-foreground"
-                    }
-                  />
-                  {validationErrors.price && (
-                    <p className="text-sm text-red-600 dark:text-red-400">
-                      {validationErrors.price}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-foreground">
-                    Custo de Aquisição (R$)
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">(uso interno)</span>
-                  </Label>
-                  <Input
-                    type="text"
-                    name="purchase_price"
-                    value={formatCurrencyDisplay(formData.purchase_price)}
-                    onChange={handlePurchasePriceChange}
-                    placeholder="R$ 0,00"
-                    className="bg-background border-input text-foreground"
-                  />
-                  {formData.price && formData.purchase_price && formData.price > 0 && formData.purchase_price > 0 && (
-                    <p className="text-xs text-green-600 dark:text-green-400">
-                      Margem bruta:{" "}
-                      <strong>
-                        {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(formData.price - formData.purchase_price)}
-                      </strong>
-                    </p>
-                  )}
-                </div>
-              </div>
-
               {/* Ano e Quilometragem */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
@@ -695,8 +695,21 @@ export default function AddVehicle() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-foreground">
-                    {formData.type === "moto" ? "Cilindrada (cc) *" : "Motor (L)"}
+                    {formData.type === "moto"
+                      ? formData.is_electric
+                        ? "Cilindrada (cc)"
+                        : "Cilindrada (cc) *"
+                      : "Motor (L)"}
                   </Label>
+                  {formData.is_electric ? (
+                    <Input
+                      value="Não se aplica"
+                      disabled
+                      readOnly
+                      className="bg-muted border-input text-muted-foreground"
+                    />
+                  ) : (
+                    <>
                   <Select
                     value={engineDisplacementSelection}
                     onValueChange={handleEngineDisplacementChange}
@@ -777,6 +790,8 @@ export default function AddVehicle() {
                       }
                     />
                   )}
+                    </>
+                  )}
                   {validationErrors.engine_displacement && (
                     <p className="text-sm text-red-600 dark:text-red-400">
                       {validationErrors.engine_displacement}
@@ -803,17 +818,71 @@ export default function AddVehicle() {
                   <Label className="text-foreground">Placa</Label>
                   <Input
                     name="plate_end"
-                    value={formData.plate_end}
+                    value={formData.is_electric ? "" : formData.plate_end}
                     onChange={(e) => {
                       const value = e.target.value
                         .replace(/[^a-zA-Z0-9]/g, "")
                         .toUpperCase();
                       setFormData((prev) => ({ ...prev, plate_end: value }));
                     }}
-                    placeholder="Ex: ABC1234"
+                    placeholder={
+                      formData.is_electric ? "Não se aplica" : "Ex: ABC1234"
+                    }
                     maxLength={7}
-                    className="bg-background border-input text-foreground uppercase"
+                    disabled={formData.is_electric}
+                    className={
+                      formData.is_electric
+                        ? "bg-muted border-input text-muted-foreground"
+                        : "bg-background border-input text-foreground uppercase"
+                    }
                   />
+                </div>
+              </div>
+
+              {/* Valores */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-foreground">Preço de Venda (R$) *</Label>
+                  <Input
+                    type="text"
+                    name="price"
+                    value={formatCurrencyDisplay(formData.price)}
+                    onChange={handlePriceChange}
+                    placeholder="R$ 0,00"
+                    required
+                    className={
+                      validationErrors.price
+                        ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                        : "bg-background border-input text-foreground"
+                    }
+                  />
+                  {validationErrors.price && (
+                    <p className="text-sm text-red-600 dark:text-red-400">
+                      {validationErrors.price}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">
+                    Custo de Aquisição (R$)
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">(uso interno)</span>
+                  </Label>
+                  <Input
+                    type="text"
+                    name="purchase_price"
+                    value={formatCurrencyDisplay(formData.purchase_price)}
+                    onChange={handlePurchasePriceChange}
+                    placeholder="R$ 0,00"
+                    className="bg-background border-input text-foreground"
+                  />
+                  {formData.price && formData.purchase_price && formData.price > 0 && formData.purchase_price > 0 && (
+                    <p className="text-xs text-green-600 dark:text-green-400">
+                      Margem bruta:{" "}
+                      <strong>
+                        {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(formData.price - formData.purchase_price)}
+                      </strong>
+                    </p>
+                  )}
                 </div>
               </div>
 

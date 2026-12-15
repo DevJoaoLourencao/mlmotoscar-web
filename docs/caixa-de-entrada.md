@@ -22,9 +22,11 @@ Meta ──► api/whatsapp-webhook.ts (Vercel) ──► Supabase (leads, lead_
 - Os três canais só permitem resposta livre **até 24h** depois da última
   mensagem do cliente. Passou disso, o campo de resposta some e só volta
   quando o cliente escrever de novo.
-- Mensagem respondida pelo app do Instagram ou do Messenger também entra no
-  histórico, pelo eco que a Meta manda. O WhatsApp não tem eco: o que for
-  respondido pelo celular não aparece aqui.
+- Mensagem respondida pelo app do **Messenger** também entra no histórico,
+  pelo eco que a Meta manda. **Instagram e WhatsApp não têm eco**: o Instagram
+  não oferece `message_echoes` na lista de assinaturas da conta, e o WhatsApp
+  não tem o campo. Nos dois, o que for respondido pelo celular não aparece
+  aqui — e a conversa segue marcada como não respondida.
 
 ## 1. Banco de dados (Supabase)
 
@@ -112,7 +114,7 @@ mensagens:
 |---|---|
 | WhatsApp | `messages` |
 | Messenger | `messages`, `message_echoes` |
-| Instagram | `messages`, `message_echoes` |
+| Instagram | `messages` (não existe `message_echoes` aqui) |
 
 O nome do arquivo é `whatsapp-webhook` por motivo histórico — hoje ele atende
 os três. Renomear obrigaria a reconfigurar a URL nos três produtos, com

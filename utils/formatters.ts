@@ -28,12 +28,25 @@ export const formatMileage = (value: number): string =>
 export const formatEngineDisplacement = (
   type: Vehicle["type"],
   displacement?: number | null,
+  isElectric?: boolean | null,
 ): string | null => {
+  // Elétrico não tem cilindrada para formatar, mas tem o que dizer: sem isto
+  // a linha some da ficha e o veículo parece estar com cadastro incompleto.
+  if (isElectric) return "Elétrica";
   if (displacement == null || displacement <= 0) return null;
   if (type === "moto") {
     return `${new Intl.NumberFormat("pt-BR").format(displacement)} cc`;
   }
   return `${(displacement / 1000).toFixed(1)} L`;
+};
+
+/** Rótulo que acompanha o valor acima na ficha do veículo. */
+export const engineDisplacementLabel = (
+  type: Vehicle["type"],
+  isElectric?: boolean | null,
+): string => {
+  if (isElectric) return "Motorização";
+  return type === "moto" ? "Cilindrada" : "Motor";
 };
 
 /** Formata número para exibição em campo de preço; retorna "" quando valor é 0 ou undefined */

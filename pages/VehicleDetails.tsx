@@ -23,7 +23,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
 import { getVehicleByParam } from "../services/vehicleService";
 import { Vehicle } from "../types";
-import { formatEngineDisplacement } from "../utils/formatters";
+import { engineDisplacementLabel, formatEngineDisplacement } from "../utils/formatters";
 import { isFinanceable } from "../utils/financing";
 import { getVehicleSlug } from "../utils/vehicleSlug";
 import { CARD_TITLE, PAGE_TITLE } from "../constants/typography";
@@ -367,15 +367,17 @@ export default function VehicleDetails() {
                   {formatEngineDisplacement(
                     vehicle.type,
                     vehicle.engine_displacement,
+                    vehicle.is_electric,
                   ) && (
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                        {vehicle.type === "moto" ? "Cilindrada" : "Motor"}
+                        {engineDisplacementLabel(vehicle.type, vehicle.is_electric)}
                       </p>
                       <p className="text-sm md:text-base font-medium text-foreground">
                         {formatEngineDisplacement(
                           vehicle.type,
                           vehicle.engine_displacement,
+                          vehicle.is_electric,
                         )}
                       </p>
                     </div>
