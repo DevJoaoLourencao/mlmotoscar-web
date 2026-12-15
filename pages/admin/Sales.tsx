@@ -976,9 +976,8 @@ export default function Sales() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem
                                   onClick={() => openDetailsModal(sale)}
-                                  className="cursor-pointer"
                                 >
-                                  <Eye className="h-4 w-4 mr-2" />
+                                  <Eye />
                                   Ver Detalhes
                                 </DropdownMenuItem>
                               </DropdownMenuContent>

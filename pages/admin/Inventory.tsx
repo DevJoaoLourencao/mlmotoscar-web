@@ -47,6 +47,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
 import { getSaleByVehicleId } from "../../services/salesService";
@@ -711,8 +712,7 @@ export default function Inventory() {
                                   onClick={() =>
                                     handleViewSaleDetails(vehicle.id)
                                   }
-                                  className="flex items-center gap-2 text-primary hover:bg-primary/10 focus:bg-primary/10"
-                                >
+                                                                  >
                                   <Eye className="h-4 w-4" />
                                   Ver Detalhes da Venda
                                 </DropdownMenuItem>
@@ -720,7 +720,7 @@ export default function Inventory() {
                                   onClick={() =>
                                     handleMarkAvailable(vehicle.id)
                                   }
-                                  className="flex items-center gap-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 hover:text-blue-700 focus:bg-blue-50 focus:text-blue-700"
+                                  variant="success"
                                 >
                                   <CheckCircle className="h-4 w-4" />
                                   Marcar como disponível
@@ -729,7 +729,7 @@ export default function Inventory() {
                             ) : (
                               <DropdownMenuItem
                                 onClick={() => handleSellVehicle(vehicle.id)}
-                                className="flex items-center gap-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 hover:text-green-700 focus:bg-green-50 focus:text-green-700"
+                                variant="success"
                               >
                                 <CheckCircle className="h-4 w-4" />
                                 Registrar Venda
@@ -737,7 +737,6 @@ export default function Inventory() {
                             )}
                             <DropdownMenuItem
                               onClick={() => handleShareVehicle(vehicle)}
-                              className="flex items-center gap-2"
                             >
                               <Copy className="h-4 w-4" /> Compartilhar
                             </DropdownMenuItem>
@@ -745,13 +744,13 @@ export default function Inventory() {
                               onClick={() =>
                                 navigate(`/admin/estoque/editar/${vehicle.id}`)
                               }
-                              className="flex items-center gap-2"
                             >
                               <Edit className="h-4 w-4" /> Editar
                             </DropdownMenuItem>
+                            <DropdownMenuSeparator />
                             <DropdownMenuItem
                               onClick={() => setVehicleToDelete(vehicle.id)}
-                              className="flex items-center gap-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-700 focus:bg-red-50 focus:text-red-700"
+                              variant="danger"
                             >
                               <Trash2 className="h-4 w-4" /> Excluir
                             </DropdownMenuItem>
@@ -825,7 +824,6 @@ export default function Inventory() {
                                 onClick={() =>
                                   handleViewVehicleDetails(vehicle)
                                 }
-                                className="flex items-center gap-2"
                               >
                                 <Eye className="h-4 w-4" /> Ver Detalhes
                               </DropdownMenuItem>
@@ -835,8 +833,7 @@ export default function Inventory() {
                                     onClick={() =>
                                       handleViewSaleDetails(vehicle.id)
                                     }
-                                    className="flex items-center gap-2 text-primary hover:bg-primary/10 focus:bg-primary/10"
-                                  >
+                                                                      >
                                     <Eye className="h-4 w-4" />
                                     Ver Detalhes da Venda
                                   </DropdownMenuItem>
@@ -844,7 +841,7 @@ export default function Inventory() {
                                     onClick={() =>
                                       handleMarkAvailable(vehicle.id)
                                     }
-                                    className="flex items-center gap-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 hover:text-blue-700 focus:bg-blue-50 focus:text-blue-700"
+                                    variant="success"
                                   >
                                     <CheckCircle className="h-4 w-4" />
                                     Marcar como disponível
@@ -853,7 +850,7 @@ export default function Inventory() {
                               ) : (
                                 <DropdownMenuItem
                                   onClick={() => handleSellVehicle(vehicle.id)}
-                                  className="flex items-center gap-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 hover:text-green-700 focus:bg-green-50 focus:text-green-700"
+                                  variant="success"
                                 >
                                   <CheckCircle className="h-4 w-4" />
                                   Registrar Venda
@@ -861,7 +858,6 @@ export default function Inventory() {
                               )}
                               <DropdownMenuItem
                                 onClick={() => handleShareVehicle(vehicle)}
-                                className="flex items-center gap-2"
                               >
                                 <Copy className="h-4 w-4" /> Compartilhar
                               </DropdownMenuItem>
@@ -871,13 +867,13 @@ export default function Inventory() {
                                     `/admin/estoque/editar/${vehicle.id}`,
                                   )
                                 }
-                                className="flex items-center gap-2"
                               >
                                 <Edit className="h-4 w-4" /> Editar
                               </DropdownMenuItem>
+                              <DropdownMenuSeparator />
                               <DropdownMenuItem
                                 onClick={() => setVehicleToDelete(vehicle.id)}
-                                className="flex items-center gap-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-700 focus:bg-red-50 focus:text-red-700"
+                                variant="danger"
                               >
                                 <Trash2 className="h-4 w-4" /> Excluir
                               </DropdownMenuItem>
