@@ -61,6 +61,7 @@ import {
   engineDisplacementLabel,
   formatCurrencyBRL,
   formatEngineDisplacement,
+  formatMileage,
 } from "../../utils/formatters";
 import { buildVehicleUrl } from "../../utils/vehicleSlug";
 
@@ -369,9 +370,12 @@ export default function Inventory() {
   };
 
   const handleShareVehicle = (vehicle: Vehicle) => {
+    // Sem km confiável a linha sai do anúncio: melhor não falar do que mandar
+    // "0 km" para um cliente numa moto que rodou.
+    const mileage = formatMileage(vehicle.mileage, vehicle.year);
     const text = `🔥 *Oportunidade* 🔥\n\n🚗 ${vehicle.title}\n📅 Ano: ${
       vehicle.year
-    }\n🏁 Km: ${vehicle.mileage}\n\n💰 *${new Intl.NumberFormat("pt-BR", {
+    }${mileage ? `\n🏁 Km: ${mileage}` : ""}\n\n💰 *${new Intl.NumberFormat("pt-BR", {
       style: "currency",
       currency: "BRL",
     }).format(vehicle.price)}*\n\n🔗 Fotos e detalhes: ${vehicleUrl(vehicle)}`;
@@ -1219,7 +1223,10 @@ export default function Inventory() {
                       Quilometragem:
                     </span>
                     <p className="text-sm font-medium">
-                      {selectedVehicle.mileage.toLocaleString("pt-BR")} km
+                      {formatMileage(
+                        selectedVehicle.mileage,
+                        selectedVehicle.year,
+                      ) ?? "Não informada"}
                     </p>
                   </div>
                   {formatEngineDisplacement(

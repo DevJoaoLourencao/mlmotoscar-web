@@ -23,7 +23,11 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
 import { getVehicleByParam } from "../services/vehicleService";
 import { Vehicle } from "../types";
-import { engineDisplacementLabel, formatEngineDisplacement } from "../utils/formatters";
+import {
+  engineDisplacementLabel,
+  formatEngineDisplacement,
+  formatMileage,
+} from "../utils/formatters";
 import { isFinanceable } from "../utils/financing";
 import { getVehicleSlug } from "../utils/vehicleSlug";
 import { CARD_TITLE, PAGE_TITLE } from "../constants/typography";
@@ -210,6 +214,7 @@ export default function VehicleDetails() {
   const estimatedInstallment = (estimatedFinanced * 2) / 48;
 
   const financeable = isFinanceable(vehicle);
+  const mileage = formatMileage(vehicle.mileage, vehicle.year);
 
   const tabs: { id: ContactTab; label: string; icon: typeof MessageCircle }[] =
     [
@@ -234,11 +239,17 @@ export default function VehicleDetails() {
     model: vehicle.model,
     modelDate: String(vehicle.year),
     image: images[0] || undefined,
-    mileageFromOdometer: {
-      "@type": "QuantitativeValue",
-      value: vehicle.mileage,
-      unitCode: "KMT",
-    },
+    // Sem quilometragem confiável o campo sai do schema: declarar 0 km a um
+    // buscador é a mesma promessa falsa que mostrá-lo na tela.
+    ...(mileage
+      ? {
+          mileageFromOdometer: {
+            "@type": "QuantitativeValue",
+            value: vehicle.mileage,
+            unitCode: "KMT",
+          },
+        }
+      : {}),
     color: vehicle.color || undefined,
     offers: {
       "@type": "Offer",
@@ -253,7 +264,9 @@ export default function VehicleDetails() {
     <div className="flex flex-col min-h-screen bg-background">
       <SEO
         title={`${vehicle.brand} ${vehicle.model} ${vehicle.year} em Marília`}
-        description={`${vehicle.brand} ${vehicle.model} ${vehicle.year} - ${vehicle.mileage.toLocaleString()} km - ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(vehicle.price)}. Procedência verificada e garantia na ML Motos Car, Marília SP.`}
+        description={`${vehicle.brand} ${vehicle.model} ${vehicle.year}${
+          mileage ? ` - ${mileage}` : ""
+        } - ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(vehicle.price)}. Procedência verificada e garantia na ML Motos Car, Marília SP.`}
         image={images[0]}
         url={`/estoque/${getVehicleSlug(vehicle)}`}
         jsonLd={vehicleJsonLd}
@@ -361,7 +374,7 @@ export default function VehicleDetails() {
                       Quilometragem
                     </p>
                     <p className="text-sm md:text-base font-medium text-foreground">
-                      {vehicle.mileage.toLocaleString()} km
+                      {mileage ?? "Não informada"}
                     </p>
                   </div>
                   {formatEngineDisplacement(

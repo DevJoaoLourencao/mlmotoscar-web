@@ -12,7 +12,12 @@ import ImageUpload from "../../components/ImageUpload";
 import { Button, Card, CardContent, Input, Label } from "../../components/ui/core";
 import { Combobox } from "../../components/ui/combobox";
 import { COLOR_OPTIONS } from "../../constants/colors";
-import { formatCurrencyDisplay, parseCurrencyInput } from "../../utils/formatters";
+import {
+  formatCurrencyDisplay,
+  formatIntegerDisplay,
+  parseCurrencyInput,
+  parseIntegerInput,
+} from "../../utils/formatters";
 import {
   Select,
   SelectContent,
@@ -417,6 +422,37 @@ export default function AddVehicle() {
     }
   };
 
+  // Campo mascarado, igual ao do preço. Com `type="number"` o navegador
+  // devolvia "44.000" e `Number()` lia 44, truncando a quilometragem de quem
+  // digita o ponto de milhar.
+  const handleMileageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData((prev) => ({
+      ...prev,
+      mileage: parseIntegerInput(e.target.value),
+    }));
+
+    if (validationErrors.mileage) {
+      const newErrors = { ...validationErrors };
+      delete newErrors.mileage;
+      setValidationErrors(newErrors);
+    }
+  };
+
+  // Cilindrada de moto é inteiro, e sofria do mesmo truncamento da
+  // quilometragem: "1.000" cc virava 1 cc ao passar por `Number()`.
+  const handleMotoEngineDisplacementChange = (value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      engine_displacement: parseIntegerInput(value) ?? null,
+    }));
+
+    if (validationErrors.engine_displacement) {
+      const newErrors = { ...validationErrors };
+      delete newErrors.engine_displacement;
+      setValidationErrors(newErrors);
+    }
+  };
+
   const handlePurchasePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const numericValue = parseCurrencyInput(e.target.value);
     setFormData((prev) => ({ ...prev, purchase_price: numericValue }));
@@ -674,12 +710,12 @@ export default function AddVehicle() {
                 <div className="space-y-2">
                   <Label className="text-foreground">Quilometragem (km) *</Label>
                   <Input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
                     name="mileage"
-                    value={formData.mileage === undefined ? "" : formData.mileage}
-                    onChange={handleInputChange}
+                    value={formatIntegerDisplay(formData.mileage)}
+                    onChange={handleMileageChange}
                     required
-                    min="0"
                     placeholder="0"
                     className={
                       validationErrors.mileage
@@ -771,7 +807,7 @@ export default function AddVehicle() {
                       }
                       onChange={(event) =>
                         formData.type === "moto"
-                          ? handleInputChange(event)
+                          ? handleMotoEngineDisplacementChange(event.target.value)
                           : handleCarEngineLitersChange(event.target.value)
                       }
                       required={formData.type === "moto"}

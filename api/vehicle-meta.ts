@@ -183,8 +183,18 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       currency: "BRL",
     }).format(vehicle.price);
 
+    // Zero só é quilometragem de verdade em veículo do ano; num usado é
+    // cadastro em branco, e o preview não anuncia "0 km" por conta disso.
+    // (regra duplicada de utils/formatters.ts — este arquivo não importa nada)
+    const mileageLabel =
+      vehicle.mileage > 0
+        ? `${vehicle.mileage.toLocaleString("pt-BR")} km`
+        : vehicle.year >= new Date().getFullYear()
+          ? "0 km"
+          : null;
+
     const title = `${vehicle.brand} ${vehicle.model} ${vehicle.year} | ${BASE_TITLE}`;
-    const description = `${priceLabel} • ${vehicle.mileage?.toLocaleString("pt-BR") ?? 0} km. ${
+    const description = `${priceLabel}${mileageLabel ? ` • ${mileageLabel}` : ""}. ${
       vehicle.description?.trim() ||
       "Procedência verificada e garantia na ML Motos Car, Marília SP."
     }`;

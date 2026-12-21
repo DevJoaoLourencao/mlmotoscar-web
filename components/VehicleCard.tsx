@@ -46,9 +46,10 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
     vehicle.engine_displacement,
     vehicle.is_electric,
   );
+  const mileage = formatMileage(vehicle.mileage, vehicle.year);
   const specs = [
     { icon: Calendar, label: String(vehicle.year) },
-    { icon: Gauge, label: formatMileage(vehicle.mileage) },
+    mileage && { icon: Gauge, label: mileage },
     engineDisplacement && { icon: Cog, label: engineDisplacement },
     vehicle.color && { icon: Palette, label: vehicle.color },
   ].filter(
@@ -60,9 +61,9 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
       to={`/estoque/${getVehicleSlug(vehicle)}`}
       className="group block h-full rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       style={index ? { animationDelay: `${index * 100}ms` } : undefined}
-      aria-label={`Ver detalhes de ${name} ${vehicle.year}, ${formatMileage(
-        vehicle.mileage,
-      )}, ${formatPriceShort(vehicle.price)}`}
+      aria-label={`Ver detalhes de ${name} ${vehicle.year}, ${
+        mileage ? `${mileage}, ` : ""
+      }${formatPriceShort(vehicle.price)}`}
     >
       <Card className="h-full flex flex-col overflow-hidden border-border bg-card hover:border-primary/50">
         {/* Imagem */}
