@@ -1,5 +1,6 @@
 import * as yup from "yup";
 import { Vehicle } from "../types";
+import { isZeroKmPlausible } from "../utils/formatters";
 
 export const vehicleSchema: yup.Schema<Partial<Vehicle>> = yup.object({
   title: yup.string().optional().nullable(),
@@ -100,6 +101,17 @@ export const vehicleSchema: yup.Schema<Partial<Vehicle>> = yup.object({
       return value !== undefined && value !== null && !isNaN(value);
     })
     .min(0, "Quilometragem não pode ser negativa")
+    // Zero passava direto e ia pro site como "0 km" num carro de 1995: o
+    // cadastro em branco virava promessa de veículo novo na vitrine.
+    .test(
+      "zero-km-apenas-em-veiculo-do-ano",
+      "Quilometragem 0 só vale para veículo do ano. Informe a quilometragem real.",
+      function (value) {
+        if (value !== 0) return true;
+        const year = this.parent?.year;
+        return typeof year !== "number" || isZeroKmPlausible(year);
+      },
+    )
     .max(9999999, "Quilometragem máxima é 9.999.999 km")
     .integer("Quilometragem deve ser um número inteiro")
     .typeError("Quilometragem deve ser um número válido"),

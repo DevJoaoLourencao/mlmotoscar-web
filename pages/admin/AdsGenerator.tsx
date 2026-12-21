@@ -23,6 +23,7 @@ import {
 } from "../../components/ui/core";
 import { getVehicles } from "../../services/vehicleService";
 import { Vehicle } from "../../types";
+import { formatMileage } from "../../utils/formatters";
 
 export default function AdsGenerator() {
   const { settings } = useSettings();
@@ -65,11 +66,13 @@ export default function AdsGenerator() {
     }).format(v.price);
 
     const veiculo = v.type === "moto" ? "sua moto" : "seu carro";
+    const mileage = formatMileage(v.mileage, v.year);
 
     const corpo = [
       v.title.toUpperCase(),
       `📅 Ano: ${v.year}`,
-      `🏁 Quilometragem: ${v.mileage.toLocaleString("pt-BR")} km`,
+      // Veículo sem km confiável não leva a linha: o anúncio vai pro cliente.
+      mileage && `🏁 Quilometragem: ${mileage}`,
       v.color ? `📍 Cor: ${v.color}` : null,
       "",
       `💰 VALOR: ${priceFormatted}`,
@@ -193,7 +196,10 @@ export default function AdsGenerator() {
                           {v.title}
                         </h3>
                         <p className="text-sm text-muted-foreground">
-                          {v.year} • {v.mileage}km
+                          {v.year}
+                          {formatMileage(v.mileage, v.year)
+                            ? ` • ${formatMileage(v.mileage, v.year)}`
+                            : ""}
                         </p>
                         <p className="text-primary font-bold text-xl mt-2">
                           {new Intl.NumberFormat("pt-BR", {
