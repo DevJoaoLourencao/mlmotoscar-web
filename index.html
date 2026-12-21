@@ -47,7 +47,16 @@
   <meta property="og:title" data-seo-fallback content="ML Motos Car | Motos Usadas e Seminovas em Marília - SP" />
   <meta property="og:description" data-seo-fallback
     content="Motos usadas e seminovas em Marília, SP. Procedência verificada, baixa quilometragem e financiamento facilitado." />
-  <meta property="og:image" data-seo-fallback content="https://www.mlmotoscar.com.br/logo.png" />
+  <!-- Imagem do preview (WhatsApp, Facebook, etc). Precisa ser a arte 1200x630
+       de /og-image.png, e nao /logo.png: aquele e o logo solto em fundo
+       transparente, com parte do desenho em branco, entao sumia no card claro e
+       o WhatsApp caia no icone do site. As dimensoes declaradas evitam que o
+       WhatsApp mostre a miniatura pequena no lugar do card grande. -->
+  <meta property="og:image" data-seo-fallback content="https://www.mlmotoscar.com.br/og-image.png" />
+  <meta property="og:image:type" data-seo-fallback content="image/png" />
+  <meta property="og:image:width" data-seo-fallback content="1200" />
+  <meta property="og:image:height" data-seo-fallback content="630" />
+  <meta property="og:image:alt" data-seo-fallback content="ML Motos Car" />
   <meta property="og:locale" data-seo-fallback content="pt_BR" />
   <meta property="og:site_name" data-seo-fallback content="ML Motos Car" />
 
@@ -55,7 +64,7 @@
   <meta name="twitter:card" data-seo-fallback content="summary_large_image" />
   <meta name="twitter:title" data-seo-fallback content="ML Motos Car | Motos Usadas e Seminovas em Marília - SP" />
   <meta name="twitter:description" data-seo-fallback content="Motos usadas e seminovas em Marília, SP. Procedência verificada e garantia." />
-  <meta name="twitter:image" data-seo-fallback content="https://www.mlmotoscar.com.br/logo.png" />
+  <meta name="twitter:image" data-seo-fallback content="https://www.mlmotoscar.com.br/og-image.png" />
 
   <!-- Structured Data: LocalBusiness -->
   <script type="application/ld+json">
@@ -65,8 +74,8 @@
     "name": "ML Motos Car",
     "description": "Loja de motos usadas e seminovas em Marília, SP. Também carros seminovos.",
     "url": "https://www.mlmotoscar.com.br",
-    "logo": "https://www.mlmotoscar.com.br/logo.png",
-    "image": "https://www.mlmotoscar.com.br/logo.png",
+    "logo": "https://www.mlmotoscar.com.br/og-image.png",
+    "image": "https://www.mlmotoscar.com.br/og-image.png",
     "telephone": "+55-14-99156-9560",
     "address": {
       "@type": "PostalAddress",

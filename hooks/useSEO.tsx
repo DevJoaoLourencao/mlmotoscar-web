@@ -17,7 +17,9 @@ const BASE_TITLE = "ML Motos Car";
 const BASE_URL = "https://www.mlmotoscar.com.br";
 const DEFAULT_DESCRIPTION =
   "ML Motos Car — loja de motos usadas e seminovas em Marília, SP. Procedência verificada, baixa quilometragem, garantia de motor e câmbio e financiamento facilitado.";
-const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
+// Arte 1200x630 com o logo em fundo preto. O /logo.png e o logo solto em fundo
+// transparente: parte dele e branca, entao sumia no card claro do WhatsApp.
+const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
 
 // O react-helmet-async injeta o conteudo de <script> via dangerouslySetInnerHTML,
 // e JSON.stringify nao escapa "<". Escapamos os caracteres que poderiam fechar a

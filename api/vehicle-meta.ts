@@ -18,7 +18,9 @@ interface ApiResponse {
 
 const BASE_URL = "https://www.mlmotoscar.com.br";
 const BASE_TITLE = "ML Motos Car";
-const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
+// Veiculo sem foto cai na arte de compartilhamento, nao no /logo.png: aquele
+// e o logo solto em fundo transparente, que some no card claro do WhatsApp.
+const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
 const DEFAULT_DESCRIPTION =
   "ML Motos Car — loja de motos usadas e seminovas em Marília, SP. Procedência verificada, baixa quilometragem, garantia de motor e câmbio e financiamento facilitado.";
 
