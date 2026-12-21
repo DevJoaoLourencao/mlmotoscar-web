@@ -646,7 +646,7 @@ export default function SettingsPage() {
                     name="phonePrimaryName"
                     value={formData.phonePrimaryName || ""}
                     onChange={handleInputChange}
-                    placeholder="Ex: Wagner Lourenção"
+                    placeholder="Ex: João Lourenção"
                     className="bg-background text-foreground"
                   />
                 </div>
@@ -656,7 +656,7 @@ export default function SettingsPage() {
                     name="phoneSecondaryName"
                     value={formData.phoneSecondaryName || ""}
                     onChange={handleInputChange}
-                    placeholder="Ex: João Lourenção"
+                    placeholder="Ex: Wagner Lourenção"
                     className="bg-background text-foreground"
                   />
                 </div>
