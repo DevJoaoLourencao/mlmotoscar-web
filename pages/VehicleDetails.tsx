@@ -40,6 +40,9 @@ export default function VehicleDetails() {
   const { settings } = useSettings();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [loading, setLoading] = useState(true);
+  // Separado de `vehicle === null` de propósito: "não consegui carregar" não é
+  // "não existe", e só o segundo pode virar noindex.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [activeTab, setActiveTab] = useState<ContactTab>("whatsapp");
   const contactCardRef = useRef<HTMLDivElement>(null);
 
@@ -56,18 +59,26 @@ export default function VehicleDetails() {
 
   useEffect(() => {
     if (id) {
-      getVehicleByParam(id).then((data) => {
-        setVehicle(data || null);
-        setLoading(false);
+      setLoading(true);
+      setLoadFailed(false);
 
-        // Redireciona links antigos (UUID completo) para a URL com slug amigável
-        if (data) {
-          const canonicalSlug = getVehicleSlug(data);
-          if (id !== canonicalSlug) {
-            navigate(`/estoque/${canonicalSlug}`, { replace: true });
+      getVehicleByParam(id)
+        .then((data) => {
+          setVehicle(data || null);
+
+          // Redireciona links antigos (UUID completo) para a URL com slug amigável
+          if (data) {
+            const canonicalSlug = getVehicleSlug(data);
+            if (id !== canonicalSlug) {
+              navigate(`/estoque/${canonicalSlug}`, { replace: true });
+            }
           }
-        }
-      });
+        })
+        .catch((error) => {
+          console.error("Erro ao carregar o veículo:", error);
+          setLoadFailed(true);
+        })
+        .finally(() => setLoading(false));
     }
   }, [id]);
 
@@ -139,12 +150,37 @@ export default function VehicleDetails() {
     );
   }
 
+  // O banco não respondeu. Sem noindex: a página pode estar perfeitamente viva,
+  // e marcá-la aqui tirava da busca veículos que estavam à venda — bastava a
+  // requisição falhar enquanto o Googlebot renderizava.
+  if (loadFailed)
+    return (
+      <div className="h-screen flex flex-col items-center justify-center gap-4 px-6 text-center text-foreground">
+        <SEO title="Não foi possível carregar o veículo" />
+        <h1 className="text-xl font-semibold">
+          Não foi possível carregar este veículo
+        </h1>
+        <p className="text-muted-foreground">
+          A conexão falhou. Tente de novo em instantes.
+        </p>
+        <div className="flex gap-3">
+          <Button onClick={() => window.location.reload()}>
+            Tentar de novo
+          </Button>
+          <Link to="/estoque">
+            <Button variant="outline">Ver o estoque</Button>
+          </Link>
+        </div>
+      </div>
+    );
+
   if (!vehicle)
     return (
       <div className="h-screen flex flex-col items-center justify-center gap-4 text-foreground">
-        {/* Veículo vendido ou slug inválido. Sem o noindex o Google guardava
-            a URL como página boa — foi assim que o estoque antigo continuou
-            aparecendo na busca depois de sair da loja. */}
+        {/* Veículo vendido ou slug inválido — aqui o banco respondeu e disse
+            que não existe. Sem o noindex o Google guardava a URL como página
+            boa: foi assim que o estoque antigo continuou aparecendo na busca
+            depois de sair da loja. */}
         <SEO title="Veículo não encontrado" noindex />
         <h1>Veículo não encontrado</h1>
         <Link to="/estoque">

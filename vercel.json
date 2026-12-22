@@ -28,6 +28,7 @@
       "destination": "/privacidade",
       "permanent": true
     },
+    { "source": "/busca.asp", "destination": "/estoque", "permanent": true },
     { "source": "/vender.asp", "destination": "/contato", "permanent": true },
     { "source": "/vender", "destination": "/contato", "permanent": true }
   ],
