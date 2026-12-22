@@ -23,6 +23,7 @@ import {
 } from "../../components/ui/core";
 import { getVehicles } from "../../services/vehicleService";
 import { Vehicle } from "../../types";
+import { buildAdCopy } from "../../utils/adCopy";
 import { formatMileage } from "../../utils/formatters";
 
 export default function AdsGenerator() {
@@ -51,57 +52,10 @@ export default function AdsGenerator() {
     }
   };
 
-  // Remove acentos e simbolos para montar a hashtag (ex: "MT-07" -> "mt07")
-  const toHashtag = (value: string) =>
-    value
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]/g, "");
-
   const generateCopy = (v: Vehicle) => {
-    const priceFormatted = new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(v.price);
-
-    const veiculo = v.type === "moto" ? "sua moto" : "seu carro";
-    const mileage = formatMileage(v.mileage, v.year);
-
-    const corpo = [
-      v.title.toUpperCase(),
-      `📅 Ano: ${v.year}`,
-      // Veículo sem km confiável não leva a linha: o anúncio vai pro cliente.
-      mileage && `🏁 Quilometragem: ${mileage}`,
-      v.color ? `📍 Cor: ${v.color}` : null,
-      "",
-      `💰 VALOR: ${priceFormatted}`,
-      "",
-      "✅ Financiamos em até 48x",
-      "✅ Parcelamos em até 21x no cartão",
-      `✅ Pegamos ${veiculo} na troca`,
-      "✅ Parcelamos entrada no cartão",
-      "✅ Aceitamos consórcio",
-      "",
-      `📍 ${settings.address}`,
-      `📲 WhatsApp: ${settings.phonePrimary}`,
-    ]
-      .filter((linha) => linha !== null)
-      .join("\n");
-
-    // So o Instagram leva hashtags; no Facebook elas poluem o texto
-    const hashtags = [
-      "#fy",
-      settings.city ? `#${toHashtag(settings.city)}` : null,
-      `#${toHashtag(v.brand)}`,
-      `#${toHashtag(v.model)}`,
-      v.type === "moto" ? "#grau" : "#carros",
-    ]
-      .filter((tag): tag is string => Boolean(tag))
-      .join(" ");
-
-    setFbText(corpo);
-    setIgText(`${corpo}\n\n\n\n${hashtags}`);
+    const copy = buildAdCopy(v, settings);
+    setFbText(copy.facebook);
+    setIgText(copy.instagram);
   };
 
   const handleCopy = (rede: "facebook" | "instagram") => {
@@ -145,6 +99,8 @@ export default function AdsGenerator() {
       if (i < images.length - 1) await new Promise((r) => setTimeout(r, 400));
     }
   };
+
+  const selectedVehicle = vehicles.find((v) => v.id === selectedVehicleId);
 
   return (
     <AdminPageContainer>
@@ -280,9 +236,17 @@ export default function AdsGenerator() {
           <CardHeader>
             <CardTitle className="text-foreground">3. Revisar Copy</CardTitle>
             <p className="text-sm text-muted-foreground">
-              Dois textos: o do Facebook sai sem hashtags, o do Instagram vai
-              com elas no final. Você pode editar antes de copiar.
+              O do Facebook sai sem telefone e sem hashtags, para a conversa
+              ficar no chat do Marketplace. O do Instagram leva os dois. Você
+              pode editar antes de copiar.
             </p>
+            {selectedVehicle && !selectedVehicle.description?.trim() && (
+              <p className="rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-sm text-foreground">
+                Este veículo está sem descrição no cadastro. Inclua o que ele
+                tem de próprio (revisões, pneus, acessórios, documentação) para
+                o anúncio não ficar parecido com os outros.
+              </p>
+            )}
           </CardHeader>
           <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {(
@@ -290,14 +254,14 @@ export default function AdsGenerator() {
                 {
                   rede: "facebook" as const,
                   titulo: "Facebook",
-                  nota: "Sem hashtags",
+                  nota: "Sem telefone e sem hashtags",
                   valor: fbText,
                   setValor: setFbText,
                 },
                 {
                   rede: "instagram" as const,
                   titulo: "Instagram",
-                  nota: "Com hashtags",
+                  nota: "Com contato e hashtags",
                   valor: igText,
                   setValor: setIgText,
                 },
@@ -349,7 +313,7 @@ export default function AdsGenerator() {
               <MessageCircle className="h-5 w-5" /> Enviar via WhatsApp
             </Button>
             <p className="text-xs text-muted-foreground text-center">
-              O envio por WhatsApp usa a versão sem hashtags. Para Instagram e
+              O envio por WhatsApp usa a versão do Facebook. Para Instagram e
               Facebook, copie o texto correspondente acima e cole na rede.
             </p>
           </CardContent>
