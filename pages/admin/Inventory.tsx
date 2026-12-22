@@ -81,6 +81,30 @@ const ENGINE_FILTERS: { value: EngineFilter; label: string }[] = [
   { value: "over-500", label: "Acima de 500 cc" },
 ];
 
+/**
+ * Preço na listagem do painel, com o valor antigo riscado quando há oferta.
+ *
+ * Existe para a tabela e os cards mostrarem a mesma coisa: antes cada layout
+ * repetia a chamada ao util e a formatação, e já tinham começado a divergir.
+ */
+const InventoryPrice = ({ vehicle }: { vehicle: Vehicle }) => {
+  const previousPrice = offerPreviousPrice(vehicle);
+
+  return (
+    <>
+      {previousPrice !== null && (
+        <s className="mr-1.5 text-xs font-normal text-muted-foreground">
+          {/* `line-through` é só visual: sem isto o leitor de tela anuncia dois
+              preços seguidos sem dizer qual deles caiu. */}
+          <span className="sr-only">De: </span>
+          {formatCurrencyBRL(previousPrice)}
+        </s>
+      )}
+      {formatCurrencyBRL(vehicle.price)}
+    </>
+  );
+};
+
 export default function Inventory() {
   const navigate = useNavigate();
   const { settings } = useSettings();
@@ -702,18 +726,7 @@ export default function Inventory() {
                         )}
                       </td>
                       <td className="p-4 align-middle font-semibold text-foreground whitespace-nowrap">
-                        {offerPreviousPrice(vehicle) !== null && (
-                          <span className="mr-1.5 text-xs font-normal text-muted-foreground line-through">
-                            {new Intl.NumberFormat("pt-BR", {
-                              style: "currency",
-                              currency: "BRL",
-                            }).format(offerPreviousPrice(vehicle) as number)}
-                          </span>
-                        )}
-                        {new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }).format(vehicle.price)}
+                        <InventoryPrice vehicle={vehicle} />
                       </td>
                       <td className="p-4 align-middle text-right">
                         <DropdownMenu>
@@ -945,18 +958,7 @@ export default function Inventory() {
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                           <p className="font-semibold text-foreground text-base">
-                            {offerPreviousPrice(vehicle) !== null && (
-                              <span className="mr-1.5 text-xs font-normal text-muted-foreground line-through">
-                                {new Intl.NumberFormat("pt-BR", {
-                                  style: "currency",
-                                  currency: "BRL",
-                                }).format(offerPreviousPrice(vehicle) as number)}
-                              </span>
-                            )}
-                            {new Intl.NumberFormat("pt-BR", {
-                              style: "currency",
-                              currency: "BRL",
-                            }).format(vehicle.price)}
+                            <InventoryPrice vehicle={vehicle} />
                           </p>
                           {vehicle.status !== "sold" && (
                             <p

@@ -19,6 +19,10 @@ import {
   parseIntegerInput,
 } from "../../utils/formatters";
 import {
+  DEFAULT_OFFER_BADGE_TEXT,
+  OFFER_BADGE_MAX_LENGTH,
+} from "../../utils/offer";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -1048,8 +1052,8 @@ export default function AddVehicle() {
                         name="offer_badge_text"
                         value={formData.offer_badge_text ?? ""}
                         onChange={handleOfferBadgeTextChange}
-                        placeholder="OFERTA"
-                        maxLength={24}
+                        placeholder={DEFAULT_OFFER_BADGE_TEXT}
+                        maxLength={OFFER_BADGE_MAX_LENGTH}
                         className={
                           validationErrors.offer_badge_text
                             ? "bg-background border-red-500 dark:border-red-400 text-foreground"
@@ -1062,7 +1066,8 @@ export default function AddVehicle() {
                         </p>
                       ) : (
                         <p className="text-xs text-muted-foreground">
-                          Em branco vira "OFERTA". Máximo de 24 caracteres.
+                          Em branco vira "{DEFAULT_OFFER_BADGE_TEXT}". Máximo
+                          de {OFFER_BADGE_MAX_LENGTH} caracteres.
                         </p>
                       )}
                     </div>

@@ -1,6 +1,7 @@
 import * as yup from "yup";
 import { Vehicle } from "../types";
 import { isZeroKmPlausible } from "../utils/formatters";
+import { OFFER_BADGE_MAX_LENGTH } from "../utils/offer";
 
 export const vehicleSchema: yup.Schema<Partial<Vehicle>> = yup.object({
   title: yup.string().optional().nullable(),
@@ -212,7 +213,10 @@ export const vehicleSchema: yup.Schema<Partial<Vehicle>> = yup.object({
   offer_badge_text: yup
     .string()
     .trim()
-    .max(24, "Texto da oferta deve ter no máximo 24 caracteres")
+    .max(
+      OFFER_BADGE_MAX_LENGTH,
+      `Texto da oferta deve ter no máximo ${OFFER_BADGE_MAX_LENGTH} caracteres`,
+    )
     .nullable()
     .optional(),
 });

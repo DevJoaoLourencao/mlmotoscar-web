@@ -25,6 +25,7 @@ import { getVehicleByParam } from "../services/vehicleService";
 import { Vehicle } from "../types";
 import {
   engineDisplacementLabel,
+  formatCurrencyBRL,
   formatEngineDisplacement,
   formatMileage,
 } from "../utils/formatters";
@@ -379,12 +380,12 @@ export default function VehicleDetails() {
                     {vehicle.title}
                   </h1>
                   {previousPrice && (
-                    <p className="text-base md:text-lg text-muted-foreground line-through">
-                      {new Intl.NumberFormat("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      }).format(previousPrice)}
-                    </p>
+                    /* `line-through` é só visual: sem o rótulo o leitor de tela
+                       anuncia dois preços seguidos sem dizer qual deles caiu. */
+                    <s className="block text-base md:text-lg text-muted-foreground">
+                      <span className="sr-only">De: </span>
+                      {formatCurrencyBRL(previousPrice)}
+                    </s>
                   )}
                   <p
                     className={`text-2xl md:text-3xl font-bold ${
@@ -396,13 +397,11 @@ export default function VehicleDetails() {
                       currency: "BRL",
                     }).format(vehicle.price)}
                   </p>
-                  {discountValue !== null && discountValue > 0 && (
+                  {/* `offerDiscountValue` já garante desconto positivo: só é
+                      não-nulo quando o valor antigo supera o preço de venda. */}
+                  {discountValue !== null && (
                     <p className="mt-1 text-xs md:text-sm font-semibold text-primary">
-                      Economia de{" "}
-                      {new Intl.NumberFormat("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      }).format(discountValue)}
+                      Economia de {formatCurrencyBRL(discountValue)}
                     </p>
                   )}
                   {financeable && (
