@@ -129,26 +129,29 @@ export const getVehiclesPaginated = async (
   }
 };
 
+/**
+ * Busca um veículo pelo id.
+ *
+ * `undefined` significa "não existe"; falha de banco ou de rede sobe como
+ * excecao. Quem chama precisa distinguir os dois: a pagina do veiculo marca
+ * `noindex` quando o veiculo nao existe, e um erro tratado como ausencia tira
+ * da busca um veiculo que esta a venda.
+ */
 export const getVehicleById = async (
   id: string
 ): Promise<Vehicle | undefined> => {
-  try {
-    const { data, error } = await supabase
-      .from("vehicles")
-      .select(VEHICLE_PUBLIC_COLUMNS)
-      .eq("id", id)
-      .single();
+  const { data, error } = await supabase
+    .from("vehicles")
+    .select(VEHICLE_PUBLIC_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
 
-    if (error) {
-      console.error("Erro ao buscar veículo:", error);
-      return undefined;
-    }
-
-    return data || undefined;
-  } catch (error) {
+  if (error) {
     console.error("Erro ao buscar veículo:", error);
-    return undefined;
+    throw error;
   }
+
+  return data || undefined;
 };
 
 /**
@@ -185,21 +188,21 @@ export const getVehicleByParam = async (
 
   const prefix = getIdPrefixFromParam(param);
 
-  try {
-    const { data, error } = await supabase
-      .from("vehicles")
-      .select(VEHICLE_PUBLIC_COLUMNS);
+  // Só os ids: o slug carrega um prefixo do UUID, e o banco não filtra por
+  // prefixo de uuid. Antes isto baixava a tabela inteira — descrições e arrays
+  // de imagens de todo o estoque — só para achar uma linha, e a demora dessa
+  // resposta durante a renderização do Googlebot tirava veículos da busca.
+  const { data, error } = await supabase.from("vehicles").select("id");
 
-    if (error) {
-      console.error("Erro ao buscar veículo:", error);
-      return undefined;
-    }
-
-    return (data || []).find((v) => v.id.startsWith(prefix));
-  } catch (error) {
+  if (error) {
     console.error("Erro ao buscar veículo:", error);
-    return undefined;
+    throw error;
   }
+
+  const match = (data || []).find((v) => v.id.startsWith(prefix));
+  if (!match) return undefined;
+
+  return getVehicleById(match.id);
 };
 
 export const createVehicle = async (
