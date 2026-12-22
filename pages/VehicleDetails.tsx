@@ -10,6 +10,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FinancingSimulator } from "../components/FinancingSimulator";
 import { useSettings } from "../components/SettingsProvider";
+import { SimilarVehicles } from "../components/SimilarVehicles";
 import { VehicleGallery } from "../components/VehicleGallery";
 import {
   Button,
@@ -65,12 +66,20 @@ export default function VehicleDetails() {
   });
 
   useEffect(() => {
+    // O carrossel de semelhantes troca de veículo sem desmontar a página: a
+    // resposta atrasada do anterior não pode sobrescrever o atual.
+    let cancelled = false;
+
     if (id) {
       setLoading(true);
       setLoadFailed(false);
+      // Nem todo veículo tem a aba de financiamento; mantê-la aberta na troca
+      // deixaria o card de contato sem aba correspondente.
+      setActiveTab("whatsapp");
 
       getVehicleByParam(id)
         .then((data) => {
+          if (cancelled) return;
           setVehicle(data || null);
 
           // Redireciona links antigos (UUID completo) para a URL com slug amigável
@@ -82,11 +91,18 @@ export default function VehicleDetails() {
           }
         })
         .catch((error) => {
+          if (cancelled) return;
           console.error("Erro ao carregar o veículo:", error);
           setLoadFailed(true);
         })
-        .finally(() => setLoading(false));
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   if (loading) {
@@ -699,6 +715,8 @@ export default function VehicleDetails() {
             </Card>
           </div>
         </div>
+
+        <SimilarVehicles vehicle={vehicle} />
       </div>
     </div>
   );

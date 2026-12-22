@@ -32,6 +32,25 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
   }
 };
 
+/** Veículos à venda de um tipo. Falha de banco ou de rede sobe como exceção. */
+export const getAvailableVehiclesByType = async (
+  type: Vehicle["type"]
+): Promise<Vehicle[]> => {
+  const { data, error } = await supabase
+    .from("vehicles")
+    .select(VEHICLE_PUBLIC_COLUMNS)
+    .eq("status", "available")
+    .eq("type", type)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erro ao buscar veículos semelhantes:", error);
+    throw error;
+  }
+
+  return data || [];
+};
+
 export interface PaginatedVehiclesResult {
   data: Vehicle[];
   total: number;

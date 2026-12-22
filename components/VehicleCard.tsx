@@ -22,9 +22,15 @@ import { VehicleImage } from "./VehicleImage";
 interface VehicleCardProps {
   vehicle: Vehicle;
   index?: number;
+  /** Sem valor, os três primeiros cards da lista carregam a foto de imediato. */
+  loading?: "eager" | "lazy";
 }
 
-export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
+export default function VehicleCard({
+  vehicle,
+  index = 0,
+  loading = index < 3 ? "eager" : "lazy",
+}: VehicleCardProps) {
   const name = `${vehicle.brand} ${vehicle.model}`.trim();
   const image = vehicle.images?.[0];
   const isOffer = hasActiveOffer(vehicle);
@@ -76,11 +82,13 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
     >
       {/* Borda do veículo em oferta na cor principal. O realce vem de `ring`,
           não de uma borda mais grossa: mudar a espessura deslocaria o conteúdo
-          em 1px e desalinharia o card dos vizinhos na grade. */}
+          em 1px e desalinharia o card dos vizinhos na grade.
+          O glow precisa do `!` para vencer a sombra (e a cor dela no hover)
+          que o Card base já define. */}
       <Card
         className={`h-full flex flex-col overflow-hidden bg-card ${
           isOffer
-            ? "border-primary ring-1 ring-primary/50 hover:border-primary"
+            ? "border-primary ring-1 ring-primary/50 hover:border-primary !shadow-[0_0_20px_hsl(var(--primary)/0.35)] hover:!shadow-[0_0_28px_hsl(var(--primary)/0.5)]"
             : "border-border hover:border-primary/50"
         }`}
       >
@@ -91,7 +99,7 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
               src={image}
               variant="card"
               alt={`${name} ${vehicle.year}`}
-              loading={index < 3 ? "eager" : "lazy"}
+              loading={loading}
               className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-[1.04]"
             />
           ) : (
