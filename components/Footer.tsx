@@ -113,14 +113,6 @@ export default function Footer() {
                   Fale Conosco
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/admin"
-                  className="text-muted-foreground hover:text-primary transition-colors flex items-center py-2"
-                >
-                  Área do Cliente
-                </Link>
-              </li>
             </ul>
           </div>
 

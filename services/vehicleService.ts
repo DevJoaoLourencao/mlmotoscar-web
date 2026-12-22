@@ -11,7 +11,7 @@ import { supabase } from "./supabase";
  * para qualquer visitante. Toda leitura consumida pela UI usa esta lista.
  */
 const VEHICLE_PUBLIC_COLUMNS =
-  "id, created_at, title, type, brand_id, model_id, brand, model, price, year, mileage, engine_displacement, is_electric, color, description, images, plate_end, status" as const;
+  "id, created_at, title, type, brand_id, model_id, brand, model, price, year, mileage, engine_displacement, is_electric, color, description, images, plate_end, status, offer_active, offer_previous_price, offer_badge_text" as const;
 
 export const getVehicles = async (): Promise<Vehicle[]> => {
   try {
@@ -52,6 +52,7 @@ export const getVehiclesPaginated = async (
     minEngineDisplacement?: number;
     maxEngineDisplacement?: number;
     search?: string;
+    onlyOffers?: boolean;
   }
 ): Promise<PaginatedVehiclesResult> => {
   try {
@@ -59,6 +60,10 @@ export const getVehiclesPaginated = async (
       .from("vehicles")
       .select(VEHICLE_PUBLIC_COLUMNS, { count: "exact" })
       .eq("status", "available")
+      // Oferta primeiro: a prioridade na vitrine é ordenação feita no banco,
+      // senão a paginação entregaria a oferta só na página em que ela cairia
+      // por data.
+      .order("offer_active", { ascending: false })
       .order("created_at", { ascending: false });
 
     // Aplicar filtros
@@ -88,6 +93,9 @@ export const getVehiclesPaginated = async (
         "engine_displacement",
         filters.maxEngineDisplacement,
       );
+    }
+    if (filters?.onlyOffers) {
+      query = query.eq("offer_active", true);
     }
     if (filters?.search) {
       const searchLower = `%${filters.search.toLowerCase()}%`;

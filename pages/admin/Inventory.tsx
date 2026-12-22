@@ -63,6 +63,7 @@ import {
   formatEngineDisplacement,
   formatMileage,
 } from "../../utils/formatters";
+import { hasActiveOffer, offerPreviousPrice } from "../../utils/offer";
 import { buildVehicleUrl } from "../../utils/vehicleSlug";
 
 type EngineFilter =
@@ -79,6 +80,30 @@ const ENGINE_FILTERS: { value: EngineFilter; label: string }[] = [
   { value: "up-to-500", label: "Até 500 cc" },
   { value: "over-500", label: "Acima de 500 cc" },
 ];
+
+/**
+ * Preço na listagem do painel, com o valor antigo riscado quando há oferta.
+ *
+ * Existe para a tabela e os cards mostrarem a mesma coisa: antes cada layout
+ * repetia a chamada ao util e a formatação, e já tinham começado a divergir.
+ */
+const InventoryPrice = ({ vehicle }: { vehicle: Vehicle }) => {
+  const previousPrice = offerPreviousPrice(vehicle);
+
+  return (
+    <>
+      {previousPrice !== null && (
+        <s className="mr-1.5 text-xs font-normal text-muted-foreground">
+          {/* `line-through` é só visual: sem isto o leitor de tela anuncia dois
+              preços seguidos sem dizer qual deles caiu. */}
+          <span className="sr-only">De: </span>
+          {formatCurrencyBRL(previousPrice)}
+        </s>
+      )}
+      {formatCurrencyBRL(vehicle.price)}
+    </>
+  );
+};
 
 export default function Inventory() {
   const navigate = useNavigate();
@@ -691,12 +716,17 @@ export default function Inventory() {
                         >
                           {vehicle.status === "sold" ? "vendido" : "disponível"}
                         </Badge>
+                        {hasActiveOffer(vehicle) && (
+                          <Badge
+                            variant="secondary"
+                            className="ml-1.5 bg-primary/10 text-primary"
+                          >
+                            oferta
+                          </Badge>
+                        )}
                       </td>
                       <td className="p-4 align-middle font-semibold text-foreground whitespace-nowrap">
-                        {new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }).format(vehicle.price)}
+                        <InventoryPrice vehicle={vehicle} />
                       </td>
                       <td className="p-4 align-middle text-right">
                         <DropdownMenu>
@@ -917,13 +947,18 @@ export default function Inventory() {
                               ? "vendido"
                               : "disponível"}
                           </Badge>
+                          {hasActiveOffer(vehicle) && (
+                            <Badge
+                              variant="secondary"
+                              className="text-xs bg-primary/10 text-primary"
+                            >
+                              oferta
+                            </Badge>
+                          )}
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                           <p className="font-semibold text-foreground text-base">
-                            {new Intl.NumberFormat("pt-BR", {
-                              style: "currency",
-                              currency: "BRL",
-                            }).format(vehicle.price)}
+                            <InventoryPrice vehicle={vehicle} />
                           </p>
                           {vehicle.status !== "sold" && (
                             <p

@@ -19,6 +19,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { SEO } from "../hooks/useSEO";
 import { getReviews } from "../services/reviewsService";
 import { getVehicles } from "../services/vehicleService";
+import { hasActiveOffer } from "../utils/offer";
 import { Review, Vehicle } from "../types";
 import {
   CARD_TITLE,
@@ -61,7 +62,14 @@ export default function Home() {
       const availableMotos = data.filter(
         (v) => v.status === "available" && v.type === "moto",
       );
-      setFeatured(availableMotos.slice(0, 8));
+      // Oferta na frente, o resto pela data que já vem do banco. A ordenação é
+      // feita aqui, e não em `getVehicles`, porque a mesma consulta alimenta os
+      // selects de venda e contrato do painel — lá a oferta não tem por que
+      // furar a fila.
+      const featuredFirst = [...availableMotos].sort(
+        (a, b) => Number(hasActiveOffer(b)) - Number(hasActiveOffer(a)),
+      );
+      setFeatured(featuredFirst.slice(0, 8));
       setLoading(false);
     });
     getReviews(true).then(setReviews);

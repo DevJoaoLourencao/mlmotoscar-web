@@ -19,6 +19,10 @@ import {
   parseIntegerInput,
 } from "../../utils/formatters";
 import {
+  DEFAULT_OFFER_BADGE_TEXT,
+  OFFER_BADGE_MAX_LENGTH,
+} from "../../utils/offer";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -72,6 +76,9 @@ export default function AddVehicle() {
     images: [],
     plate_end: "",
     status: "available",
+    offer_active: false,
+    offer_previous_price: null,
+    offer_badge_text: "",
   });
   const [engineDisplacementSelection, setEngineDisplacementSelection] =
     useState("");
@@ -145,6 +152,9 @@ export default function AddVehicle() {
           images: vehicle.images || [],
           plate_end: vehicle.plate_end || "",
           status: vehicle.status,
+          offer_active: vehicle.offer_active ?? false,
+          offer_previous_price: vehicle.offer_previous_price ?? null,
+          offer_badge_text: vehicle.offer_badge_text || "",
         });
 
         // Carregar marcas baseado no tipo do veículo
@@ -260,10 +270,20 @@ export default function AddVehicle() {
         formData.year || new Date().getFullYear(),
       );
 
+      const offerActive = Boolean(formData.offer_active);
+      const badgeText = formData.offer_badge_text?.trim();
+
       const vehicleData = {
         ...formData,
         title: titleToSave,
         status: isEditing ? formData.status : "available",
+        // Oferta desligada não guarda resíduo no banco: senão a próxima vez que
+        // alguém marcasse a caixa, a promoção antiga reapareceria sozinha.
+        offer_active: offerActive,
+        offer_previous_price: offerActive
+          ? (formData.offer_previous_price ?? null)
+          : null,
+        offer_badge_text: offerActive && badgeText ? badgeText : null,
       };
 
       if (isEditing && id) {
@@ -456,6 +476,48 @@ export default function AddVehicle() {
   const handlePurchasePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const numericValue = parseCurrencyInput(e.target.value);
     setFormData((prev) => ({ ...prev, purchase_price: numericValue }));
+  };
+
+  const clearOfferErrors = () => {
+    setValidationErrors((prev) => {
+      if (!prev.offer_previous_price && !prev.offer_badge_text) return prev;
+      const next = { ...prev };
+      delete next.offer_previous_price;
+      delete next.offer_badge_text;
+      return next;
+    });
+  };
+
+  // Desligar a oferta limpa os campos: deixar um valor antigo guardado faria a
+  // promoção antiga voltar sozinha na próxima vez que a loja marcasse a caixa.
+  const handleOfferActiveChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const active = e.target.checked;
+    setFormData((prev) => ({
+      ...prev,
+      offer_active: active,
+      offer_previous_price: active ? prev.offer_previous_price : null,
+      offer_badge_text: active ? prev.offer_badge_text : "",
+    }));
+    clearOfferErrors();
+  };
+
+  const handleOfferPreviousPriceChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const numericValue = parseCurrencyInput(e.target.value);
+    setFormData((prev) => ({
+      ...prev,
+      offer_previous_price: numericValue > 0 ? numericValue : null,
+    }));
+    clearOfferErrors();
+  };
+
+  const handleOfferBadgeTextChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const { value } = e.target;
+    setFormData((prev) => ({ ...prev, offer_badge_text: value }));
+    clearOfferErrors();
   };
 
   return (
@@ -920,6 +982,113 @@ export default function AddVehicle() {
                     </p>
                   )}
                 </div>
+              </div>
+
+              {/* Oferta */}
+              <div className="space-y-4 rounded-lg border border-border bg-muted/30 p-4">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="offer_active"
+                    checked={Boolean(formData.offer_active)}
+                    onChange={handleOfferActiveChange}
+                    className="mt-1 h-4 w-4 shrink-0 rounded border-input accent-primary"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-foreground">
+                      Lançar oferta neste veículo
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      Ganha prioridade na listagem, selo no canto da foto, borda
+                      destacada e o valor antigo riscado.
+                    </span>
+                  </span>
+                </label>
+
+                {formData.offer_active && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-foreground">
+                        Valor Antigo (R$) *
+                        <span className="ml-2 text-xs font-normal text-muted-foreground">
+                          (riscado no card)
+                        </span>
+                      </Label>
+                      <Input
+                        type="text"
+                        name="offer_previous_price"
+                        value={formatCurrencyDisplay(
+                          formData.offer_previous_price ?? undefined,
+                        )}
+                        onChange={handleOfferPreviousPriceChange}
+                        placeholder="R$ 0,00"
+                        className={
+                          validationErrors.offer_previous_price
+                            ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                            : "bg-background border-input text-foreground"
+                        }
+                      />
+                      {validationErrors.offer_previous_price ? (
+                        <p className="text-sm text-red-600 dark:text-red-400">
+                          {validationErrors.offer_previous_price}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          Precisa ser maior que o preço de venda. O cliente paga
+                          o preço de venda.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-foreground">
+                        Texto do Selo
+                        <span className="ml-2 text-xs font-normal text-muted-foreground">
+                          (opcional)
+                        </span>
+                      </Label>
+                      <Input
+                        type="text"
+                        name="offer_badge_text"
+                        value={formData.offer_badge_text ?? ""}
+                        onChange={handleOfferBadgeTextChange}
+                        placeholder={DEFAULT_OFFER_BADGE_TEXT}
+                        maxLength={OFFER_BADGE_MAX_LENGTH}
+                        className={
+                          validationErrors.offer_badge_text
+                            ? "bg-background border-red-500 dark:border-red-400 text-foreground"
+                            : "bg-background border-input text-foreground"
+                        }
+                      />
+                      {validationErrors.offer_badge_text ? (
+                        <p className="text-sm text-red-600 dark:text-red-400">
+                          {validationErrors.offer_badge_text}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          Em branco vira "{DEFAULT_OFFER_BADGE_TEXT}". Máximo
+                          de {OFFER_BADGE_MAX_LENGTH} caracteres.
+                        </p>
+                      )}
+                    </div>
+
+                    {formData.offer_previous_price != null &&
+                      formData.price != null &&
+                      formData.offer_previous_price > formData.price && (
+                        <p className="md:col-span-2 text-xs text-green-600 dark:text-green-400">
+                          Desconto anunciado:{" "}
+                          <strong>
+                            {new Intl.NumberFormat("pt-BR", {
+                              style: "currency",
+                              currency: "BRL",
+                            }).format(
+                              formData.offer_previous_price - formData.price,
+                            )}
+                          </strong>
+                        </p>
+                      )}
+                  </div>
+                )}
               </div>
 
               {/* Descrição */}
