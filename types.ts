@@ -38,6 +38,16 @@ export interface Vehicle {
   plate_end?: string;
   purchase_price?: number; // Custo de aquisição (uso interno)
   status?: "available" | "sold" | "reserved";
+  /**
+   * Oferta: `price` continua sendo o valor que o cliente paga. O valor antigo
+   * mora em `offer_previous_price` e só serve para ser riscado na vitrine, de
+   * modo que financiamento, anúncios, JSON-LD e venda seguem lendo `price`.
+   */
+  offer_active?: boolean;
+  /** Valor "de" riscado no card. Só faz sentido com `offer_active`. */
+  offer_previous_price?: number | null;
+  /** Texto do selo de oferta. Vazio cai no padrão "OFERTA". */
+  offer_badge_text?: string | null;
 }
 
 export interface AppSettings {

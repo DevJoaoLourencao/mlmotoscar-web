@@ -29,6 +29,12 @@ import {
   formatMileage,
 } from "../utils/formatters";
 import { isFinanceable } from "../utils/financing";
+import {
+  hasActiveOffer,
+  offerBadgeText,
+  offerDiscountValue,
+  offerPreviousPrice,
+} from "../utils/offer";
 import { getVehicleSlug } from "../utils/vehicleSlug";
 import { CARD_TITLE, PAGE_TITLE } from "../constants/typography";
 
@@ -245,6 +251,10 @@ export default function VehicleDetails() {
   };
 
   // Estimativa com entrada mínima de 20% em 48x (mesma fórmula do simulador: total = financiado * 2)
+  const isOffer = hasActiveOffer(vehicle);
+  const previousPrice = offerPreviousPrice(vehicle);
+  const discountValue = offerDiscountValue(vehicle);
+
   const minimumEntry = vehicle.price * 0.2;
   const estimatedFinanced = vehicle.price - minimumEntry;
   const estimatedInstallment = (estimatedFinanced * 2) / 48;
@@ -357,15 +367,44 @@ export default function VehicleDetails() {
             <Card className="bg-card border-border !shadow-sm hover:!shadow-sm hover:!translate-y-0 !transition-none">
               <CardContent className="p-5 md:p-6">
                 <div className="mb-5 md:mb-6 border-b border-border pb-4">
+                  {/* Selo acima do título: quem chega aqui pelo card em oferta
+                      precisa reencontrar a promoção, senão o desconto some no
+                      clique. */}
+                  {isOffer && (
+                    <span className="mb-2 inline-block rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wide text-primary-foreground">
+                      {offerBadgeText(vehicle)}
+                    </span>
+                  )}
                   <h1 className={`${PAGE_TITLE} mb-2 text-primary`}>
                     {vehicle.title}
                   </h1>
-                  <p className="text-2xl md:text-3xl font-bold text-foreground">
+                  {previousPrice && (
+                    <p className="text-base md:text-lg text-muted-foreground line-through">
+                      {new Intl.NumberFormat("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      }).format(previousPrice)}
+                    </p>
+                  )}
+                  <p
+                    className={`text-2xl md:text-3xl font-bold ${
+                      previousPrice ? "text-primary" : "text-foreground"
+                    }`}
+                  >
                     {new Intl.NumberFormat("pt-BR", {
                       style: "currency",
                       currency: "BRL",
                     }).format(vehicle.price)}
                   </p>
+                  {discountValue !== null && discountValue > 0 && (
+                    <p className="mt-1 text-xs md:text-sm font-semibold text-primary">
+                      Economia de{" "}
+                      {new Intl.NumberFormat("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      }).format(discountValue)}
+                    </p>
+                  )}
                   {financeable && (
                   <div className="flex items-center gap-2 mt-2 flex-wrap">
                     <p className="text-xs md:text-sm text-muted-foreground">

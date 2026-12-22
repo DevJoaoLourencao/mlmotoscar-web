@@ -14,6 +14,7 @@ import {
   formatMileage,
   formatPriceShort,
 } from "../utils/formatters";
+import { hasActiveOffer, offerBadgeText, offerPreviousPrice } from "../utils/offer";
 import { getVehicleSlug } from "../utils/vehicleSlug";
 import { Card, CardContent } from "./ui/core";
 import { VehicleImage } from "./VehicleImage";
@@ -26,6 +27,8 @@ interface VehicleCardProps {
 export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
   const name = `${vehicle.brand} ${vehicle.model}`.trim();
   const image = vehicle.images?.[0];
+  const isOffer = hasActiveOffer(vehicle);
+  const previousPrice = offerPreviousPrice(vehicle);
 
   // O título do cadastro geralmente já é "marca modelo ano" — só vale mostrar
   // quando traz informação extra (versão, pacote), senão repete o cabeçalho.
@@ -63,9 +66,24 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
       style={index ? { animationDelay: `${index * 100}ms` } : undefined}
       aria-label={`Ver detalhes de ${name} ${vehicle.year}, ${
         mileage ? `${mileage}, ` : ""
-      }${formatPriceShort(vehicle.price)}`}
+      }${formatPriceShort(vehicle.price)}${
+        previousPrice
+          ? `, em oferta, de ${formatPriceShort(previousPrice)}`
+          : isOffer
+            ? ", em oferta"
+            : ""
+      }`}
     >
-      <Card className="h-full flex flex-col overflow-hidden border-border bg-card hover:border-primary/50">
+      {/* Borda do veículo em oferta na cor principal. O realce vem de `ring`,
+          não de uma borda mais grossa: mudar a espessura deslocaria o conteúdo
+          em 1px e desalinharia o card dos vizinhos na grade. */}
+      <Card
+        className={`h-full flex flex-col overflow-hidden bg-card ${
+          isOffer
+            ? "border-primary ring-1 ring-primary/50 hover:border-primary"
+            : "border-border hover:border-primary/50"
+        }`}
+      >
         {/* Imagem */}
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           {image ? (
@@ -86,6 +104,14 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
           <span className="absolute top-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
             {vehicle.year}
           </span>
+
+          {/* Selo de oferta. `max-w` + quebra: o texto é livre no cadastro e
+              não pode atravessar a foto nem cobrir o ano à esquerda. */}
+          {isOffer && (
+            <span className="absolute top-3 right-3 max-w-[55%] rounded-full bg-primary px-2.5 py-1 text-center text-xs font-bold uppercase tracking-wide text-primary-foreground shadow-lg break-words">
+              {offerBadgeText(vehicle)}
+            </span>
+          )}
         </div>
 
         {/* Conteúdo */}
@@ -116,9 +142,18 @@ export default function VehicleCard({ vehicle, index = 0 }: VehicleCardProps) {
           {/* Preço + ação */}
           <div className="mt-auto pt-4">
             <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">
-              Preço
+              {previousPrice ? "Preço de oferta" : "Preço"}
             </span>
-            <span className="block text-lg md:text-xl xl:text-2xl font-bold text-foreground leading-tight">
+            {previousPrice && (
+              <span className="block text-xs md:text-sm text-muted-foreground line-through leading-tight">
+                {formatPriceShort(previousPrice)}
+              </span>
+            )}
+            <span
+              className={`block text-lg md:text-xl xl:text-2xl font-bold leading-tight ${
+                previousPrice ? "text-primary" : "text-foreground"
+              }`}
+            >
               {formatPriceShort(vehicle.price)}
             </span>
 

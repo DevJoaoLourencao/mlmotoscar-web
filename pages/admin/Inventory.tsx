@@ -63,6 +63,7 @@ import {
   formatEngineDisplacement,
   formatMileage,
 } from "../../utils/formatters";
+import { hasActiveOffer, offerPreviousPrice } from "../../utils/offer";
 import { buildVehicleUrl } from "../../utils/vehicleSlug";
 
 type EngineFilter =
@@ -691,8 +692,24 @@ export default function Inventory() {
                         >
                           {vehicle.status === "sold" ? "vendido" : "disponível"}
                         </Badge>
+                        {hasActiveOffer(vehicle) && (
+                          <Badge
+                            variant="secondary"
+                            className="ml-1.5 bg-primary/10 text-primary"
+                          >
+                            oferta
+                          </Badge>
+                        )}
                       </td>
                       <td className="p-4 align-middle font-semibold text-foreground whitespace-nowrap">
+                        {offerPreviousPrice(vehicle) !== null && (
+                          <span className="mr-1.5 text-xs font-normal text-muted-foreground line-through">
+                            {new Intl.NumberFormat("pt-BR", {
+                              style: "currency",
+                              currency: "BRL",
+                            }).format(offerPreviousPrice(vehicle) as number)}
+                          </span>
+                        )}
                         {new Intl.NumberFormat("pt-BR", {
                           style: "currency",
                           currency: "BRL",
@@ -917,9 +934,25 @@ export default function Inventory() {
                               ? "vendido"
                               : "disponível"}
                           </Badge>
+                          {hasActiveOffer(vehicle) && (
+                            <Badge
+                              variant="secondary"
+                              className="text-xs bg-primary/10 text-primary"
+                            >
+                              oferta
+                            </Badge>
+                          )}
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                           <p className="font-semibold text-foreground text-base">
+                            {offerPreviousPrice(vehicle) !== null && (
+                              <span className="mr-1.5 text-xs font-normal text-muted-foreground line-through">
+                                {new Intl.NumberFormat("pt-BR", {
+                                  style: "currency",
+                                  currency: "BRL",
+                                }).format(offerPreviousPrice(vehicle) as number)}
+                              </span>
+                            )}
                             {new Intl.NumberFormat("pt-BR", {
                               style: "currency",
                               currency: "BRL",

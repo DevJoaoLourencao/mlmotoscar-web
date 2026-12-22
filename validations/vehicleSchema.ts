@@ -171,6 +171,50 @@ export const vehicleSchema: yup.Schema<Partial<Vehicle>> = yup.object({
     .string()
     .oneOf(["available", "sold", "reserved"], "Status inválido")
     .required("Status é obrigatório"),
+
+  offer_active: yup.boolean().optional(),
+
+  // O "de" é digitado à mão, então nada impediria um valor menor que o preço
+  // de venda — riscar esse número anunciaria um aumento como desconto.
+  offer_previous_price: yup
+    .number()
+    .nullable()
+    .transform((value, originalValue) => {
+      if (originalValue === undefined || originalValue === null) return null;
+      if (typeof originalValue === "string" && originalValue.trim() === "") {
+        return null;
+      }
+      const num =
+        typeof originalValue === "string"
+          ? parseFloat(originalValue.replace(",", "."))
+          : originalValue;
+      return Number.isNaN(num) ? null : num;
+    })
+    .when("offer_active", ([offerActive], schema) =>
+      offerActive
+        ? schema
+            .required("Informe o valor antigo da oferta")
+            .positive("Valor antigo deve ser maior que zero")
+            .max(99999999.99, "Valor antigo máximo é R$ 99.999.999,99")
+            .test(
+              "maior-que-o-preco",
+              "O valor antigo precisa ser maior que o preço de venda",
+              function (value) {
+                if (value === undefined || value === null) return true;
+                const price = this.parent?.price;
+                return typeof price !== "number" || value > price;
+              },
+            )
+        : schema.optional(),
+    )
+    .typeError("Valor antigo deve ser um número válido"),
+
+  offer_badge_text: yup
+    .string()
+    .trim()
+    .max(24, "Texto da oferta deve ter no máximo 24 caracteres")
+    .nullable()
+    .optional(),
 });
 
 // Função helper para validar veículo

@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Search,
   SlidersHorizontal,
+  Tag,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -37,6 +38,8 @@ export default function Catalog() {
     "all" | "up-to-160" | "up-to-300" | "up-to-500" | "over-500"
   >("all");
 
+  const [onlyOffers, setOnlyOffers] = useState(false);
+
   const [minPrice, setMinPrice] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<string>("");
 
@@ -66,7 +69,7 @@ export default function Catalog() {
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [filterType, search, minPrice, maxPrice, engineDisplacementFilter]);
+  }, [filterType, search, minPrice, maxPrice, engineDisplacementFilter, onlyOffers]);
 
   // Load vehicles with pagination and filters
   useEffect(() => {
@@ -101,6 +104,7 @@ export default function Catalog() {
       minEngineDisplacement,
       maxEngineDisplacement,
       search: search || undefined,
+      onlyOffers: onlyOffers || undefined,
     };
 
     getVehiclesPaginated(currentPage, ITEMS_PER_PAGE, filters).then(
@@ -118,6 +122,7 @@ export default function Catalog() {
     minPrice,
     maxPrice,
     engineDisplacementFilter,
+    onlyOffers,
   ]);
 
   const clearFilters = () => {
@@ -126,6 +131,7 @@ export default function Catalog() {
     setEngineDisplacementFilter("all");
     setSearchInput("");
     setSearch("");
+    setOnlyOffers(false);
     setMinPrice("");
     setMaxPrice("");
     setCurrentPage(1);
@@ -133,7 +139,8 @@ export default function Catalog() {
 
   const activeFilterCount =
     (priceFilter !== "all" ? 1 : 0) +
-    (engineDisplacementFilter !== "all" ? 1 : 0);
+    (engineDisplacementFilter !== "all" ? 1 : 0) +
+    (onlyOffers ? 1 : 0);
   const hasActiveFilters =
     activeFilterCount > 0 || filterType !== "all" || search !== "";
 
@@ -254,6 +261,18 @@ export default function Catalog() {
             id="catalog-filters"
             className={`${showFilters ? "flex" : "hidden"} flex-col gap-3 lg:flex`}
           >
+            <div className="flex flex-wrap items-center gap-2 lg:gap-3">
+              <button
+                type="button"
+                aria-pressed={onlyOffers}
+                className={`${filterButtonClass(onlyOffers)} inline-flex items-center gap-1.5`}
+                onClick={() => setOnlyOffers((previous) => !previous)}
+              >
+                <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                Só ofertas
+              </button>
+            </div>
+
             <div
               role="group"
               aria-label="Filtrar por faixa de preço"

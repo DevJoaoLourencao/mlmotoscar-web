@@ -94,7 +94,10 @@ CREATE TABLE IF NOT EXISTS vehicles (
   description TEXT,
   images TEXT[] DEFAULT '{}',
   plate_end TEXT,
-  status TEXT DEFAULT 'available' CHECK (status IN ('available', 'sold', 'reserved'))
+  status TEXT DEFAULT 'available' CHECK (status IN ('available', 'sold', 'reserved')),
+  offer_active BOOLEAN NOT NULL DEFAULT FALSE, -- oferta em destaque na vitrine
+  offer_previous_price NUMERIC(12, 2), -- valor "de", apenas para riscar no card
+  offer_badge_text TEXT -- texto do selo; vazio cai no padrão "OFERTA"
 );
 
 ALTER TABLE vehicles
@@ -102,6 +105,17 @@ ALTER TABLE vehicles
 
 ALTER TABLE vehicles
   ADD COLUMN IF NOT EXISTS is_electric BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Oferta: `price` segue sendo o valor que o cliente paga; o valor antigo mora
+-- em offer_previous_price só para ser riscado na vitrine.
+ALTER TABLE vehicles
+  ADD COLUMN IF NOT EXISTS offer_active BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE vehicles
+  ADD COLUMN IF NOT EXISTS offer_previous_price NUMERIC(12, 2);
+
+ALTER TABLE vehicles
+  ADD COLUMN IF NOT EXISTS offer_badge_text TEXT;
 
 -- Índices para marcas
 CREATE INDEX IF NOT EXISTS idx_brands_type ON brands(type);
@@ -120,6 +134,10 @@ CREATE INDEX IF NOT EXISTS idx_vehicles_status ON vehicles(status);
 CREATE INDEX IF NOT EXISTS idx_vehicles_brand_id ON vehicles(brand_id);
 CREATE INDEX IF NOT EXISTS idx_vehicles_model_id ON vehicles(model_id);
 CREATE INDEX IF NOT EXISTS idx_vehicles_created_at ON vehicles(created_at DESC);
+-- A vitrine ordena por oferta primeiro e data depois; o índice composto cobre
+-- essa ordenação com a paginação feita no banco.
+CREATE INDEX IF NOT EXISTS idx_vehicles_offer_created_at
+  ON vehicles(offer_active DESC, created_at DESC);
 
 -- Tabela de Clientes (alinhada ao projeto Supabase via MCP)
 CREATE TABLE IF NOT EXISTS customers (
@@ -372,7 +390,7 @@ REVOKE SELECT ON vehicles FROM anon;
 GRANT SELECT (
   id, created_at, title, type, brand_id, model_id, brand, model, price, year,
   mileage, engine_displacement, is_electric, color, description, images,
-  plate_end, status
+  plate_end, status, offer_active, offer_previous_price, offer_badge_text
 ) ON vehicles TO anon;
 
 REVOKE SELECT ON settings FROM anon;
