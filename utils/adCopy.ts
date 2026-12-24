@@ -38,35 +38,47 @@ const toHashtag = (value: string): string =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]/g, "");
 
-const specsLine = (v: Vehicle): string => {
+/**
+ * Uma especificação do anúncio. O ícone só aparece no Instagram, e só nos dados
+ * principais; o resto leva bolinha para a legenda não ficar poluída.
+ */
+type AdItem = { icon?: string; text: string };
+
+const BULLET = "•";
+
+const specItems = (v: Vehicle): AdItem[] => {
   // "NC 750X" já diz a cilindrada; repetir só arrisca contradizer o nome
   // quando o cadastro foi arredondado (CG 160 cadastrada como 150 cc).
   const modelHasEngine = v.type === "moto" && /\d{3,}/.test(v.model);
-  return [
-    `Ano ${v.year}`,
-    // Sem quilometragem confiável o dado sai: o anúncio vai para o cliente.
-    formatMileage(v.mileage, v.year),
-    modelHasEngine
-      ? null
-      : formatEngineDisplacement(v.type, v.engine_displacement, v.is_electric),
-    v.color ? `Cor: ${v.color}` : null,
-  ]
-    .filter(Boolean)
-    .join(" | ");
+  // Sem quilometragem confiável o dado sai: o anúncio vai para o cliente.
+  const mileage = formatMileage(v.mileage, v.year);
+  const engine = modelHasEngine
+    ? null
+    : formatEngineDisplacement(v.type, v.engine_displacement, v.is_electric);
+
+  const items: AdItem[] = [{ icon: "📅", text: `Ano ${v.year}` }];
+  if (mileage) items.push({ icon: "🏁", text: mileage });
+  if (engine) items.push({ text: engine });
+  if (v.color) items.push({ icon: "🎨", text: `Cor: ${v.color}` });
+  return items;
 };
 
-const paymentLine = (v: Vehicle): string => {
+const paymentTexts = (v: Vehicle): string[] => {
   const trade = v.type === "moto" ? "sua moto" : "seu carro";
-  return [
-    `Aceitamos ${trade} na troca e consórcio.`,
-    // Abaixo do ano mínimo a financeira recusa; prometer aqui gera lead perdido.
-    isFinanceable(v)
-      ? "Financiamos em até 48x, sujeito a aprovação."
-      : null,
-    "Cartão em até 21x.",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const texts = [`Aceitamos ${trade} na troca e consórcio.`];
+  // Abaixo do ano mínimo a financeira recusa; prometer aqui gera lead perdido.
+  if (isFinanceable(v)) {
+    texts.push("Financiamos em até 48x, sujeito a aprovação.");
+  }
+  texts.push("Cartão em até 21x.");
+  return texts;
+};
+
+/** Linhas da descrição que merecem ícone: manual e documentação. */
+const detailIcon = (line: string): string => {
+  if (/manual/i.test(line)) return "📘";
+  if (/document|ipva|licenciad/i.test(line)) return "📄";
+  return BULLET;
 };
 
 /**
@@ -74,7 +86,9 @@ const paymentLine = (v: Vehicle): string => {
  *
  * O do Facebook segue o que o Marketplace pede: começa pelo veículo, sem
  * telefone nem endereço (a conversa fica no chat) e sem blocos de emoji. O do
- * Instagram leva contato e hashtags, porque lá a legenda é o único lugar.
+ * Instagram leva ícones nos dados principais, uma informação por linha, contato
+ * e hashtags, porque lá
+ * a legenda é o único lugar.
  */
 export const buildAdCopy = (
   v: Vehicle,
@@ -88,20 +102,15 @@ export const buildAdCopy = (
   const details = (v.description || "")
     .split(/\r?\n/)
     .map((line) => line.replace(/^[\s\-•*✅]+/u, "").trim())
-    .filter(Boolean)
-    .map((line) => `- ${line}`);
+    .filter(Boolean);
 
-  const blocks = [
-    [v.title.trim(), specsLine(v)],
-    [OPENINGS[seed % OPENINGS.length](kind, place)],
-    details,
-    [
-      previousPrice
-        ? `De ${formatPriceShort(previousPrice)} por ${formatPriceShort(v.price)}`
-        : `Valor: ${formatPriceShort(v.price)}`,
-      paymentLine(v),
-    ],
-  ];
+  const title = v.title.trim();
+  const opening = OPENINGS[seed % OPENINGS.length](kind, place);
+  const price = previousPrice
+    ? `De ${formatPriceShort(previousPrice)} por ${formatPriceShort(v.price)}`
+    : `Valor: ${formatPriceShort(v.price)}`;
+  const specs = specItems(v);
+  const payment = paymentTexts(v);
 
   const join = (parts: string[][]) =>
     parts
@@ -121,12 +130,22 @@ export const buildAdCopy = (
 
   return {
     facebook: join([
-      ...blocks,
+      [title, specs.map((item) => item.text).join(" | ")],
+      [opening],
+      details.map((line) => `- ${line}`),
+      [price, payment.join(" ")],
       [CLOSINGS[Math.floor(seed / OPENINGS.length) % CLOSINGS.length]],
     ]),
     instagram: join([
-      ...blocks,
-      [`📍 ${settings.address}`, `📲 WhatsApp: ${settings.phonePrimary}`],
+      [title],
+      specs.map(({ icon, text }) => `${icon ?? BULLET} ${text}`),
+      [opening],
+      details.map((line) => `${detailIcon(line)} ${line}`),
+      [price, ...payment.map((text) => `${BULLET} ${text}`)],
+      [
+        `${BULLET} ${settings.address}`,
+        `${BULLET} WhatsApp: ${settings.phonePrimary}`,
+      ],
       [hashtags],
     ]),
   };
