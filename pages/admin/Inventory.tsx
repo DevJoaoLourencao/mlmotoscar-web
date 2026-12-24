@@ -8,6 +8,7 @@ import {
   Eye,
   FileText,
   Filter,
+  Megaphone,
   MoreVertical,
   Package,
   Plus,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AdCopy, AdCopyFields } from "../../components/AdCopyFields";
 import {
   AdminPageContainer,
   AdminPageHeader,
@@ -57,6 +59,7 @@ import {
   updateVehicle,
 } from "../../services/vehicleService";
 import { PaymentDetails, Sale, Vehicle } from "../../types";
+import { buildAdCopy } from "../../utils/adCopy";
 import {
   engineDisplacementLabel,
   formatCurrencyBRL,
@@ -137,6 +140,11 @@ export default function Inventory() {
     useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
+  const [adCopy, setAdCopy] = useState<AdCopy>({
+    facebook: "",
+    instagram: "",
+  });
+
   // Lightbox State
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -192,6 +200,7 @@ export default function Inventory() {
 
   const handleViewVehicleDetails = (vehicle: Vehicle) => {
     setSelectedVehicle(vehicle);
+    setAdCopy(buildAdCopy(vehicle, settings));
     setIsVehicleDetailsModalOpen(true);
   };
 
@@ -657,15 +666,15 @@ export default function Inventory() {
                   filteredVehicles.map((vehicle) => (
                     <tr
                       key={vehicle.id}
-                      className="border-b border-border transition-colors hover:bg-muted/20"
+                      onClick={() => handleViewVehicleDetails(vehicle)}
+                      className="cursor-pointer border-b border-border transition-colors hover:bg-muted/20"
                     >
                       <td className="p-4 align-middle">
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => handleViewVehicleDetails(vehicle)}
                           className="h-8 w-8 text-muted-foreground hover:text-primary"
-                          title="Ver detalhes"
+                          title="Ver detalhes e anúncio"
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
@@ -728,7 +737,12 @@ export default function Inventory() {
                       <td className="p-4 align-middle font-semibold text-foreground whitespace-nowrap">
                         <InventoryPrice vehicle={vehicle} />
                       </td>
-                      <td className="p-4 align-middle text-right">
+                      {/* O menu abre em portal, mas o clique ainda sobe até a
+                          linha pela árvore do React. */}
+                      <td
+                        className="cursor-default p-4 text-right align-middle"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -828,7 +842,8 @@ export default function Inventory() {
               filteredVehicles.map((vehicle) => (
                 <Card
                   key={vehicle.id}
-                  className="bg-card border-border hover:border-primary/50 transition-colors"
+                  onClick={() => handleViewVehicleDetails(vehicle)}
+                  className="cursor-pointer bg-card border-border hover:border-primary/50 transition-colors"
                 >
                   <CardContent className="p-4">
                     <div className="flex gap-4">
@@ -843,76 +858,78 @@ export default function Inventory() {
                           <h3 className="font-semibold text-foreground text-sm line-clamp-2 flex-1">
                             {vehicle.title}
                           </h3>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-muted-foreground hover:text-foreground flex-shrink-0"
-                              >
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  handleViewVehicleDetails(vehicle)
-                                }
-                              >
-                                <Eye className="h-4 w-4" /> Ver Detalhes
-                              </DropdownMenuItem>
-                              {vehicle.status === "sold" ? (
-                                <>
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 text-muted-foreground hover:text-foreground flex-shrink-0"
+                                >
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleViewVehicleDetails(vehicle)
+                                  }
+                                >
+                                  <Eye className="h-4 w-4" /> Ver Detalhes
+                                </DropdownMenuItem>
+                                {vehicle.status === "sold" ? (
+                                  <>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleViewSaleDetails(vehicle.id)
+                                      }
+                                                                        >
+                                      <Eye className="h-4 w-4" />
+                                      Ver Detalhes da Venda
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleMarkAvailable(vehicle.id)
+                                      }
+                                      variant="success"
+                                    >
+                                      <CheckCircle className="h-4 w-4" />
+                                      Marcar como disponível
+                                    </DropdownMenuItem>
+                                  </>
+                                ) : (
                                   <DropdownMenuItem
-                                    onClick={() =>
-                                      handleViewSaleDetails(vehicle.id)
-                                    }
-                                                                      >
-                                    <Eye className="h-4 w-4" />
-                                    Ver Detalhes da Venda
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      handleMarkAvailable(vehicle.id)
-                                    }
+                                    onClick={() => handleSellVehicle(vehicle.id)}
                                     variant="success"
                                   >
                                     <CheckCircle className="h-4 w-4" />
-                                    Marcar como disponível
+                                    Registrar Venda
                                   </DropdownMenuItem>
-                                </>
-                              ) : (
+                                )}
                                 <DropdownMenuItem
-                                  onClick={() => handleSellVehicle(vehicle.id)}
-                                  variant="success"
+                                  onClick={() => handleShareVehicle(vehicle)}
                                 >
-                                  <CheckCircle className="h-4 w-4" />
-                                  Registrar Venda
+                                  <Copy className="h-4 w-4" /> Compartilhar
                                 </DropdownMenuItem>
-                              )}
-                              <DropdownMenuItem
-                                onClick={() => handleShareVehicle(vehicle)}
-                              >
-                                <Copy className="h-4 w-4" /> Compartilhar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  navigate(
-                                    `/admin/estoque/editar/${vehicle.id}`,
-                                  )
-                                }
-                              >
-                                <Edit className="h-4 w-4" /> Editar
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onClick={() => setVehicleToDelete(vehicle.id)}
-                                variant="danger"
-                              >
-                                <Trash2 className="h-4 w-4" /> Excluir
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    navigate(
+                                      `/admin/estoque/editar/${vehicle.id}`,
+                                    )
+                                  }
+                                >
+                                  <Edit className="h-4 w-4" /> Editar
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() => setVehicleToDelete(vehicle.id)}
+                                  variant="danger"
+                                >
+                                  <Trash2 className="h-4 w-4" /> Excluir
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </div>
                         {formatEngineDisplacement(
                           vehicle.type,
@@ -1178,6 +1195,21 @@ export default function Inventory() {
 
           {selectedVehicle && (
             <div className="space-y-6 py-4">
+              {/* Anúncio */}
+              {selectedVehicle.status !== "sold" && (
+                <div className="space-y-3">
+                  <h3 className="text-sm font-semibold text-foreground border-b border-border pb-2 flex items-center gap-2">
+                    <Megaphone className="h-4 w-4" /> Texto do Anúncio
+                  </h3>
+                  <AdCopyFields
+                    value={adCopy}
+                    onChange={setAdCopy}
+                    missingDescription={!selectedVehicle.description?.trim()}
+                    textareaClassName="min-h-[260px]"
+                  />
+                </div>
+              )}
+
               {/* Imagens */}
               {selectedVehicle.images && selectedVehicle.images.length > 0 && (
                 <div className="space-y-3">
