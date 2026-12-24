@@ -1,11 +1,10 @@
 import {
-  CheckCircle,
-  Copy,
   Download,
   ImageDown,
   MessageCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AdCopy, AdCopyFields } from "../../components/AdCopyFields";
 import {
   AdminPageContainer,
   AdminPageHeader,
@@ -30,9 +29,7 @@ export default function AdsGenerator() {
   const { settings } = useSettings();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
-  const [fbText, setFbText] = useState("");
-  const [igText, setIgText] = useState("");
-  const [copied, setCopied] = useState<"facebook" | "instagram" | null>(null);
+  const [copy, setCopy] = useState<AdCopy>({ facebook: "", instagram: "" });
 
   useEffect(() => {
     getVehicles().then((data) => {
@@ -48,26 +45,14 @@ export default function AdsGenerator() {
     setSelectedVehicleId(id);
     const vehicle = vehicles.find((v) => v.id === id);
     if (vehicle) {
-      generateCopy(vehicle);
+      setCopy(buildAdCopy(vehicle, settings));
     }
   };
 
-  const generateCopy = (v: Vehicle) => {
-    const copy = buildAdCopy(v, settings);
-    setFbText(copy.facebook);
-    setIgText(copy.instagram);
-  };
-
-  const handleCopy = (rede: "facebook" | "instagram") => {
-    navigator.clipboard.writeText(rede === "facebook" ? fbText : igText);
-    setCopied(rede);
-    setTimeout(() => setCopied(null), 2000);
-  };
-
   const handleWhatsAppShare = () => {
-    if (!fbText) return;
+    if (!copy.facebook) return;
     const phone = settings.phonePrimary?.replace(/\D/g, "");
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(fbText)}`;
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(copy.facebook)}`;
     window.open(url, "_blank");
   };
 
@@ -237,65 +222,18 @@ export default function AdsGenerator() {
             <CardTitle className="text-foreground">3. Revisar Copy</CardTitle>
             <p className="text-sm text-muted-foreground">
               O do Facebook sai sem telefone e sem hashtags, para a conversa
-              ficar no chat do Marketplace. O do Instagram leva os dois. Você
-              pode editar antes de copiar.
+              ficar no chat do Marketplace. O do Instagram leva os dois e
+              ícones. Você pode editar antes de copiar.
             </p>
-            {selectedVehicle && !selectedVehicle.description?.trim() && (
-              <p className="rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-sm text-foreground">
-                Este veículo está sem descrição no cadastro. Inclua o que ele
-                tem de próprio (revisões, pneus, acessórios, documentação) para
-                o anúncio não ficar parecido com os outros.
-              </p>
-            )}
           </CardHeader>
-          <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {(
-              [
-                {
-                  rede: "facebook" as const,
-                  titulo: "Facebook",
-                  nota: "Sem telefone e sem hashtags",
-                  valor: fbText,
-                  setValor: setFbText,
-                },
-                {
-                  rede: "instagram" as const,
-                  titulo: "Instagram",
-                  nota: "Com contato e hashtags",
-                  valor: igText,
-                  setValor: setIgText,
-                },
-              ]
-            ).map(({ rede, titulo, nota, valor, setValor }) => (
-              <div key={rede} className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <Label className="text-foreground font-semibold">
-                    {titulo}
-                  </Label>
-                  <span className="text-xs text-muted-foreground">{nota}</span>
-                </div>
-                <textarea
-                  className="flex min-h-[380px] w-full rounded-md border border-input bg-background px-4 py-4 text-sm font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-foreground shadow-sm resize-y"
-                  value={valor}
-                  onChange={(e) => setValor(e.target.value)}
-                  placeholder="Selecione um veículo acima para gerar o texto automático..."
-                  aria-label={`Texto do anúncio para ${titulo}`}
-                />
-                <Button
-                  variant="outline"
-                  onClick={() => handleCopy(rede)}
-                  className="w-full gap-2 border-input text-foreground hover:bg-muted"
-                  disabled={!valor}
-                >
-                  {copied === rede ? (
-                    <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-500" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                  {copied === rede ? "Copiado!" : `Copiar para ${titulo}`}
-                </Button>
-              </div>
-            ))}
+          <CardContent>
+            <AdCopyFields
+              value={copy}
+              onChange={setCopy}
+              missingDescription={
+                !!selectedVehicle && !selectedVehicle.description?.trim()
+              }
+            />
           </CardContent>
         </Card>
 
@@ -307,7 +245,7 @@ export default function AdsGenerator() {
           <CardContent className="space-y-4">
             <Button
               onClick={handleWhatsAppShare}
-              disabled={!fbText}
+              disabled={!copy.facebook}
               className="h-14 w-full bg-[#25D366] hover:bg-[#20bd5a] text-black font-bold gap-3 text-base shadow-md"
             >
               <MessageCircle className="h-5 w-5" /> Enviar via WhatsApp
